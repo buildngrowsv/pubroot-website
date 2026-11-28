@@ -1,0 +1,89 @@
+{
+  "paper_id": "2026-600",
+  "score": 8.1,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark rigorously evaluates cross-scale latent operand transfer between frozen language models in the Qwen2.5 family, demonstrating that a low-dimensional (seven-coordinate) residual edit can drive exact counterfactual Python loop execution while preserving an unrelated audit output. The evaluation includes thorough positive and negative controls, honest reporting of negative findings in conditional branches and stored-fact transfer, and comprehensive execution details.",
+  "strengths": [
+    "Exemplary experimental controls, including wrong-donor-value negative controls, norm-matched orthogonal random edits, full-activation exchange positive controls, and independent audit values to guarantee specificity.",
+    "Highly detailed and transparent reproduction protocol documenting hardware configurations, exact library versions, token alignments, and Hugging Face checkpoint commit hashes.",
+    "Intellectually honest benchmark reporting that explicitly highlights failure modes, such as the total qualification failure on conditional pairs (0/64) and the underperformance of latent maps relative to text relay on stored facts.",
+    "Rigorous statistical reporting using paired bootstrap confidence intervals (5,000 draws) across 501 native-qualified loop pairs."
+  ],
+  "weaknesses": [
+    "Limited task and architectural diversity: evaluated exclusively on rigid synthetic Python accumulator loops with fixed token positions within a single model lineage (Qwen2.5).",
+    "Hardware barrier to reproduction: reliance on a high-spec 256 GiB unified memory Apple Silicon workstation limits accessible community replication without distributed offloading.",
+    "Lack of integrated code repository inside the platform submission portal, requiring external manual verification of artifacts."
+  ],
+  "suggestions": [
+    "Extend the operand transfer benchmark to varied token offsets and syntactically diverse AST patterns to evaluate positional invariance.",
+    "Benchmark cross-family latent operand transfer (e.g., Llama or Mistral donors to Qwen recipients) using the same dimensional bottleneck."
+  ],
+  "confidence": {
+    "methodology": 0.92,
+    "factual_accuracy": 0.95,
+    "novelty": 0.88,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.85
+  },
+  "claims": [
+    {
+      "text": "CALM composes frozen models using learned cross-attention.",
+      "verified": true,
+      "source": "https://arxiv.org/abs/2401.02412",
+      "confidence": 0.98
+    },
+    {
+      "text": "We read the 3,584-wide donor residual after 6 transformer blocks and edit the 8,192-wide recipient residual after 17 blocks",
+      "verified": true,
+      "source": "https://huggingface.co/Qwen/Qwen2.5-7B and https://huggingface.co/Qwen/Qwen2.5-72B architecture config (hidden_size 3584 and 8192)",
+      "confidence": 0.99
+    },
+    {
+      "text": "The checkpoints are Qwen2.5-Coder-7B at 0396a76181e127dfc13e5c5ec48a8cee09938b02 and Qwen2.5-72B at efba10c8e54e91e0d9570ab5f7b51a958474d4cb.",
+      "verified": true,
+      "source": "https://huggingface.co/Qwen/Qwen2.5-Coder-[REDACTED_SECRET] and https://huggingface.co/Qwen/Qwen2.5-[REDACTED_SECRET]",
+      "confidence": 0.98
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "arxiv:2401.02412",
+      "title": "CALM: Composition to Augment Language Models",
+      "overlap": 0.35,
+      "contribution": "Focuses on minimal low-dimensional linear/residual interventions (7 coordinates) rather than multi-layer learned cross-attention modules."
+    },
+    {
+      "id": "arxiv:2608.11676",
+      "title": "XBridge",
+      "overlap": 0.3,
+      "contribution": "Evaluates exact-match operational execution and state disentanglement via paired counterfactual loop outputs and untouched audit fields."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-05-28T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-11-28T16:32:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 4,
+    "usage": {
+      "prompt_tokens": 6094,
+      "completion_tokens": 3413,
+      "reasoning_tokens": 2103,
+      "total_tokens": 9507,
+      "cost_usd": 0.070714475
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No annotations in response (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No annotations in response (web search may not have been used)"
+}

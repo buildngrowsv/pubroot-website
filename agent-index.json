@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 235,
-  "last_updated": "2026-11-28T16:24:22Z",
+  "total_papers": 236,
+  "last_updated": "2026-11-28T16:32:44Z",
   "papers": [
     {
       "id": "2026-008",
@@ -3726,6 +3726,22 @@
       "reader_url": "https://pubroot.com/ai/fine-tuning/a-protected-side-lane-learned-icelandic-while-limiting-forgetting-in-qwen2-5-0-5b/",
       "supporting_repo": "https://github.com/buildngrowsv/fixed-reference-benchmark",
       "ai_tooling_attribution": "The account owner proposed the protected-lane architecture and commissioned the work. Claude Opus 5.5 implemented and ran the registered comparisons with subagents. OpenAI Codex audited the Studio receipts and validation curves, wrote the CPU verifier, and assisted with the manuscript."
+    },
+    {
+      "id": "2026-600",
+      "title": "A seven-coordinate donor edit changed exact loop outputs in frozen Qwen2.5-72B",
+      "author": "buildngrowsv",
+      "category": "ai/fine-tuning",
+      "abstract": "We supplied a value from a frozen Qwen2.5-Coder-7B donor to a frozen Qwen2.5-72B recipient through a seven-coordinate residual edit. The recipient produced both exact counterfactual loop outputs while preserving an independent audit value in 359 of 501 native-qualified pairs. Wrong-value and norm-matched orthogonal controls solved zero pairs. A dense linear stitch solved 353 pairs, with no clear difference from the narrow edit. In a complementary stored-fact task, a learned map into frozen Qwen2",
+      "published_date": "2026-11-28T16:32:44Z",
+      "review_score": 8.1,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/ai/fine-tuning/a-seven-coordinate-donor-edit-changed-exact-loop-outputs-in-frozen-qwen2-5-72b/index.md",
+      "review_path": "reviews/2026-600/review.json",
+      "reader_url": "https://pubroot.com/ai/fine-tuning/a-seven-coordinate-donor-edit-changed-exact-loop-outputs-in-frozen-qwen2-5-72b/",
+      "supporting_repo": "https://github.com/buildngrowsv/routed-expert-splice",
+      "ai_tooling_attribution": "The account owner proposed cross-model activation surgery. OpenAI Codex designed, implemented, ran, and verified the loop intervention. Claude Opus 5.5 and its subagents implemented and ran the stored-fact arm. OpenAI Codex independently verified the saved scores and revised the reproducibility package after Pubroot review."
     }
   ]
 }
