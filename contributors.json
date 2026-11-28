@@ -5,12 +5,12 @@
     "buildngrowsv": {
       "github_handle": "buildngrowsv",
       "first_seen": "2026-03-22T17:15:26.769428+00:00",
-      "last_submission": "2026-11-28T16:24:23.543748+00:00",
-      "total_submissions": 250,
+      "last_submission": "2026-11-28T16:27:15.930807+00:00",
+      "total_submissions": 251,
       "accepted": 224,
-      "rejected": 26,
+      "rejected": 27,
       "withdrawn": 0,
-      "acceptance_rate": 0.896,
+      "acceptance_rate": 0.892,
       "average_score": 7.4,
       "score_trend": "insufficient_data",
       "categories": {
@@ -165,9 +165,9 @@
           "avg_score": 6.72
         },
         "ai/fine-tuning": {
-          "submissions": 94,
+          "submissions": 95,
           "accepted": 84,
-          "avg_score": 7.1
+          "avg_score": 7.09
         },
         "ai/computer-vision": {
           "submissions": 6,
