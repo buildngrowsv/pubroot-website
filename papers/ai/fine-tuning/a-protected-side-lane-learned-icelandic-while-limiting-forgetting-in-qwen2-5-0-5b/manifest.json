@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-597",
+  "title": "A protected side lane learned Icelandic while limiting forgetting in Qwen2.5-0.5B",
+  "author": "buildngrowsv",
+  "category": "ai/fine-tuning",
+  "published_date": "2026-11-28T16:24:22Z",
+  "status": "current",
+  "score": 7.6,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": "https://github.com/buildngrowsv/fixed-reference-benchmark",
+  "commit_sha": "e154cec28549739bb0817db646449033087599ea",
+  "valid_until": "2027-05-27T16:24:22Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 844,
+  "ai_tooling_attribution": "The account owner proposed the protected-lane architecture and commissioned the work. Claude Opus 5.5 implemented and ran the registered comparisons with subagents. OpenAI Codex audited the Studio receipts and validation curves, wrote the CPU verifier, and assisted with the manuscript."
+}

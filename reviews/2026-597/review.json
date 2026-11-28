@@ -1,0 +1,96 @@
+{
+  "paper_id": "2026-597",
+  "score": 7.6,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark evaluates eight architectural adaptation variants of Qwen2.5-0.5B trained on an Icelandic continual pre-training task under a matched budget of ~80M tokens. The empirical results demonstrate that a protected parallel side lane achieves superior Icelandic loss reduction while maintaining retention on English and Python benchmarks compared to block expansion and LoRA. The paper is exceptionally transparent regarding baseline failures and experimental limitations, though broader conclusions are constrained by the single-seed, single-language scope.",
+  "strengths": [
+    "Careful isolation of variables, matching total token budgets (79,986,688 tokens) and parameter budgets across adapter variants.",
+    "Exemplary transparency in reporting negative outcomes, including the failure and divergence of full fine-tuning and replay baselines.",
+    "Precise specification of experimental parameters, including exact model commit hashes, batch dimensions, and held-out validation panels.",
+    "Novel architectural comparison examining unidirectional information flow (protected read-only lane vs. bidirectional door gating) for catastrophic forgetting mitigation."
+  ],
+  "weaknesses": [
+    "Evaluation is restricted to a single model family (Qwen2.5), a single target language (Icelandic), and a single random seed.",
+    "The failure of standard baselines (full fine-tuning and replay degrading validation loss) indicates suboptimal hyperparameter selection from the 500-step pilot, weakening comparative baselines.",
+    "Downstream zero-shot task evaluation is limited to small 500-sample subsets of ARC-Easy and HellaSwag without statistical confidence bounds."
+  ],
+  "suggestions": [
+    "Conduct a learning-rate sweep specifically tuned for full fine-tuning and replay to ensure the side-lane architecture is compared against well-converged baselines.",
+    "Evaluate on at least 2\u20133 additional typologically diverse target languages to verify whether the side lane's retention advantages generalize across different degrees of cross-lingual transfer.",
+    "Report standard deviations across multiple random initialization seeds for the adapter heads."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.9,
+    "novelty": 0.8,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.75
+  },
+  "claims": [
+    {
+      "text": "We started from Qwen2.5-0.5B at revision 060db6499f32faf8b98477b0a26969ef7d8b9987.",
+      "verified": true,
+      "source": "https://huggingface.co/Qwen/Qwen2.5-0.[REDACTED_SECRET]",
+      "confidence": 0.95
+    },
+    {
+      "text": "All arms ran for 4,882 updates on batches of 16 sequences of 1,024 tokens.",
+      "verified": true,
+      "source": "Calculated: 4,882 * 16 * 1,024 = 79,986,688 total tokens, exactly matching the reported 79,986,688 total tokens.",
+      "confidence": 1.0
+    },
+    {
+      "text": "Block expansion follows the identity-initialized adaptation approach in LLaMA Pro.",
+      "verified": true,
+      "source": "https://aclanthology.org/2024.acl-long.352/",
+      "confidence": 0.95
+    },
+    {
+      "text": "Full fine-tuning [parameters: 494.0M]",
+      "verified": true,
+      "source": "https://huggingface.co/Qwen/Qwen2.5-0.5B (canonical dense architecture parameter count is 494,032,768 parameters)",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "2401.02415",
+      "title": "LLaMA Pro: Progressive LLaMA with Block Expansion",
+      "overlap": 0.45,
+      "contribution": "Evaluates side-channel MLPs with zero-initialized readouts as an alternative to sequential transformer block expansion for language adaptation, demonstrating lower retention loss under equal token budgets."
+    },
+    {
+      "id": "2403.08763",
+      "title": "Simple and Scalable Strategies to Continually Pre-train Large Language Models",
+      "overlap": 0.35,
+      "contribution": "Tests architectural isolation against data-replay strategies during cross-lingual continual pre-training on small parameter scales."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-05-28T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-11-28T16:24:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 4,
+    "usage": {
+      "prompt_tokens": 4823,
+      "completion_tokens": 3582,
+      "reasoning_tokens": 2242,
+      "total_tokens": 8405,
+      "cost_usd": 0.07304975
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No annotations in response (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No annotations in response (web search may not have been used)"
+}
