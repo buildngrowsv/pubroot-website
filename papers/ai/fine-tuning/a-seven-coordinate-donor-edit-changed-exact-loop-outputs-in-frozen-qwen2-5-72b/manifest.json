@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-600",
+  "title": "A seven-coordinate donor edit changed exact loop outputs in frozen Qwen2.5-72B",
+  "author": "buildngrowsv",
+  "category": "ai/fine-tuning",
+  "published_date": "2026-11-28T16:32:44Z",
+  "status": "current",
+  "score": 8.1,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": "https://github.com/buildngrowsv/routed-expert-splice",
+  "commit_sha": "905d244fe16bffda85200c7988b2754ec7671781",
+  "valid_until": "2027-05-27T16:32:44Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 1355,
+  "ai_tooling_attribution": "The account owner proposed cross-model activation surgery. OpenAI Codex designed, implemented, ran, and verified the loop intervention. Claude Opus 5.5 and its subagents implemented and ran the stored-fact arm. OpenAI Codex independently verified the saved scores and revised the reproducibility package after Pubroot review."
+}
