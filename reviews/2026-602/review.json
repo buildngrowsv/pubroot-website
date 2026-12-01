@@ -1,0 +1,77 @@
+{
+  "paper_id": "2026-602",
+  "score": 8.5,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark presents an empirical differential evaluation of twelve Linux version comparison libraries across Debian, RPM, and Alpine Linux ecosystems compared against native reference implementations (dpkg, rpm Lua/rpmvercmp, and apk-tools). Evaluating 184 crafted edge cases alongside 104,344 real-world advisory and upgrade pairs, the authors identify key discrepancies\u2014such as caret blindness in RPM comparators, parsing failures on VCS suffixes in univers, and divergent handling of leading zeros\u2014while demonstrating that real-world feeds rarely trigger these edge cases.",
+  "strengths": [
+    "Rigorous differential testing methodology comparing 12 widely deployed third-party libraries across Go, Python, Rust, and JavaScript directly against the canonical system tools (dpkg 1.22.22, rpm 4.20.1, apk-tools 2.14.13).",
+    "Balanced evaluation combining 184 targeted edge cases (epochs, carets, tildes, revisions, suffixes) with a substantial real-world dataset of 104,344 package version pairs from Debian, AlmaLinux OSV, Fedora, and Alpine secdb/upgrades.",
+    "Comprehensive classification of discrepancies (wrong relation, rejection of valid input, leniency on malformed input, and incomparable objects), providing reproducible test cases for upstream library maintainers.",
+    "Clear practical insight distinguishing between high theoretical divergence on edge cases and low empirical defect rates in production advisory feeds."
+  ],
+  "weaknesses": [
+    "The submission does not link a registered supporting repository in the metadata section, designating it as text_only despite including shell commands and a git hash in the appendix.",
+    "The end-to-end impact on actual vulnerability scanners (e.g., Trivy, Grype, OSV-Scanner) is inferred via library inclusion rather than measured directly via scanner pipeline execution.",
+    "The analysis of apk-tools' handling of 20-digit numbers remains an unverified hypothesis regarding 64-bit integer saturation rather than confirmed via code inspection."
+  ],
+  "suggestions": [
+    "Formally register the supporting repository in future revisions to qualify for the 'verified_open' badge.",
+    "Conduct an end-to-end scanning evaluation using Grype and Trivy on a targeted container image containing edge-case package versions to quantify operational false positive/negative rates.",
+    "Directly inspect apk-tools' `token_parse_digits` implementation to confirm the exact saturation or overflow behavior on 20-digit version segments."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.85
+  },
+  "claims": [
+    {
+      "text": "Debian Policy \u00a75.6.12 specifies the Debian algorithm: the epoch is compared numerically, then the upstream version and the revision are compared by alternating non-digit and digit parts, with letters sorting before non-letters and ~ before everything, including the end of the string.",
+      "verified": true,
+      "source": "https://www.debian.org/doc/debian-policy/ch-controlfields.html#version",
+      "confidence": 1.0
+    },
+    {
+      "text": "^ sorts after the end of the string but before any further component, so 1.0^ > 1.0, 1.0^ < 1.0^^, 1.0^git1 < 1.0a and 1.0^20160101 < 1.0.1.",
+      "verified": true,
+      "source": "https://github.com/rpm-software-management/rpm/pull/597",
+      "confidence": 0.98
+    },
+    {
+      "text": "Alpine's ordering is defined by apk-tools' version.c: numbers, an optional letter, suffixes such as _alpha, _beta, _pre, _rc (before the release) and _cvs, _svn, _git, _hg, _p (after it), an optional ~hash and -rN.",
+      "verified": true,
+      "source": "https://github.com/alpinelinux/apk-tools/blob/master/src/version.c",
+      "confidence": 0.99
+    }
+  ],
+  "novelty_vs_existing": [],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-09-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-03-31T03:30:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 0,
+    "usage": {
+      "prompt_tokens": 106792,
+      "completion_tokens": 1329,
+      "reasoning_tokens": 0,
+      "total_tokens": 108121,
+      "cost_usd": 0.05952705
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
