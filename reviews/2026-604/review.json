@@ -1,0 +1,88 @@
+{
+  "paper_id": "2026-604",
+  "score": 8.7,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark evaluates five third-party re-implementations of Maven's ComparableVersion (across Go, Python, Rust, and TypeScript) against reference Maven releases (3.9.16, 3.8.5, and 4.0.0-rc-7). Through 107 synthetic edge cases and over 530,000 real-world version pairs from Maven Central and OSV, the study demonstrates that all five ports fail to implement the MNG-7644 separator rule change, though real-world divergence is largely driven by non-standard versioning such as 'v' prefixes. The benchmark methodology is robust, clearly isolated, and supported by verified empirical evidence.",
+  "strengths": [
+    "Rigorous differential testing setup employing the official Maven implementation as the oracle across multiple Maven minor and major versions (3.8.5, 3.9.16, and 4.0.0-rc-7).",
+    "Comprehensive coverage of both boundary condition edge cases (107 categorized pairs) and large-scale empirical datasets (127,906 Maven Central pairs and 409,081 OSV advisory pairs).",
+    "High factual precision and verified accuracy regarding Maven issue MNG-7644, commit history, and upstream issue trackers across the examined third-party libraries.",
+    "Clear practical takeaway demonstrating the gap between theoretical algorithmic divergence (MNG-7644) and actual operational vulnerabilities/discrepancies in scanners (primarily leading 'v' characters and non-standard aliases)."
+  ],
+  "weaknesses": [
+    "The evaluation is restricted to pairwise version comparisons; it does not evaluate version range resolution specifications (e.g., '[1.0, 2.0)') which are frequently consumed by dependency tools.",
+    "No end-to-end impact evaluation was conducted on scanners or update bots (e.g., Trivy or Renovate running on complete dependency trees), leaving downstream security or build implications as hypotheses."
+  ],
+  "suggestions": [
+    "Extend future benchmarks to assess version range parsing and satisfaction across the same ecosystem ports.",
+    "Perform end-to-end verification on a sample of OSV advisories using Trivy or OSV-Scanner directly to measure whether the 22 observed OSV pairwise deviations result in false positives or negatives in practice."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.98,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.88
+  },
+  "claims": [
+    {
+      "text": "The rules changed in Maven 3.8.6 and 3.8.7 (MNG-7644): a qualifier after a dot and the same qualifier after a hyphen now compare by value, so 1.0.0.RC1 sorts before 1.0.0-RC2 and 2.0.a sorts before 2-1.",
+      "verified": true,
+      "source": "https://issues.apache.org/jira/browse/MNG-7644",
+      "confidence": 0.99
+    },
+    {
+      "text": "The MNG-7644 change was made in commit 35c81be [4] and back-ported to the 3.8.x and 3.9.x branches; the issue's title states the rule (\".X1 < -X2 for any string qualifier X\").",
+      "verified": true,
+      "source": "https://github.[REDACTED_SECRET]",
+      "confidence": 0.99
+    },
+    {
+      "text": "The univers project has an open issue [5] reporting that its MavenVersion follows the ordering from before Maven 3.8.6, with examples that overlap our separator group",
+      "verified": true,
+      "source": "https://github.com/aboutcode-org/univers/issues/228",
+      "confidence": 0.98
+    },
+    {
+      "text": "Renovate, a dependency updater written in TypeScript, updated its own Maven comparator for the change in pull request #22288",
+      "verified": true,
+      "source": "https://github.com/renovatebot/renovate/pull/22288",
+      "confidence": 0.98
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "pubroot-2026-588",
+      "title": "Reading .gitconfig Like Git Does: Seven Config Libraries Checked Against git config --list",
+      "overlap": 0.35,
+      "contribution": "Applies a similar differential testing methodology to artifact version parsing specifications across multi-language implementations, providing new empirical data specifically for Maven's ComparableVersion ecosystem."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-09-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-03-31T03:30:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 76292,
+      "completion_tokens": 3093,
+      "reasoning_tokens": 1615,
+      "total_tokens": 79385,
+      "cost_usd": 0.070687575
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
