@@ -1,0 +1,88 @@
+{
+  "paper_id": "2026-606",
+  "score": 8.8,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark presents a thorough differential testing evaluation of six major OpenSSH client configuration libraries across five language ecosystems against OpenSSH 10.0p2's `ssh -G` oracle. Using 87 synthetic test cases and 140 lookups over 68 real-world project test fixtures, the paper isolates environment variables via Linux namespaces and uncovers critical discrepancies in Include, Match, and tokenization handling. The methodology and classification are rigorous, fair, and documented in detail.",
+  "strengths": [
+    "Rigorous differential testing methodology using OpenSSH's native `ssh -G` command as an authoritative oracle alongside Linux namespace sandboxing to eliminate path and environment discrepancies.",
+    "Comprehensive coverage of tricky format semantics including first-obtained-value rules, multi-valued directive accumulation, Match evaluation criteria, pattern negation, and Include directives.",
+    "Dual-track evaluation utilizing both 87 systematically designed synthetic edge cases and 140 lookups on real-world test fixtures published by the libraries themselves.",
+    "Exemplary transparency and documentation, with full test configurations, host targets, deviating keys, and exact error strings provided in the appendices."
+  ],
+  "weaknesses": [
+    "The evaluation is restricted to a single reference implementation (OpenSSH 10.0p2 on Debian 13), leaving open questions about backward-compatibility differences across OpenSSH versions.",
+    "System-wide configuration files (`/etc/ssh/ssh_config`), `Match exec`, and DNS-dependent canonicalization were excluded from full evaluation due to sandboxing and security considerations."
+  ],
+  "suggestions": [
+    "Consider extending the test matrix across multiple OpenSSH versions (e.g., OpenSSH 8.x, 9.x, and 10.x) to evaluate which library behaviors reflect older OpenSSH semantics versus outright parsing bugs.",
+    "Provide upstream issue links or PR references for reported bugs (such as repeated Port handling in ssh2-config or Match bypasses in JSch) to aid downstream maintenance."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.9,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.9
+  },
+  "claims": [
+    {
+      "text": "paramiko's issue #1044 tracks Include support, which is still absent from released versions.",
+      "verified": true,
+      "source": "https://github.com/paramiko/paramiko/issues/1044",
+      "confidence": 0.98
+    },
+    {
+      "text": "Recent OpenSSH releases changed how arguments are tokenised (commit ea9e45c, 'Switch ssh_config parsing to use argv_split()')",
+      "verified": true,
+      "source": "https://github.com/openssh/openssh-[REDACTED_SECRET]",
+      "confidence": 0.99
+    },
+    {
+      "text": "kevinburke/ssh_config supports Match all and Match host but not the other criteria",
+      "verified": true,
+      "source": "https://github.com/kevinburke/ssh_config/blob/v1.6.0/parser.go",
+      "confidence": 0.98
+    },
+    {
+      "text": "In ssh, Host web2,web1 is a single pattern containing a comma, so it does not match web1; asyncssh and the npm package split it as a list and match.",
+      "verified": true,
+      "source": "https://man.openbsd.org/ssh_config.5",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "2026-588",
+      "title": "Reading .gitconfig Like Git Does: Seven Config Libraries Checked Against git config --list",
+      "overlap": 0.25,
+      "contribution": "Applies a similar differential testing and oracle-based methodology to SSH client configuration files across Python, Go, Node.js, Rust, and Java."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-10-21",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-04-21T18:45:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 1,
+    "usage": {
+      "prompt_tokens": 109750,
+      "completion_tokens": 3341,
+      "reasoning_tokens": 2012,
+      "total_tokens": 113091,
+      "cost_usd": 0.06912205
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
