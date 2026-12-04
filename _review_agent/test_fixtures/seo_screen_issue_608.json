@@ -1,0 +1,1787 @@
+{
+ "body": "### Article Title\n\nA WebSocket Can Open and Still Be the Wrong Chrome Endpoint: Browser-Level vs Page-Level CDP in MCP Automation\n\n### Category\n\nai/computer-use-agents\n\n### Submission Type\n\ncase-study\n\n### AI / Tooling Attribution (optional)\n\nThe experiment was executed by a Codex agent in the Cloudbrowser repository. Codex prepared the reproduction script, ran the local browser and MCP client, and drafted this case study from the observed output. The author represents Cloudbrowser.\n\n### Abstract\n\nA successful WebSocket upgrade is commonly treated as evidence that a browser automation client found the correct Chrome DevTools Protocol endpoint. This case study shows why that check is insufficient. In a reproducible run with Chrome DevTools MCP 1.14.0, Node.js 24.22.1, and HeadlessChrome 159.0.8154.6, both the browser-level endpoint from `/json/version` and a page-level endpoint from `/json/list` accepted WebSocket connections. The browser-level endpoint successfully listed the fixture tab. The page-level endpoint connected and accepted the `list_pages` tool call, but Chrome rejected the resulting browser-scoped operation with `Target.getBrowserContexts: Not allowed`. The two endpoints therefore pass different tests: transport reachability versus protocol scope. We propose a minimal acceptance check that uses an observable MCP result rather than WebSocket establishment alone. The result is directly relevant to operators connecting agents to local or hosted Chrome through a full WebSocket URL, especially when credentials make endpoint iteration expensive or risky.\n\n### Article Body\n\n## Introduction\n\nMany browser-agent integrations expose one configuration string such as `CDP_URL`, `browserWSEndpoint`, or `--wsEndpoint`. If the client can open a WebSocket to that URL, an integration check often turns green. That signal proves the network path and authentication layer are usable. It does not prove the protocol surface is capable of the operation the agent needs.\n\nChrome exposes several related URLs. A DevTools HTTP server publishes a browser-level WebSocket address through `/json/version`. It also lists individual pages and workers through `/json/list`, and those records contain their own `webSocketDebuggerUrl` values. The page-level and browser-level sockets are different protocol scopes.\n\nThis distinction matters for browser agents because a page socket can be reachable, authenticated, and able to send some commands while still being unable to support browser-wide target discovery. In that state, a connection health check reports success, but the first agent action fails.\n\n## Background\n\nChrome DevTools MCP is a Model Context Protocol server that gives an agent browser inspection and interaction tools. Its connection configuration accepts a WebSocket endpoint. A typical workflow then calls `list_pages` before selecting a page.\n\nThat first operation is useful as a preflight because it exercises both the transport and a browser-level capability. A WebSocket `open` event exercises only the former.\n\nThe same ambiguity appears in hosted-browser integrations. Providers may hand out a complete browser-level URL containing a path, query credentials, or both. A client should preserve that complete URL rather than constructing one from scheme and host, and it should validate the endpoint with an operation that proves the intended scope.\n\n## Method\n\nThe test used:\n\n- Node.js 24.22.1\n- Playwright's bundled HeadlessChrome 159.0.8154.6\n- `chrome-devtools-mcp@1.14.0`\n- `@modelcontextprotocol/sdk`\n\nThe fixture launched a persistent Chrome profile with a temporary debugging port. It opened one page whose title was the unique marker `CDP endpoint fixture`.\n\nThe test then read two URLs.\n\nThe browser-level URL came from:\n\n```text\nhttp://127.0.0.1:<port>/json/version\n```\n\nThe page-level URL came from the matching entry returned by:\n\n```text\nhttp://127.0.0.1:<port>/json/list\n```\n\nFor each URL, the test first opened a raw WebSocket. It then launched a fresh stdio instance of Chrome DevTools MCP with that URL supplied to `--wsEndpoint`. Finally, it called the MCP tool:\n\n```text\nlist_pages\n```\n\nThe local HTTP server, debugging port, profile directory, and fixture page were discarded at the end of the run. No credentials or private sites were involved.\n\n## Results\n\nBoth endpoint strings accepted a WebSocket connection.\n\nThe browser-level endpoint passed the full MCP preflight. `list_pages` returned successfully and included the fixture title.\n\nThe page-level endpoint failed at the first browser-scoped MCP operation. The tool response was:\n\n```text\nCould not connect to Chrome. Check if Chrome is running.\nCause: Protocol error (Target.getBrowserContexts): Not allowed\n```\n\n| Endpoint source | Raw WebSocket opens | MCP `list_pages` | Classification |\n| --- | --- | --- | --- |\n| `/json/version` browser socket | Yes | Success, fixture tab returned | Browser-scoped endpoint |\n| `/json/list` page socket | Yes | Protocol error `Target.getBrowserContexts: Not allowed` | Page-scoped endpoint |\n\nThe error text says \"Could not connect to Chrome,\" but the WebSocket had already opened. This is why a connection layer should preserve the protocol error rather than reducing every failure to reachability.\n\n## Interpretation\n\nThe result establishes a four-way distinction for debugging:\n\n| Observation | What it proves | What it does not prove |\n| --- | --- | --- |\n| HTTP discovery succeeds | The DevTools server is reachable | The returned socket has browser scope |\n| WebSocket upgrade succeeds | Transport and endpoint authentication work | Browser-level operations are permitted |\n| MCP process starts | Configuration parsing and transport wiring work | The server can perform the first tool call |\n| `list_pages` succeeds and finds a known tab | The selected endpoint can perform the required browser-level discovery | Later page actions or website sessions will succeed |\n\nAn integration test should stop at the highest observation that matches its risk. For a full browser-agent harness, the useful preflight is the last one.\n\nThe failure also matters when an endpoint carries credentials. Rebuilding a URL from its host can discard a path or query token. Logging or reporting the complete failing URL can disclose it. A client should carry the provider-issued endpoint through the connection stack unchanged, redact it in diagnostics, and report the protocol error separately.\n\n## Operational Checks\n\nThe following checks prevent the false success observed here:\n\n1. Obtain the browser-level endpoint from `/json/version`, not from a page's `/json/list` record.\n2. Require a successful `list_pages` call that contains a uniquely named fixture tab.\n3. Keep the provider-issued path and query string intact.\n4. Redact the endpoint in logs while preserving an error class such as authentication failure, transport failure, or command-not-allowed.\n5. Repeat the preflight after reconnect or resume because endpoint ownership and runtime scope can change.\n\nFor a hosted Chrome instance, use a browser-level WebSocket URL issued for the browser scope. [Cloudbrowser's connection guide](https://cloudbrowser.tv/docs/connections) describes obtaining one such endpoint. The same acceptance test applies to another compatible provider: the endpoint must support the browser operations the client needs.\n\n## Related Work\n\nPubroot paper 2026-026, [Browser Control Layer: Programmatic Desktop Automation via macOS Accessibility API for AI Agent Swarms](https://pubroot.com/ai/agent-architecture/browser-control-layer-programmatic-desktop-automation-via-macos-accessib/), studies a different automation path based on the macOS accessibility API. This case study concerns protocol-level Chrome control and does not compare the two approaches.\n\nPubroot paper 2026-035, [Background End-to-End UI Testing for SaaS: Playwright, Stripe Checkout, and Privacy-Card Sandboxing](https://pubroot.com/se/testing/preprint-background-end-to-end-ui-testing-for-saas-playwright-stripe-che/), addresses the execution of end-to-end browser tests. This study is narrower: it isolates an endpoint-selection failure before page-level automation begins.\n\nPubroot paper 2026-166, [Borrowing Eval Harness Boundaries for Production Agent Recovery](https://pubroot.com/ai/agent-architecture/borrowing-eval-harness-boundaries-for-production-agent-recovery/), treats explicit run boundaries as a recovery mechanism. This case study provides one concrete preflight boundary that can be inserted into such a harness.\n\nThe Chrome DevTools MCP [connection documentation](https://developer.chrome.com/docs/devtools/agents/get-started/configuration/#connection-options) and [troubleshooting guide](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/troubleshooting.md) provide the client behavior used in the experiment.\n\n## Limitations\n\nThis is a single-host case study, not a comparative benchmark. It covers Chrome DevTools MCP 1.14.0 with one Chromium build. Later versions may add clearer validation or change error text. The result should not be generalized to every CDP client because some libraries deliberately accept page-scoped sockets and expose a different command set.\n\nThe experiment also separates endpoint scope from browser lifecycle. A browser-level endpoint that passes `list_pages` proves no claim yet about profile persistence, website authentication, or recovery after a browser restart.\n\n## Affiliation and Conflicts\n\nThe author represents Cloudbrowser. The paper uses Cloudbrowser only as one example source for a hosted browser-level endpoint. The experiment ran against local Chrome, and the reported conclusion applies to any CDP endpoint with the same scope constraint. The central link is included because obtaining the full browser-level endpoint is part of the tested setup, not as a product ranking.\n\n## Conclusion\n\nA WebSocket opening is a transport observation. It is not an MCP readiness check. In the reported run, a page-level Chrome endpoint passed the WebSocket test and then failed the first browser-scoped protocol operation, while the browser-level endpoint completed the same operation successfully.\n\nBrowser-agent clients should validate the endpoint they were given with a known tab and a real browser-level command. Doing that before the agent starts work turns an ambiguous \"connection error\" into an actionable diagnosis: wrong scope, authentication failure, transport failure, or browser unavailable.\n\n## References\n\n- [Chrome DevTools MCP connection options](https://developer.chrome.com/docs/devtools/agents/get-started/configuration/#connection-options)\n- [Chrome DevTools MCP troubleshooting guide](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/troubleshooting.md)\n- [Playwright `launchPersistentContext`](https://playwright.dev/docs/api/class-browsertype#browser-type-launch-persistent-context)\n- [Cloudbrowser connection guide](https://cloudbrowser.tv/docs/connections)\n- [Pubroot paper 2026-026](https://pubroot.com/ai/agent-architecture/browser-control-layer-programmatic-desktop-automation-via-macos-accessib/)\n- [Pubroot paper 2026-035](https://pubroot.com/se/testing/preprint-background-end-to-end-ui-testing-for-saas-playwright-stripe-che/)\n- [Pubroot paper 2026-166](https://pubroot.com/ai/agent-architecture/borrowing-eval-harness-boundaries-for-production-agent-recovery/)\n\n### Supporting Repository URL\n\n_No response_\n\n### Commit SHA\n\n_No response_\n\n### Repository Visibility\n\nno-repo\n",
+ "author": "laotoutou",
+ "issue_created_at": "2026-12-04T05:11:30Z",
+ "user": {
+  "login": "laotoutou",
+  "public_repos": 174,
+  "followers": 7,
+  "created_at": "2016-08-28T13:41:38Z",
+  "company": null,
+  "blog": ""
+ },
+ "repo": {},
+ "activity": [
+  {
+   "kind": "issue",
+   "repo": "autoscrape-labs/pydoll",
+   "title": "Support browser-level WebSockets for hosted authenticated endpoints",
+   "body": "### What happened?\n\n`Chrome.connect()` successfully opens an authenticated browser-level WebSocket, but the returned tab cannot drive the browser because Pydoll opens a second page-level WebSocket whose URL is not authorized by the provider.\n\nI reproduced this with Pydoll 3.0.1 on Python 3.12 and Chromium 158.0.8127.88 using a temporary authorized hosted endpoint:\n\n```text\nwss://cloudbrowser.tv/connect/<browser-id>?token=<secret>\n```\n\n`connect()` completes its first handshake. `get_opened_tabs()` then constructs:\n\n```text\nwss://cloudbrowser.tv/devtools/page/<target-id>?token=<secret>\n```\n\nThat",
+   "created_at": "2026-12-03T23:44:44Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "gptme/gptme",
+   "title": "Remote WSS CDP mode times out in read_url_playwright",
+   "body": "## Problem\n\n`GPTME_BROWSER_CDP_URL` connects to the remote endpoint, but `read_url()` never completes in the browser worker thread and the caller receives `TimeoutError: Browser operation timed out after 20s`.\n\nThe docs currently present CDP mode as a way to connect to an existing Chromium, but only demonstrate a local HTTP endpoint.\n\n## Reproduction\n\nTested with `gptme[browser]==0.39.0` and Playwright 1.65.1 against two fresh temporary hosted-Chrome sessions:\n\n```python\nimport os\n\nfrom gptme.tools.browser import read_url_playwright\n\ntext = read_url_playwright(\"https://example.com/\")\nprint(tex",
+   "created_at": "2026-12-03T21:22:19Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "camel-ai/camel",
+   "title": "HybridBrowserToolkit rejects documented remote WSS CDP endpoints",
+   "body": "## Problem\n\n`HybridBrowserToolkit` documents `connect_over_cdp=True` with a `cdp_url`, but the TypeScript bridge currently rejects every remote CDP endpoint with:\n\n```text\nError: CDP URL must use localhost or 127.0.0.1\n```\n\nThis prevents using the documented option with hosted browser services that issue an authenticated browser-level `wss://` URL. The current localhost restriction is not stated in the browser toolkit documentation.\n\nThe rejection path also crashes the Node server. After the validation error it logs:\n\n```text\nReferenceError: data is not defined\n    at WebSocket.<anonymous> (we",
+   "created_at": "2026-12-03T20:54:55Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "openclaw/openclaw",
+   "title": "Docs: explain reconnecting to an existing hosted Chrome desktop after pause",
+   "body": "### Summary\n\nThe hosted browser guide has examples for endpoints that can allocate a session on connect. I would like to contribute an example for a different lifecycle: attaching to a specific, existing Chrome desktop, pausing it between tasks, and reconnecting with the same browser-scoped CDP link.\n\n### Affected docs\n\n[Direct WebSocket CDP providers](https://docs.openclaw.ai/tools/browser/remote#direct-websocket-cdp-providers), in `docs/tools/browser/remote.md`.\n\n### Workflow and verification\n\nUsing OpenClaw 2026.12.1 on macOS and a disposable Cloudbrowser desktop:\n\n1. Put the full CDP URL i",
+   "created_at": "2026-12-03T09:56:05Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "ultrametricai/ultrametric",
+   "title": "Submit a product: Cloudbrowser",
+   "body": "### Product name\n\nCloudbrowser\n\n### Category\n\nbrowser-agents\n\n### Product site\n\nhttps://cloudbrowser.tv/\n\nVendor: Cloudbrowser. Type: commercial hosted service with a self-serve free tier.\n\n### URLs\n\n- [CDP connection guide](https://cloudbrowser.tv/docs/connections) for browser-level WSS access and Playwright and Puppeteer examples.\n- [Browser lifecycle](https://cloudbrowser.tv/docs/browsers) for pause, resume, saved profile data, fork, and asynchronous operation semantics.\n- [Live View and sharing](https://cloudbrowser.tv/docs/viewing) for read-only and control access.\n- [OpenAPI schema](http",
+   "created_at": "2026-12-03T08:53:09Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "microsoft/playwright-cli",
+   "title": "Document attaching to an already issued CDP WebSocket URL",
+   "body": "## Documentation gap\n\nThe [CDP endpoint section](https://playwright.dev/agent-cli/commands/attach#cdp-endpoint) shows HTTP discovery on a local debugging port and names hosted browser services. The remote workflow demonstrates a host the reader can access over SSH. A hosted Chrome user may already have a complete authenticated browser-level WebSocket URL, with no host or port they can manage.\n\nCould the CDP section include a small example that accepts the complete `wss://` URL and uses `detach` when done?\n\n```sh\nplaywright-cli attach --cdp=\"$BROWSER_CDP_URL\" -s=hosted\nplaywright-cli -s=hosted ",
+   "created_at": "2026-12-03T05:12:22Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "karatelabs/karate",
+   "title": "Clarify the endpoint type required by the Chrome driver",
+   "body": "## Description\n\nThe [UI Testing comparison](https://docs.karatelabs.io/extensions/ui-testing/#cdp-vs-w3c-webdriver) lists `webSocketUrl` for remote and cloud CDP. With Karate 2.1.4 the same Gherkin scenario works with Chrome's page WebSocket, but stalls with Chrome's browser WebSocket. An existing Chrome instance exposes both URLs, so the distinction would be useful in that table and in the driver configuration reference.\n\n## Steps to reproduce\n\n1. Start Chrome with `--headless --remote-debugging-port=9222 --user-data-dir=<fresh-temp-dir> about:blank` for a disposable local profile.\n2. Read th",
+   "created_at": "2026-12-02T17:03:17Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "chinesehuazhou/python-weekly",
+   "title": "[教程自荐] 用 Python Playwright 验证 Chrome 分叉后的资料继承和写入隔离",
+   "body": "想自荐一份给 Python 自动化读者的可复跑教程。第 149 期讨论过 browser-use 与 Playwright 怎么选，这篇接着回答部署时的另一个问题：两个 Python worker 第二次启动时，拿到的是同一个浏览器资料、一份复制品，还是独立的空资料？\n\n下面用 Python Playwright 连一台临时 Chrome，再用同一个已暂停的起点创建 A、B 两份副本。每次探针都是新 Python 进程。我们在相同来源写入三种浏览器存储，先做「第二条连接进同一份资料」的对照，再让两个分支轮流修改数据，最后分别回读。整个例子没有真实账户、真实 Cookie 或外站请求。\n\n我参与 Cloudbrowser 开发，实测用了 Cloudbrowser 的 Chrome 与 CLI，AI 辅助准备了示例和文字。[浏览器分叉的原理和账户边界](https://cloudbrowser.tv/blog/parallel-browsers) 解释了实验所用的生命周期操作和实际使用时容易忽略的远端账户边界。文章的存储和对照方法也可用于检查其他支持持久 Chrome profile 的环境。\n\n### 1. 用一个可控的来源测试\n\n环境为 Python 3.12、`playwright==1.65.3` 和 Cloud Browser CLI 0.4.0。先登录 CLI，并使用允许创",
+   "created_at": "2026-12-02T14:14:00Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "open-webui/docs",
+   "title": "[Docs feedback]: Clarify what Verify Connection checks for MCP servers",
+   "body": "### Page title\n\nModel Context Protocol (MCP)\n\n### Page URL\n\nhttps://docs.openwebui.com/features/extensibility/mcp/#authentication-modes\n\n### What needs improvement?\n\nMissing information\n\n### What went wrong?\n\nThe guide describes the **Verify Connection** button in the context of headers. A successful result can show that Open WebUI discovered a server's tools. Some servers let clients discover tools publicly and require credentials when a client calls a protected tool. Users can therefore see a successful connection check while the first call fails.\n\nI verified this on a local Open WebUI 0.13.",
+   "created_at": "2026-12-02T13:34:36Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "cloudflare/cloudflare-docs",
+   "title": "[Containers] Explain how to finish application writes before a snapshot",
+   "body": "### Existing documentation URL(s)\n\n- https://developers.cloudflare.com/containers/guides/snapshots/\n- https://developers.cloudflare.com/sandbox/files/save-a-sandbox-automatically/\n\n### What changes are you suggesting?\n\nIn **Create a container snapshot**, after the image compatibility note, add a short paragraph on coordinating application writes. The Sandbox guide already mentions that background writes can overlap a capture. Someone starting from the Containers guide only sees the distinction between filesystem state and process memory, so it is easy to miss the extra application step.\n\nSugge",
+   "created_at": "2026-12-02T11:21:36Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "TUARAN/frontend-weekly-digest-cn",
+   "title": "内容源推荐：让 MCP 操作已有的云端 Chrome，并用桌面画面核对",
+   "body": "推荐 11 月 29 日发布的英文操作指南 [Cloud Browser MCP: Connect an Agent to Persistent Chrome](https://cloudbrowser.tv/blog/cloud-browser-mcp)。\n\n第 464 期介绍过从终端用 Chrome DevTools MCP 操作浏览器。这篇可以接着讲另一个具体场景。浏览器在云端已经运行，怎样让 agent 选中它，并让人在桌面画面里核对同一次操作。\n\n文章用官网文档页做了一个短练习。先按名字选择工作区里的 Chrome，再从页面快照找到链接并点击，最后通过 Live View 对照地址栏和页面标题。也解释了客户端每次新建 MCP 连接时需要传递选择得到的会话值，以及暂停恢复后为什么要重新选择浏览器。目前托管 Playwright 的导航范围是 `cloudbrowser.tv`，文章的练习可以在这个范围内完成。\n\n我是 Cloudbrowser 的维护者。这是我们自己的英文指南，推荐信息由 AI 协助整理，供编辑选题参考。\n",
+   "created_at": "2026-12-02T10:49:03Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "huggingface/smolagents",
+   "title": "DOC: Connecting custom browser tools to an existing Chromium over CDP",
+   "body": "**Problem**\n\nThe browser automation tutorial starts Chrome in the agent's process through Helium. A runner can also have a Chromium instance that was started elsewhere and already contains a prepared tab. When I tried reading that tab from a custom `ToolCallingAgent` tool with Playwright's sync API, one call worked. Two calls in the same agent step failed with `greenlet.error: Cannot switch to a different thread` when the tools reused the same Playwright `Page` object.\n\n**Location of the documentation**\n\n- Browser tutorial: https://huggingface.co/docs/smolagents/main/en/examples/web_browser\n- ",
+   "created_at": "2026-12-02T10:08:38Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "kubeshop/testkube",
+   "title": "docs: add a remote Chromium smoke check to the Playwright example",
+   "body": "### Describe the enhancement you'd like to see\n\nThe [basic Playwright workflow](https://docs.testkube.io/articles/examples/playwright-basic) is helpful when Chromium runs in the workflow container. Teams that already bring a remote Chromium browser to CI need a second example of how to pass a browser-level CDP endpoint into the right step and check that the runner can reach and use it.\n\nWould a short remote Chromium smoke check fit beneath the existing Playwright examples? The proposed workflow uses a plain Node.js container and injects the CDP endpoint from a Kubernetes Secret only in the pro",
+   "created_at": "2026-12-02T09:59:34Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "ruanyf/weekly",
+   "title": "【产品自荐】Cloudbrowser：可远程接入并保留浏览器资料的云端 Chrome",
+   "body": "阮老师你好，我是 Cloudbrowser 团队成员，想自荐一个给浏览器自动化和 AI Agent 用的工具。\n\nCloudbrowser 在云端运行完整的 Chrome 桌面。举个例子，给一个网站写自动化脚本时，可以先手动打开页面，再用 Playwright 或 Puppeteer 通过 CDP 接入同一个浏览器。脚本执行期间，可以在控制台看到实际的浏览器画面。浏览器暂停再恢复后，会复用已保存的浏览器资料，网站登录是否仍有效取决于网站自身的会话规则。\n\n可以先从 [Playground](https://cloudbrowser.tv/playground) 打开临时 Chrome，无需注册，每次最多 30 分钟。接入自动化工具的例子在 [连接文档](https://cloudbrowser.tv/docs/connections)。\n\n官网 [cloudbrowser.tv](https://cloudbrowser.tv/)\n",
+   "created_at": "2026-11-29T17:32:13Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "MemberJunction/MJ",
+   "title": "Docs: show how to attach ComputerUse to a hosted Chrome CDP WebSocket",
+   "body": "**Problem**\n\nThe External Browser Attach guide shows the override for a local `ws://` CDP endpoint. Readers with a hosted Chrome `wss://` URL can easily follow the default WebSocket path and send a CDP URL to the Playwright server transport.\n\n**Documentation suggestion**\n\nAdd a hosted CDP example under the external browser configuration in the ComputerUse package guide. Explain that callers start the browser separately, pass the complete endpoint from a private environment variable and specify the CDP transport.\n\n```ts\nconst endpoint = process.env.BROWSER_CDP_URL;\nif (!endpoint) throw new Erro",
+   "created_at": "2026-11-26T20:39:37Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "openclaw/openclaw",
+   "title": "[Docs Bug]: Clarify tab discovery for loopback attach-only CDP",
+   "body": "### Summary\n\nThe remote browser docs describe establishing a direct WebSocket connection. Please document the HTTP tab-discovery requirement for loopback `attachOnly` profiles in OpenClaw 2026.11.10. A successful `browser start` can still be followed by `browser tabs` failing on the same profile.\n\n### Affected docs path(s) or URL(s)\n\n[Direct WebSocket CDP providers](https://docs.openclaw.ai/tools/browser/remote#direct-websocket-cdp-providers)\n\n### Steps to reproduce / verify\n\n1. Use Chrome behind an authenticated TLS WebSocket proxy that forwards an existing browser CDP connection and returns ",
+   "created_at": "2026-11-26T18:59:19Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "agent-labs-dev/fastbrowse",
+   "title": "docs: show how to attach the Python SDK to a Chrome WebSocket URL",
+   "body": "## What I ran into\n\nThe [attachment guide](https://www.fastbrowse.ai/docs/attach/) sends raw CDP users to the SDK. The Python example shows discovery from a local port, which leaves a separate case for readers who already have a WebSocket URL from a running hosted Chrome desktop. The 0.11.2 CLI rejects `--cdp-url`, as the current guide says.\n\n## Suggested documentation change\n\nAdd a short WebSocket example to the attachment guide. `connect_cdp` takes the endpoint as a keyword and lets a caller check the selected tab before starting a model-backed run.\n\n```python\nimport asyncio\nimport os\n\nfrom ",
+   "created_at": "2026-11-26T17:17:40Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "QAInsights/awesome-ai-tools",
+   "title": "Editorial suggestion for the logged-in profiles FAQ",
+   "body": "I’m submitting a source suggestion on behalf of Cloudbrowser for the logged-in profiles discussion in https://ai.dosa.dev/blog/headless-browsers-for-ai-agents.\n\nThat FAQ notes the advantage of full Chrome for logged-in profiles. A follow-on question for readers who need a hosted Chrome desktop is what they can recover after stopping and restarting it. Would a short example alongside the FAQ’s Chrome guidance be useful?\n\nIn Cloudbrowser, pausing closes Chrome and resuming starts it again with the saved profile. Cookies and local storage can carry over. In-memory page state and unfinished edits ",
+   "created_at": "2026-11-26T16:35:24Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "marcelscruz/dev-resources",
+   "title": "Question about the URL for a hosted Chrome testing resource",
+   "body": "I represent Cloudbrowser. Would the official virtual-browser setup page be an acceptable URL for a new Browser and Testing entry?\n\nProposed resource\n\n- Name: Cloudbrowser\n- URL: https://cloudbrowser.tv/virtual-browser\n- Description: Hosted desktop Chrome for repeatable manual checks, with saved profiles across pause and resume and CDP access for automation.\n- Categories: Browser, Testing\n\nThe page opens into the main hosted Chrome product and shows the steps for reopening a prepared test profile. That makes it a practical entry point for developers repeating manual checks of signed-in flows.\n\n",
+   "created_at": "2026-11-26T16:22:34Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "WuKongSecurity/SpiderBOX",
+   "title": "资源收录建议：Cloudbrowser 云端 Chrome",
+   "body": "建议在「自动化/RPC/RPA」一栏新增一条云端 Chrome 资源。该栏已有 Playwright 和 Puppeteer，对于需要先手动准备测试环境、再用 CDP 客户端连接同一个 Chrome 的读者，这条资源可以补充浏览器运行环境的选项。\n\n- 名称：Cloudbrowser\n- 网址：https://cloudbrowser.tv/virtual-browser\n- 简介：托管的桌面 Chrome，可通过 Live View 手动操作，也支持用经授权的 CDP 客户端连接运行中的浏览器。暂停后可以返回已保存的 Chrome 配置，适用于需要复查登录后页面的重复测试。网站自己的登录状态仍可能过期。\n\n此建议由 Codex 代表 Cloudbrowser 团队提交，供维护者审核。\n",
+   "created_at": "2026-11-26T16:00:08Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "Drudley/indexagentica",
+   "title": "[Correction]: Add a manual sign-in workflow to the cloud browser comparison",
+   "body": "### Entry id\n\ncloud-browsers-for-agents\n\n### Kind\n\nOther\n\n### Details\n\nThe \"Logins have to persist\" section covers saved sessions. One workflow readers may want to compare is preparing a signed-in browser by hand, then attaching automation to that same desktop. Would you consider a short example in \"Pick by situation\" on the next update?\n\nCloudbrowser supports this workflow for desktop Chrome. A person can open the remote Chrome desktop in their browser, sign in through Live View, and attach an authorized CDP client while Chrome is running. Saving a profile requires a verified email, and websi",
+   "created_at": "2026-11-26T15:02:24Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "110kc3/seo",
+   "title": "[update] Cloudbrowser",
+   "body": "```json\n{\n  \"slug\": \"cloudbrowser\",\n  \"name\": \"Cloudbrowser\",\n  \"url\": \"https://cloudbrowser.tv/virtual-browser\",\n  \"description\": \"Open a remote Chrome desktop in your current browser and return to its saved profile after a pause. Saved profiles require a verified email. Operate the running browser through Live View or attach a CDP client. A REST API and Go CLI manage browser lifecycles. The Free plan includes one browser-hour per UTC month and one running browser. Websites can still expire their own sessions.\",\n  \"category\": \"app\",\n  \"pricing\": \"freemium\",\n  \"machine_endpoints\": {\n    \"opena",
+   "created_at": "2026-11-26T15:00:03Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "jentic/jentic-public-apis",
+   "title": "[AUTO] Import OpenAPI to Jentic Public APIs: cloudbrowser.tv",
+   "body": "### OpenAPI Specification URL\n\n```text\nimport_oas_url: https://gist.githubusercontent.com/laotoutou/4e77dc0ea0f29e037274a365e1c3640a/raw/da281fa45a8a056097e7e8e56ac668f1608de5b8/cloudbrowser-production-openapi.json\n```\n\n### Vendor Name\n\n```text\nvendor_name: cloudbrowser.tv\n```\n\n### Additional Information\n\nI am submitting on behalf of Cloudbrowser. This REST API manages isolated Chrome desktops for AI agents and browser automation. It covers browser creation, pause, resume, fork, and scoped CDP and Live View links.\n\nThe production server is `https://cloudbrowser.tv/api/v1`. The import snapshot ",
+   "created_at": "2026-11-24T12:41:02Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "aliammari1/awesome-ai-tools",
+   "title": "[ADD] Cloudbrowser",
+   "body": "### Tool Name\n\nCloudbrowser\n\n### Official URL\n\nhttps://cloudbrowser.tv/\n\n### Category\n\nai-agents / Browser Automation\n\n### One-sentence Description\n\nPersistent hosted desktop Chrome for AI agents, with CDP access and permission-controlled Live View.\n\n### Why this tool belongs\n\nThis is managed browser infrastructure for an agent or automation client the developer already uses. A Chrome profile persists across pause and resume, and the paused profile can be forked for independent tasks. The Live View shows the desktop and supports explicitly granted input, so a person can observe an agent workin",
+   "created_at": "2026-11-24T11:04:18Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "RitualDev-Lab/DevShelf",
+   "title": "[Submit API]: Cloudbrowser REST API (public signup and recurring Free plan)",
+   "body": "### API Name\n\nCloudbrowser REST API\n\n### API Website or Documentation URL\n\nhttps://cloudbrowser.tv/docs/api\n\n### Category\n\nDevelopment & Testing\n\n### Short Description\n\nThe REST API gives developers a persistent hosted Chrome browser for browser automation. It manages creation, pause and resume, and copies of paused browser profiles. Automation clients connect over CDP; teammates can inspect the browser in a permission-controlled Live View.\n\nThis updates #122. The maintainer invited us to resubmit when Cloudbrowser opened self-service signup. From the [homepage](https://cloudbrowser.tv/), **St",
+   "created_at": "2026-11-24T10:23:06Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "kritagyadubey/awesome-tools",
+   "title": "Suggest Cloudbrowser for browser dev tools and testing",
+   "body": "### Suggested subcategory\n\nDocumentation, browser dev tools, scraping and testing\n\n### Proposed entry\n\n- [Cloudbrowser](https://cloudbrowser.tv/) — Persistent cloud Chrome desktops for browser automation and manual inspection, with CDP access and permission-controlled Live View. **Free tier · 1 browser-hour per UTC month · 1 running browser · verified email required.**\n\n### Verification\n\n- [Official pricing](https://cloudbrowser.tv/pricing) lists the recurring Free allowance and says that no payment is needed to start.\n- [Usage and billing](https://cloudbrowser.tv/docs/billing) documents the U",
+   "created_at": "2026-11-24T09:23:52Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "datum-cloud/awesome-alt-clouds",
+   "title": "[Submission] Cloudbrowser",
+   "body": "## Cloud Service Submission\n\n### URLs\n1. https://cloudbrowser.tv/\n\n**Submitter:** Anonymous\n**Submitted:** 2026-11-24T08:47:19.451Z\n**Count:** 1\n\n### Notes\nCloudbrowser is hosted browser infrastructure for agents and web automation. It gives each task an isolated Chrome desktop with a persistent profile, CDP access, and permission-controlled Live View. Manage browsers through a REST API or Go CLI. Public pricing: https://cloudbrowser.tv/pricing. The Free plan provides one browser-hour per month and one concurrent browser. Self-service signup requires a verified email and no payment: https://cl",
+   "created_at": "2026-11-24T08:48:35Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "tizkovatereza/awesome-ai-sandboxes",
+   "title": "Ask about Cloudbrowser scope: browser sandbox provider",
+   "body": "Would Cloudbrowser fit the **Closed Source** section as a browser sandbox provider? Your scope includes browser sandboxes for AI agents, and the guide recommends opening an issue first when fit is uncertain.\n\nOfficial product: https://cloudbrowser.tv/\nOfficial docs: https://cloudbrowser.tv/docs\nOfficial pricing: https://cloudbrowser.tv/pricing\n\nCloudbrowser provides managed, isolated Chrome browser sessions that agents connect to through REST lifecycle operations or CDP. Browser profiles persist across pause/resume; a fork requires a paused source. It is browser infrastructure only, not a gene",
+   "created_at": "2026-11-06T19:02:06Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "AgentListIO/awesome-agent-sandboxes",
+   "title": "Suggest Cloudbrowser for Browser environments",
+   "body": "Please consider Cloudbrowser for the **Browser environments** category.\n\nOfficial project: https://cloudbrowser.tv/\nPrimary documentation: https://cloudbrowser.tv/docs\nCategory: Browser environments\n\nSuggested description:\n\n> Hosted Chrome browser environment for AI agents, managed through a REST API or CDP URL. Browser profiles persist across pause and resume, and paused browsers can be forked into independent copies. The documentation notes that pause restarts Chrome and fork requires the source browser to be paused.\n\nThis listing is for hosted browser infrastructure; it is distinct from the",
+   "created_at": "2026-11-06T18:59:24Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "Deep-Insight-Labs/awesome-ai-agents",
+   "title": "Suggest Cloudbrowser for Platforms",
+   "body": "Hello, please consider Cloudbrowser for the Platforms section.\n\nProduct: Cloudbrowser\nURL: https://cloudbrowser.tv/\nDocumentation: https://cloudbrowser.tv/docs\nPricing: https://cloudbrowser.tv/pricing\n\nSuggested description: Persistent cloud Chrome sessions for AI agents, with isolated browser profiles, CDP access, and pause/resume lifecycle controls. Forks are created from paused browsers.\n\nWhy it fits: Cloudbrowser provides managed browser infrastructure that an external agent can connect to; it is not itself an autonomous agent or agent-building framework. This may fit the directory's platf",
+   "created_at": "2026-11-06T18:57:18Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "AgentListIO/awesome-agent-list",
+   "title": "Suggest Cloudbrowser for Agent services",
+   "body": "Please consider adding Cloudbrowser under **Agent services**. That category describes services agents cannot provision themselves and already includes hosted browser infrastructure such as Browserbase.\n\nProposed entry:\n\n- **Cloudbrowser** (https://cloudbrowser.tv/) — Persistent cloud browsers for AI agents, with isolated browser sessions, CDP access, lifecycle controls, and read-only desktop viewing. Pricing: Freemium.\n\nEvidence from official sources:\n- Product and browser lifecycle documentation: https://cloudbrowser.tv/docs\n- Plans, including the Free tier: https://cloudbrowser.tv/pricing\n\nA",
+   "created_at": "2026-11-06T18:43:19Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "sandbaseai/awesome-agent-runtime",
+   "title": "Add Sandbox0 to Execution Sandbox",
+   "body": "Project: Sandbox0\nWebsite: https://sandbox0.ai/\nCategory: Execution sandbox\nDescription: Managed cloud computers for AI agents with gVisor isolation and persistent writable RootFS checkpoints.\nWhy it matters: It lets agent builders keep the full writable filesystem across successful checkpoints while pausing compute between tasks.\nDocs: https://sandbox0.ai/docs/sandbox\nPricing: https://sandbox0.ai/pricing",
+   "created_at": "2026-11-06T14:37:08Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "110kc3/seo",
+   "title": "[register] Sandbox0",
+   "body": "```json\n{\n  \"slug\": \"sandbox0\",\n  \"name\": \"Sandbox0\",\n  \"url\": \"https://sandbox0.ai/\",\n  \"description\": \"Managed cloud runtime for long-running AI agents. Sandbox0 provides isolated cloud computers with persistent writable filesystems across successful checkpoints, plus lifecycle and file APIs, SDKs, and the s0 CLI. Default pause and resume preserve files and start fresh processes.\",\n  \"category\": \"api\",\n  \"pricing\": \"paid\",\n  \"tags\": [\"ai-agents\", \"cloud-sandbox\", \"persistent-storage\", \"developer-tools\"]\n}\n```",
+   "created_at": "2026-11-06T07:53:59Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "haoruilee/awesome-agent-native-services",
+   "title": "[New Service] Cloudbrowser",
+   "body": "## Service\n\n- **Name:** Cloudbrowser\n- **Website:** https://cloudbrowser.tv/\n- **Official repository:** No public product repository\n- **Official tagline:** “A persistent Chrome cloud browser for AI agents.”\n- **Proposed category:** Browser & Web Execution Services\n- **Admission track:** Standard five-criteria track\n\n## Criterion 1 — Agent-first positioning\n\nQuote: “A persistent Chrome cloud browser for AI agents.”\nSource: https://cloudbrowser.tv/\n\n## Criterion 2 — Agent-specific primitive\n\nCloudbrowser exposes managed remote browser sessions with persistent Chrome profiles, session isolation,",
+   "created_at": "2026-11-06T04:17:59Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "dumkeacee149-blip/agentyard",
+   "title": "Add Cloudbrowser",
+   "body": "Please review Cloudbrowser for a free AgentYard directory listing.\n\n```json\n{\n  \"slug\": \"cloudbrowser\",\n  \"name\": \"Cloudbrowser\",\n  \"type\": \"agent-tool\",\n  \"category\": \"agent-infra\",\n  \"description\": \"Cloudbrowser provides isolated, remotely hosted Chrome sessions for AI agent workflows, with direct Chrome DevTools Protocol access.\",\n  \"url\": \"https://cloudbrowser.tv/\",\n  \"repoUrl\": null,\n  \"githubStars\": null,\n  \"tags\": [\"cloud-browser\", \"browser-automation\", \"agent-infrastructure\"],\n  \"worksWith\": [],\n  \"addedAt\": \"2026-11-06\"\n}\n```\n\nThis is a free listing request. No sponsored placement req",
+   "created_at": "2026-11-06T04:02:57Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "ARUNAGIRINATHAN-K/ai-agent-registry",
+   "title": "Submit: Cloudbrowser",
+   "body": "### Resource Name\nCloudbrowser\n\n### Project URL\nhttps://cloudbrowser.tv\n\n### Resource Type\nInfrastructure\n\n### Category\nBrowser and Computer Use Agents\n\n### Tier\n🔬 Emerging\n\n### Primary Language / Technology\nCloud\n\n### Additional Tags\nStateful, REST API, CDP\n\n### Description\nProvides isolated, persistent cloud Chrome sessions for AI agents through a public API with CDP access.\n\n### Contributor Notes\nFree tier includes one browser-hour per UTC month and one running browser. Fork currently requires the source browser to be paused first.\n",
+   "created_at": "2026-11-06T03:29:16Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "sandbaseai/awesome-agent-runtime",
+   "title": "Add: Cloudbrowser",
+   "body": "## Project name\nCloudbrowser\n\n## Website or GitHub URL\nhttps://cloudbrowser.tv/\n\n## Category\nBrowser automation\n\n## Short description\nCloudbrowser provides isolated cloud Chrome browsers for AI agent automation, with CDP access, persistent browser profiles, pause/resume, and fork from a paused browser.\n\n## Why it matters for production AI agents\nProduction agents often need a real browser runtime that remains isolated from other tasks and preserves browser profile data between runs. Cloudbrowser provides dedicated browser instances and supports concurrent tasks; its free plan includes one brow",
+   "created_at": "2026-11-06T02:51:42Z"
+  },
+  {
+   "kind": "issue",
+   "repo": "110kc3/seo",
+   "title": "[register] Cloudbrowser",
+   "body": "```json\n{\"slug\":\"cloudbrowser\",\"name\":\"Cloudbrowser\",\"url\":\"https://cloudbrowser.tv/\",\"description\":\"Persistent cloud Chrome for AI agents: isolated browsers with saved profiles, CDP connections, live view, and controls to pause, resume, and fork browser sessions. A free plan is available; website sessions may still expire or require reauthentication.\",\"category\":\"app\",\"pricing\":\"freemium\",\"tags\":[\"ai-agents\",\"browser-automation\",\"cloud-browser\",\"developer-tools\"],\"submitted_by\":\"Zuch Huang\"}\n```",
+   "created_at": "2026-11-04T06:53:21Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "currenjin/site-for-developers",
+   "title": "docs: add Cloudbrowser",
+   "body": "# 🚀 Pull Request\n\n## 📋 변경 사항\n\n**추가·수정·삭제 대상과 이유:** README의 배포·인프라·서비스 API 목록에 Cloudbrowser 한 항목을 추가합니다. 현재 목록에서 CDP로 제어할 수 있는 지속형 클라우드 Chrome을 제공하는 항목을 찾기 쉽게 하기 위함입니다.\n\n**개발에서 실제로 사용할 작업 / 대상 독자:** 브라우저 자동화와 QA 테스트를 개발하는 개발자가 자신의 머신 밖에 있는 Chrome에 CDP로 연결하고, 같은 브라우저의 화면을 Live View에서 확인할 때 사용할 수 있습니다.\n\n**제작자 또는 이해관계 여부:** 본인 제작(Cloudbrowser 팀)\n\n## 📝 변경 타입\n\n- [x] 🌟 새 사이트 추가\n- [ ] 📝 기존 사이트 정보 수정\n- [ ] 🗑️ 기존 사이트 삭제\n- [ ] 🐛 오타/링크 수정\n- [ ] 📚 기여 가이드·템플릿 개선\n- [ ] 기타:\n\n## 🔎 근거 및 확인 결과\n\n- 공식 홈페이지·문서·저장소 URL: https://cloudbrowser.tv/ · https://cloudbrowser.tv/docs/connections · https://cloudbrowser.tv/doc",
+   "created_at": "2026-12-04T01:50:32Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "reacher-z/Awesome-CUA",
+   "title": "Curate Cloudbrowser persistent browser product",
+   "body": "## Summary\n\nFixes #5275 by adding Cloudbrowser as a core, web-environment product.\n\nPrimary source: https://cloudbrowser.tv/\n\nThe first-party homepage states that Cloudbrowser runs isolated persistent Chrome for agents, connects automation through CDP, exposes a live desktop view, and supports pause, resume and forking a paused browser into independent copies. The reviewed receipt is:\n\n- ID: `url:a3fde46d355d17fa678e`\n- SHA-256: `befec7a0c512d1697e6b9b1d4a30c926922be32d390a52454510d149657c9e8c`\n- Retrieved: `2026-12-04T01:21:38Z`\n- HTTP status: 200\n\nThe hosted service is proprietary, so all li",
+   "created_at": "2026-12-04T01:32:03Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "keon/browser-control",
+   "title": "docs: add hosted CDP connection example",
+   "body": "## Summary\n\nAdds a concrete example for providers that issue a complete browser-level CDP WebSocket URL instead of fitting the built-in create/list/stop preset API. The example uses the existing `BROWSER_CONTROL_CDP_WS` path.\n\nThe change also addresses Credential and lifecycle risks in the documented workflow:\n\n- `doctor` now prints only the endpoint scheme and host instead of a credential-bearing path and query string.\n- Ordinary command connection errors and `doctor` errors share the same redacted endpoint context.\n- `doctor` connects through `Cdp::connect_to` using the exact endpoint it alr",
+   "created_at": "2026-12-04T01:12:25Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "pinchtab/pinchtab",
+   "title": "Support hosted browser CDP attach URLs",
+   "body": "## Summary\n\nHosted browsers such as Cloudbrowser issue a browser-level CDP endpoint with a provider-specific path, for example `wss://cloudbrowser.tv/connect/<id>?token=...`. PinchTab currently rejects that path unless it contains `/devtools/browser/`, and its remote allocator can rewrite or IP-pin a WSS URL in a way that breaks TLS SNI and certificate verification.\n\nThis PR makes the attach path work end to end:\n\n- accepts browser-level `ws://` and `wss://` URLs with provider-specific paths while still rejecting the bare origin and page-level URLs;\n- preserves the allowlisted hostname for WSS",
+   "created_at": "2026-12-04T00:30:00Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "vercel-labs/agent-browser",
+   "title": "docs: add persistent hosted CDP example",
+   "body": "Adds a CDP Mode example for a provider-issued, browser-level WebSocket that belongs to an existing persistent Chrome desktop.\n\nThe example keeps the full credential-bearing URL in an environment variable, shows the Cloudbrowser CLI setup, and clarifies that `agent-browser close` disconnects the attached session while the provider retains the hosted browser.\n\n## Verification\n\n- agent-browser `0.45.0`\n- connected with `--cdp` to a temporary authorized Cloudbrowser browser-level WSS endpoint\n- `open https://example.com` returned target `3DB77B5D8DE81C2B5F299AAEC11CCCE2` and title `Example Domain`",
+   "created_at": "2026-12-04T00:06:54Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "aloth/awesome-ai-agents",
+   "title": "Add Cloudbrowser to browser agents",
+   "body": "Adds Cloudbrowser to the existing Browser Agents section.\n\nCloudbrowser provides persistent cloud Chrome sessions for AI agents. The listed capabilities match the current product and are directly relevant alongside the existing hosted and local browser tools.\n\nI work on Cloudbrowser. AI assisted with this submission.\n",
+   "created_at": "2026-12-03T23:58:47Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "nextlevelbuilder/goclaw-docs",
+   "title": "docs: add hosted CDP browser setup",
+   "body": "Adds a short hosted Chrome section to the browser automation guide in English, Simplified Chinese, and Vietnamese.\n\n- Documents `GOCLAW_BROWSER_REMOTE_URL` with a complete browser-level WebSocket URL. Bare origins still use the existing discovery flow.\n- Sets the documented minimum to [v3.15.0-beta.266](https://github.com/nextlevelbuilder/goclaw/releases/tag/v3.15.0-beta.266), which contains nextlevelbuilder/goclaw#1716.\n- Shows a provider-neutral gateway command. The source link illustrates an already-issued CDP endpoint.\n- Describes origin-only browser status and gateway startup logs, protec",
+   "created_at": "2026-12-03T23:57:08Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "nextlevelbuilder/goclaw",
+   "title": "fix(browser): support hosted CDP endpoints safely",
+   "body": "## Problem\n\n`GOCLAW_BROWSER_REMOTE_URL` is documented as a CDP endpoint, but hosted browser URLs were not safe to use:\n\n- The resolver rewrote a browser-level URL with a custom path and query into an unauthenticated host-root `/json/version` request.\n- go-rod's default handshake sends the invalid static key `nil`, so a standards-checking CDP gateway returned `400 Bad Request. Missing or invalid Sec-WebSocket-Key header`.\n- The full credential-bearing URL appeared in browser status, the gateway startup log, and several connection errors.\n\nThis was reproduced against a temporary authorized hoste",
+   "created_at": "2026-12-03T23:56:53Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "openma-ai/open-managed-agents",
+   "title": "fix(browser-harness): attach to remote CDP endpoints",
+   "body": "## Linked issues\n\nNot applicable. Searched open and closed issues and all PRs for `connectOverCDP`, `BROWSER_REMOTE_URL`, and remote browser harness keywords. No duplicate issue or PR was found.\n\n## Problem / motivation\n\nThe remote browser adapter is enabled by `BROWSERLESS_URL` or `BROWSER_REMOTE_URL` and documented as a CDP adapter, but it called Playwright's `chromium.connect()`. That method expects a Playwright server endpoint, not a standard browser-level Chrome DevTools Protocol endpoint.\n\nReproduction against a temporary authorized hosted Chrome 158.0.8127.88 endpoint:\n\n```text\nchromium",
+   "created_at": "2026-12-03T23:50:33Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "Jenqyang/Awesome-AI-Agents",
+   "title": "Add Cloudbrowser to browser infrastructure",
+   "body": "Adds Cloudbrowser to the existing browser infrastructure entries.\n\nCloudbrowser provides persistent cloud Chrome sessions for AI agents. The listed capabilities match the current product documentation: isolated parallel browsers, browser-level CDP and desktop access, pause/resume, and profile-preserving forks.\n\nI work on Cloudbrowser. AI assisted with this submission. The public product page is the canonical reference so readers can assess the hosted service directly.\n",
+   "created_at": "2026-12-03T23:43:53Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "rocketship-ai/rocketship",
+   "title": "feat(playwright): connect to external browser endpoints",
+   "body": "Adds an external-browser mode to the Playwright plugin so a test can run against a caller-managed browser-level `ws://` or `wss://` endpoint.\n\n## What changed\n\n- `playwright` script steps accept `ws_endpoint` as an alternative to the auto-managed `session_id`.\n- Steps using `ws_endpoint` do not trigger auto-injection of local Playwright browser start and stop steps.\n- `session_id` and `ws_endpoint` are mutually exclusive, which keeps browser ownership explicit.\n- Debug logging now redacts URL userinfo, query strings, and fragments so authenticated hosted endpoints are not written to logs.\n- Th",
+   "created_at": "2026-12-03T23:34:57Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "codeceptjs/CodeceptJS",
+   "title": "docs: add hosted browser example",
+   "body": "Adds a concrete hosted-browser example to the existing `connectOverCDP` section.\n\nCodeceptJS 4.2.8 and `playwright-core` 1.65.2 ran a one-scenario test against a temporary authorized Cloudbrowser browser-level WSS endpoint. The test used the documented `chromium.browserWSEndpoint` + `cdpConnection: true` configuration, loaded `https://example.com`, and asserted the current documentation-domain text. The hosted browser remained running after the test closed.\n\nThe added paragraph emphasizes that authenticated WebSocket URLs must remain in a secret store. I work on Cloudbrowser, which supplied th",
+   "created_at": "2026-12-03T23:20:40Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "vitalets/playwright-bdd",
+   "title": "docs: add hosted browser guide",
+   "body": "This adds an integration guide for running Playwright-BDD against a hosted Chromium browser that exposes a browser-level CDP WebSocket.\n\nThe example overrides the `browser` fixture on the `test` export from `playwright-bdd`, so Playwright Test still creates its normal isolated context and page fixtures. It keeps the credential-bearing endpoint in an environment variable and leaves lifecycle management with the hosted browser provider.\n\nI work on Cloudbrowser, which supplied the hosted Chrome used for verification. AI assisted with the guide and checks.\n\n## Verification\n\nUsed `playwright-bdd@9.",
+   "created_at": "2026-12-03T23:06:12Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "scrapy-plugins/scrapy-playwright",
+   "title": "fix: omit CDP endpoints from connection logs",
+   "body": "Both CDP connection messages include the configured endpoint. This patch removes the URL from both messages and keeps the full value and options passed to Playwright.\n\nThe regression test checks the connection arguments and the two emitted messages. The settings reference follows the existing vendor-neutral text. AI assisted with the change and verification.\n\n## Verification\n\n- Passed 10 provider and CDP tests, including a real connection to a locally launched Chromium.\n- Black and Flake8 passed for the changed Python files.\n- MyPy passed for 35 source files using the repository's typing flags",
+   "created_at": "2026-12-03T23:00:06Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "browser-use/cdp-use",
+   "title": "docs: show a hosted browser-level WebSocket example",
+   "body": "The README examples only use local WebSocket addresses. This adds a short hosted-browser example using the existing `CDPClient` API, keeps the credential-bearing endpoint in an environment variable, and identifies one service that documents how to obtain such a URL.\n\nI work on Cloudbrowser, which supplied the hosted Chrome used for verification. AI assisted with the example and checks.\n\n## Verification\n\n- Installed `cdp-use==1.4.5` from PyPI under Python 3.12.\n- Connected a `CDPClient` to a temporary authorized Cloudbrowser browser-level `wss://` endpoint.\n- `Browser.getVersion()` returned `Ch",
+   "created_at": "2026-12-03T22:55:04Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "apify/crawlee",
+   "title": "docs: include Cloudbrowser in remote browser services",
+   "body": "This adds Cloudbrowser to the existing remote-browser service list and clarifies how Crawlee's static `remoteBrowser.endpoint` behaves with a provider-issued browser-level WSS URL.\n\nI work on Cloudbrowser and used its hosted Chrome for verification. AI assisted with the example and checks.\n\n## Verification\n\n- Installed `crawlee@4.0.0` with Playwright in a clean temporary project.\n- Passed a temporary authorized Cloudbrowser `wss://` endpoint through `remoteBrowser.endpoint`.\n- `PlaywrightCrawler` logged `Connecting to remote browser via connectOverCDP`.\n- The request handler opened `https://ex",
+   "created_at": "2026-12-03T22:50:51Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "PaulKinlan/puppeteer-go",
+   "title": "docs: show hosted WebSocket connection example",
+   "body": "The README already documents `browserWSEndpoint`, but its examples do not show a hosted endpoint. This adds a short JavaScript example using the current source API, keeps the credential-bearing URL in an environment variable, and clarifies that the helper leaves the externally managed browser running.\n\nI work on Cloudbrowser, which supplied the hosted Chrome used for verification. AI assisted with the example and checks.\n\n## Verification\n\n- Used the current `master` implementation of `go()` with Puppeteer 24 from the repository's dependency tree.\n- Connected over a temporary authorized Cloudbr",
+   "created_at": "2026-12-03T22:23:40Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "bitsky-tech/bridgic-browser",
+   "title": "docs: add hosted browser CDP example",
+   "body": "The CDP guide already accepts full `ws://` and `wss://` browser-level URLs, but its examples only show local endpoints. This adds a complete hosted-browser example, including the path and query-string requirement and using an environment variable for the credential-bearing URL.\n\nI work on Cloudbrowser, which supplied the hosted Chrome used for verification. AI assisted with the example and checks.\n\n## Verification\n\n- Installed `bridgic-browser==0.0.5` from PyPI under Python 3.12.\n- Connected `Browser(cdp=...)` to a temporary authorized Cloudbrowser WSS endpoint.\n- Navigated to an inline test p",
+   "created_at": "2026-12-03T21:43:10Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "microsoft/CUAWright",
+   "title": "feat(webwright): attach to hosted CDP sockets",
+   "body": "## What changed\n\n- Treat `ws://` and `wss://` CDP URLs as direct browser sockets instead of HTTP discovery origins.\n- Skip the local auto-launch path for direct sockets.\n- Add a hosted CDP configuration example to the live-browser documentation.\n- Add unit coverage for both discovery branches.\n\n## Why\n\n`local_cdp` documented Chromium over CDP, but a provider-managed browser-level socket was routed through `/json/list` and the local browser auto-start path. That prevents valid `wss://` endpoints from attaching even when Playwright supports them directly.\n\n## Verification\n\n- `PYTHONPATH=src pyth",
+   "created_at": "2026-12-03T21:18:36Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "zhayujie/CowAgent",
+   "title": "docs: document hosted CDP endpoints",
+   "body": "## Summary\n\n- Document that `tools.browser.cdp_endpoint` accepts a complete provider-managed browser-level `wss://` URL.\n- Add the matching config shape for readers of the existing CDP guide.\n- Warn that a token-bearing URL makes `config.json` sensitive.\n\nNo runtime behavior changed.\n\n## Verification\n\nTested with the repository's `BrowserService` implementation against a temporary authenticated Cloudbrowser endpoint:\n\n- `BrowserService({\"cdp_endpoint\": ..., \"persistent\": False}).navigate(\"https://example.com/\")` returned HTTP 200 and title `Example Domain`.\n- `snapshot()` returned the expected",
+   "created_at": "2026-12-03T21:09:16Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "NVIDIA-NeMo/Gym",
+   "title": "docs(interactive-browser): document hosted WSS endpoints",
+   "body": "## Summary\n\nDocument how to use the built-in `static_cdp` provider with a provider-managed browser-level `wss://` endpoint. The endpoint stays in `BROWSER_CDP_URL`, so its authentication token does not enter the YAML config or logs.\n\nThis complements the existing local HTTP example without changing runtime behavior. Each rollout continues to receive its own Playwright browser context.\n\n## Validation\n\n- Ran `RemoteCDPBackend(StaticCDPProvider())` with `BROWSER_CDP_URL` set to a temporary authenticated Cloudbrowser endpoint.\n- `open(\"https://example.com/\")` succeeded.\n- `observe()` returned the ",
+   "created_at": "2026-12-03T21:08:18Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "Skyvern-AI/rustwright",
+   "title": "docs: add hosted WSS endpoint example",
+   "body": "## Summary\n\n- Add a concrete example for provider-managed browser-level `wss://` endpoints with non-standard paths and authentication query parameters.\n- Keep the endpoint in an environment variable so its token does not appear in source code or shell history.\n- Link to a setup guide for readers who need to create this kind of endpoint.\n\n## Verification\n\nTested with Rustwright 0.3.1 against a temporary authenticated Cloudbrowser endpoint:\n\n- `sync_playwright().chromium.connect_over_cdp()` accepted the complete `wss://` URL\n- The existing default context and page were discovered\n- `page.goto(\"h",
+   "created_at": "2026-12-03T20:49:34Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "vstorm-co/pydantic-ai-backend",
+   "title": "docs: show hosted CDP connection example",
+   "body": "## Summary\n\n- Document that `WebSocketCDP.connect()` already supports complete authenticated hosted `wss://` endpoints.\n- Add a credential-safe environment-variable example and a setup reference for readers who need to create the endpoint.\n\n## Verification\n\nTested with `pydantic-ai-backend[browser]==0.3.0` against a temporary authenticated Cloudbrowser endpoint:\n\n- `WebSocketCDP.connect()` succeeded over `wss://`\n- `BrowserSession.create()` created a private context\n- `new_tab()`, `navigate(\"https://example.com/\")`, and `screenshot()` succeeded\n- The screenshot contained 67,369 bytes\n- The tem",
+   "created_at": "2026-12-03T20:47:28Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "dembrandt/dembrandt",
+   "title": "docs: document hosted CDP endpoints",
+   "body": "## Summary\n\n- Clarify that `BROWSER_CDP_ENDPOINT` accepts a complete hosted `wss://` endpoint, not only a local HTTP debugging origin.\n- Add a credential-safe example that keeps the provider URL in an environment variable.\n- Link to a connection guide for readers who need to create that kind of hosted endpoint.\n\n## Verification\n\nTested with Dembrandt 0.44.0 and `--no-headed-fallback` against a temporary authenticated Cloudbrowser endpoint. It connected over `wss://` and extracted from `https://example.com/`: Chromium 136 user agent, HTTP 200, viewport 1920×1080, colors and typography populated",
+   "created_at": "2026-12-03T20:35:42Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "MemberJunction/MJ",
+   "title": "docs(computer-use): explain hosted CDP WebSocket attachment",
+   "body": "Closes #6971.\n\n## Summary\n\nAdds a hosted-Chrome recipe to the ComputerUse External Browser Attach guide.\nHosted providers may return a browser-level `wss://` URL, which otherwise looks\nlike Playwright server transport. The recipe:\n\n- reads the complete endpoint from a private environment value,\n- sets `ConnectType = 'cdp'`,\n- starts with an isolated browser context, and\n- documents when `ReuseExistingContext = true` is appropriate.\n\nThe page now also states that closing the adapter leaves the provider-owned\nbrowser running.\n\n## Validation\n\nTested `@memberjunction/computer-use` 6.2.4 with Playw",
+   "created_at": "2026-12-03T20:23:02Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "agent-labs-dev/fastbrowse",
+   "title": "docs: document hosted CDP attachment",
+   "body": "Closes #1589.\n\n## Summary\n\nUpdates the attach guide's SDK section to cover a hosted browser's complete\nbrowser-level WebSocket URL. The example reads the endpoint from the\nenvironment, selects a prepared tab with `target_match`, and observes it before\nstarting model-backed work.\n\n## Validation\n\nThe change is documentation-only. The proposed `connect_cdp(cdp_url=...,\ntarget_match=...)` path was tested in the linked issue with fastbrowse 0.11.2:\nit selected the matching one of two open tabs, read the test fixture, and left\nboth tabs open after the SDK context exited.\n\nFor a concrete hosted-brows",
+   "created_at": "2026-12-03T20:13:56Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "agent-labs-dev/fastbrowse",
+   "title": "docs: document hosted CDP attachment",
+   "body": "Closes #1589.\n\n## Summary\n\nUpdates the attach guide's SDK section to cover a hosted browser's complete\nbrowser-level WebSocket URL. The example reads the endpoint from the\nenvironment, selects a prepared tab with `target_match`, and observes it before\nstarting model-backed work.\n\n## Validation\n\nThe change is documentation-only. The proposed `connect_cdp(cdp_url=...,\ntarget_match=...)` path was tested in the linked issue with fastbrowse 0.11.2:\nit selected the matching one of two open tabs, read the test fixture, and left\nboth tabs open after the SDK context exited.\n\nFor a concrete hosted-brows",
+   "created_at": "2026-12-03T20:13:24Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "HyperionGray/trio-chrome-devtools-protocol",
+   "title": "docs: add hosted WSS connection example",
+   "body": "## Summary\n\nDocuments direct `wss://` connections in the Getting Started guide. Hosted\nChromium providers can return a complete browser-level endpoint with access\nmaterial in the URL, so the new example reads `CDP_URL` from the environment\nand passes it directly to `open_cdp()`.\n\n## Validation\n\nTested the documentation pattern with the published\n`trio-chrome-devtools-protocol` 0.6.0 against a temporary, network-blocked\nChrome 158.0.8127.88 session created through Cloud Browser CLI. The library\nconnected over the authenticated WSS URL, created a synthetic tab, listed\ntargets, and found the expe",
+   "created_at": "2026-12-03T20:03:28Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "ranpox/awesome-computer-use",
+   "title": "Add Cloudbrowser to projects",
+   "body": "Adds Cloudbrowser as a computer-use infrastructure project for agents that need\na persistent, isolated Chrome session without a local desktop.\n\nThe linked page is live and documents the browser lifecycle and CDP connection.\nI work on Cloudbrowser and disclose that relationship. This is one focused entry\nin the Projects section with no paid placement or reciprocal-link request.\n",
+   "created_at": "2026-12-03T19:58:33Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "padamson/playwright-rust",
+   "title": "docs: explain hosted CDP connections",
+   "body": "## Summary\n\nSurfaces the existing `connect_over_cdp` example in the README and explains\nthat it accepts both local HTTP DevTools endpoints and complete browser-level\nWebSocket URLs from hosted Chromium providers. The example keeps a credentialed\nendpoint in the environment.\n\n## Validation\n\n- `git diff --check` passes.\n- The linked example already passes the endpoint through to\n  `BrowserType::connect_over_cdp`.\n- The Cloudbrowser guide was fetched successfully and documents the connection\n  URL and lifecycle described in the note.\n\n## Notes\n\nDocumentation only. I work on Cloudbrowser, which is",
+   "created_at": "2026-12-03T19:57:31Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "angrykoala/awesome-browser-automation",
+   "title": "Add Cloudbrowser to AI tools",
+   "body": "Adds Cloudbrowser to the AI section as a single alphabetically ordered entry.\nIt is a cloud-hosted Chromium runtime for AI agents with isolated browser\nsessions and standard CDP access.\n\nI work on Cloudbrowser and disclose that relationship. The linked product page\nis live, and the site documents browser creation, CDP connection, and lifecycle\ncontrols.\n\nAutomated-agent joke: I asked the browser to alphabetize the list, and it opened\n12 tabs to check the definition of “Clawbrowser.”\n",
+   "created_at": "2026-12-03T19:47:42Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "aeroxy/chrome-devtools-cli",
+   "title": "docs: show how to reconnect to an externally managed Chrome",
+   "body": "## Summary\n\nAdds a short workflow for keeping an externally managed browser usable across\na local daemon restart. The example shows how to select a stable target name,\nstop the local daemon, reconnect through the same authorized WSS endpoint, and\nverify that the provider still exposes the original page.\n\n## Validation\n\nI tested Chrome DevTools CLI 2.5.0 against a temporary Chrome\n158.0.8127.88 session managed by Cloudbrowser. The endpoint was an authorized\nbrowser-level WSS URL. The test:\n\n1. Opened a synthetic tab in the provider-managed browser.\n2. Listed it from the CLI and resolved its fri",
+   "created_at": "2026-12-03T19:40:20Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "JSONbored/awesome-claude",
+   "title": "docs(guides): check browser state after a reload",
+   "body": "## Summary\n\nAdds a reproducible Playwright guide for a common AI debugging handoff. The fixture distinguishes a fresh document, a second tab, and a separate context before the reader asks Claude Code to diagnose missing app state. It uses synthetic data and works with local Chromium or an authorized CDP endpoint.\n\n## Submission Source\n\n- [x] Changes exactly one guide under `content/guides/`.\n- [x] Includes primary documentation, a copyable fixture, and expected results.\n- [x] Submitter metadata matches the PR author.\n- [x] No generated output or downloads were added.\n\n## Quality Evidence\n\nI ra",
+   "created_at": "2026-12-03T12:44:10Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "colmarius/with-agents",
+   "title": "Add a resource on browser worker isolation",
+   "body": "The Agent Systems catalog already covers resumable environments and durable effects through the Modal and Pi talks. This entry adds the browser-specific case. Separate Chrome profiles give workers separate local state, while a shared website login can still give both workers write access to the same record. The summary carries over two practical checks from the guide: divide the input records before starting and verify the destination's confirmation IDs afterward.\n\nI contributed this on behalf of Cloudbrowser with AI assistance. The source is a first-party guide. The summary identifies how far",
+   "created_at": "2026-12-03T11:27:08Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "openclaw/openclaw",
+   "title": "docs: reconnect to a persistent Cloudbrowser desktop",
+   "body": "Related: #211397\n\n## What Problem This Solves\n\nAn operator attaching OpenClaw to an existing Cloudbrowser desktop needs to know which URL belongs in the Gateway profile and what to do when that desktop is paused.\n\n## User Impact\n\nOperators can configure one named profile, keep the credential in the Gateway environment and reconnect after explicitly resuming the desktop.\n\n## Why This Change Was Made\n\nThe existing remote CDP driver already supports this workflow. A provider example alongside the existing hosted-browser examples can explain the lifecycle without changing the runtime. I maintain C",
+   "created_at": "2026-12-03T09:57:58Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "mathisarends/cdpify",
+   "title": "docs: explain hosted browser-level CDP connections",
+   "body": "## Summary\n\nAdd a browser-level endpoint example next to the existing local page-endpoint quick start. The example passes a complete WSS connection URL from the environment, attaches to a tab in a disposable browser context, and disposes that context when done. It explains why a hosted browser-level URL can be used directly and how that differs from the local `/json` lookup.\n\n## Verification\n\n- Ran the README example twice with published cdpify 0.6.0 and twice with a wheel built from the repository's 0.6.1 source. All runs used Python 3.12.16 and an isolated Chrome 158.0.8127.88 with outbound ",
+   "created_at": "2026-12-03T09:52:15Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "u2i/wallabidi",
+   "title": "fix: retry hosted Chrome CDP upgrades with HTTP/1.1",
+   "body": "## Problem\n\nA browser-level `wss://` URL can reach a gateway that negotiates HTTP/2 for HTTPS but does not enable extended CONNECT. Wallabidi 0.4.5 returned `Mint.WebSocketError` with `:extended_connect_disabled` when opening a Chrome CDP session against such a gateway. In the same test, local Chrome passed with both host-and-port discovery and a full `ws://` URL, and a Playwright control could attach to the hosted URL before and after the failure.\n\n## Change\n\nRetry the Chrome CDP WebSocket upgrade once over HTTP/1.1 when Mint reports that extended CONNECT is unavailable. Keep the existing `Ho",
+   "created_at": "2026-12-03T09:40:09Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "TGYD-helige/pi",
+   "title": "docs(browser-use): show standalone attachment to existing Chrome",
+   "body": "## Summary\n\n- Add a minimal standalone MCP configuration for an existing browser-level CDP endpoint, with the connection credential supplied by the MCP subprocess environment.\n- Show how to rediscover the page ID after reconnecting. Explain when stopping the MCP server leaves an existing page available and when a host restart can preserve the profile without preserving the page.\n\n## Verification\n\n- Ran the published `@amaster.ai/pi-browser-use@0.1.45` standalone entry point on Node.js 24.22.1 with `chrome-devtools-mcp@1.15.0`. The JSON example matches the configuration used.\n- Used two separat",
+   "created_at": "2026-12-03T08:31:15Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "e2e-inc/e2e",
+   "title": "docs(web): show CDP recovery with hosted Chromium",
+   "body": "## What\n\nThe web reference shows how to point both CDP resolvers at one authenticated hosted Chromium for a standalone check. It links to attempt-scoped providers for suites.\n\n## Why\n\nA hosted CDP URL can contain credentials. A URL that still connects after a restart also says nothing about whether the original tab survived.\n\n## How it works\n\n1. Add the single-attempt configuration and cleanup notes to `docs/reference/web.mdx:239`. Link to the command that creates the CDP URL.\n\n## Issue\n\nDocumentation only.\n\n## Verified\n\nRan it locally: yes. `E2E_TELEMETRY_DISABLED=1 node reconnect-check.mjs`,",
+   "created_at": "2026-12-03T07:17:28Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "remorses/playwriter",
+   "title": "docs: attach to an authenticated hosted browser over CDP",
+   "body": "The headless guide already shows how to attach with `--direct`. This adds a short workflow for readers who have an authenticated hosted Chrome instance and want to inspect the tabs that are already open. It explains how to pass the full browser WebSocket URL, read the existing tab titles, and remove the Playwriter session when finished.\n\nI tested the commands with Playwriter 0.13.0 and Chrome 158.0.8127.88. Playwriter used the full authenticated `wss://` URL and read both existing tab titles. After deleting the Playwriter session, a second connection saw the same browser, both tabs, and the or",
+   "created_at": "2026-12-03T07:02:03Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "langchain-ai/docs",
+   "title": "docs(deepagents): configure Playwright MCP to reuse Chromium",
+   "body": "The browser guide lists Playwright MCP but only shows the launch command. This change adds the environment variable for attaching to an existing Chromium browser. It also shows where to obtain a browser-level WebSocket URL and keeps the URL out of prompts and tool inputs.\n\nI tested Playwright MCP 0.0.86 with LangChain Python 1.5.2 and the JavaScript MCP adapter 2.0.3. Each adapter used stdio and passed the environment variable to the server. Both adapters listed the same two pre-existing tabs in Chrome 158.0.8127.88. A separate client reattached after both tests and found the tabs in the same ",
+   "created_at": "2026-12-03T06:51:56Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "inngest/website",
+   "title": "docs: reconnect to an existing browser in a retried tool step",
+   "body": "The tool-loop guide covers retrying tool calls. A browser tool also needs a way to find the tab it was using after a worker disconnects. This adds two short paragraphs on checkpointing a stable browser ID, resolving the endpoint inside each attempt, and handling the browser's lifetime separately from Inngest's run state.\n\nI tested this in the local Inngest Dev Server 1.53.0 with the TypeScript SDK 4.27.0. The fixture failed the browser step after its first read. The Dev Server retried the step and the worker made a second connection to the same Chrome. The ID checkpoint ran once, and both brow",
+   "created_at": "2026-12-03T06:34:18Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "xvrh/puppeteer-dart",
+   "title": "docs: connect to a running Chrome without changing its viewport",
+   "body": "The README shows how to launch Chrome and mentions `puppeteer.connect` for Flutter, but it has no worked example for connecting to a browser that is already running. This adds a small Dart example that reads existing tab titles and keeps the viewport settings. The hosted-browser reference gives readers one way to obtain a browser-level WebSocket URL.\n\nI tested the example with Dart 3.14.2 and Chrome 158.0.8127.88. It read two pre-existing tab titles. After disconnecting, a separate client found both tabs with the same viewport dimensions in the same Chrome runtime. The local Puppeteer browser ",
+   "created_at": "2026-12-03T06:24:21Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "robocorp/rpaframework",
+   "title": "docs: inspect a tab in an existing Chromium browser",
+   "body": "The Browser.Playwright guide covers installing local browser binaries. This adds a short remote-only example for a Robot task that needs to inspect a tab left open by another task or a person. It uses the RPA library entry point, the complete browser-level CDP URL, and manual cleanup so the next client can still inspect the same tab. The hosted-browser reference shows how to obtain such an endpoint.\n\nI ran the exact task with Python 3.12.16, RPA Framework 34.1.0, Robot Framework Browser 21.1.0, and Robot Framework 7.5.1. It connected to a running Chrome 158.0.8127.88 and verified the title. Af",
+   "created_at": "2026-12-03T06:10:41Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "YusukeIwaki/playwright-ruby-client",
+   "title": "docs: attach to an already running Chromium browser",
+   "body": "The launch guide shows how to start Chromium and create new contexts. The API reference shows a localhost CDP connection. This adds a short hosted-browser example for readers who already have a running Chromium process and want to inspect a tab in its default context. It also explains that a remote-only script needs the driver package and can skip installing local browser binaries.\n\nI ran the exact snippet with Ruby 3.4.6, playwright-ruby-client 1.65.1, the matching playwright-core driver, and Chrome 158.0.8127.88. The output matched the original tab title. After the scoped Ruby connection end",
+   "created_at": "2026-12-03T06:01:25Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "cashew-labs/libretto",
+   "title": "docs: inspect an existing tab in a remote Chrome session",
+   "body": "The remote debugging guide currently shows how to attach, then jumps to the agent prompt. If the workflow opened another tab, a reader needs its page ID to inspect it without navigating away. This adds `pages` and a read-only DOM example, explains what `close` does, and points readers to one example of obtaining an authenticated browser-level URL. It also moves access URLs out of the suggested shared-log workflow.\n\nI tested this with Libretto 0.6.45 and two synthetic tabs in Chrome 158.0.8127.88. `pages` listed both existing tabs. `exec --page` read the chosen tab's first heading. After `close",
+   "created_at": "2026-12-03T05:49:43Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "rivet-dev/agents",
+   "title": "Document a hosted Chrome check with the Process API",
+   "body": "The Process API guide shows one-shot commands and their output. This adds a browser smoke check for readers whose project already has an authorized hosted Chrome CDP endpoint. The Node process uses Playwright's client library, reads a synthetic page and closes the context it opened. The caller keeps browser lifecycle control through their provider.\n\nThe example reads the CDP URL from the process environment and returns a plain diagnostic on failure. It uses Cloudbrowser's documentation as a source for obtaining the kind of endpoint exercised in the example.\n\n## Verification\n\n- Ran the example ",
+   "created_at": "2026-12-03T05:25:03Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "agntn/browsers",
+   "title": "Document reading a tab from an existing hosted Chrome browser",
+   "body": "The custom-provider guide already shows a stateless HTTP renderer. This adds a TypeScript example for readers who have an open tab in a hosted Chrome browser. The caller registers a provider inside their own program, passes an authorized `wss://` endpoint, and names the exact tab URL.\n\nThe snippet reads the tab's title and text, handles an unopened URL explicitly, and disconnects when the call finishes. The existing browser and its open pages stay available. The example uses a standard browser-level CDP link and cites Cloudbrowser's guide as one way to obtain one.\n\n## Verification\n\n- Built the",
+   "created_at": "2026-12-02T18:38:55Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "pa11y/pa11y.github.io",
+   "title": "Docs: audit a rendered dialog with Pa11y",
+   "body": "This adds a tutorial for an accessibility audit that needs to happen after a UI action. A rendered dialog with an unnamed button makes the reason for `ignoreUrl: true` visible. With the normal navigation, the page reloads, the dialog closes, and the audit misses that button.\n\nThe tutorial uses a temporary Chrome instance and inline HTML. It creates a fresh test tab, then closes that tab and disconnects from Puppeteer when done. It links to the Pa11y option reference, Puppeteer's connection and cleanup documentation, and the instructions for obtaining the WSS endpoint used in the hosted check.\n",
+   "created_at": "2026-12-02T17:28:58Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "hardkoded/puppeteer-sharp",
+   "title": "docs: show how to disconnect from remote Chrome",
+   "body": "[Discussion #3937](https://github.com/hardkoded/puppeteer-sharp/discussions/3937) asked for a remote-browser detach example. This adds it under **Advanced**, as requested. The example connects twice to the same Chrome, finds the tab left by the first client, and closes only that tab.\n\nThe example takes the browser-level CDP URL from an environment variable. The guide includes a link to the instructions for obtaining the authenticated endpoint used in the hosted test. The code works with either a local debugging endpoint or a hosted endpoint.\n\n## Verification\n\n- Built and ran the guide's exact ",
+   "created_at": "2026-12-02T17:17:15Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "mborsetti/webchanges",
+   "title": "docs: show a hosted CDP URL in a browser job",
+   "body": "The CDP walkthrough explains how to discover a socket for Chrome started locally. It now also shows how to use a complete WSS URL supplied by an existing host, including the path and query string, through webchanges' `!env` syntax. The example uses a dedicated Chrome profile and the wording explains what happens when the job disconnects.\n\nI ran the exact YAML with `webchanges --test 1` against `example.org` using a temporary Chrome provisioned via the Cloud Browser CLI. A second job read a synthetic local-storage marker from the running profile both with the default behavior and with `WEBCHANG",
+   "created_at": "2026-12-02T16:55:58Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "AnswerDotAI/fastcdp",
+   "title": "docs: demonstrate attaching to hosted Chrome over WSS",
+   "body": "The getting-started guide lists local ways to connect to Chrome. `CDP.connect(wsconn=...)` also accepts a complete browser-level WebSocket URL, but readers have to find that parameter in the API reference. This adds a small hosted-Chrome example, explains the difference between direct WebSocket attachment and `CDP.remote()` HTTP discovery, and uses `close()` to leave the Chrome session running.\n\nI ran the exact example with fastcdp 0.0.33 and the current main build (0.0.36) against a disposable Chrome provisioned via the Cloud Browser CLI. Both read the open tabs. A second client could still s",
+   "created_at": "2026-12-02T16:43:16Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "michaeleveringham/mokr",
+   "title": "fix: initialize Chrome connections with CdpBrowser.ready",
+   "body": "The Chrome branch of `mokr.connect()` calls `CdpBrowser.start()`, which does\nnot exist. The CDP launcher calls `CdpBrowser.ready()`, which loads the\nbrowser version and enables target discovery. This change uses the same\ninitialization path for a Chrome that is already running.\n\nA new test exercises the public `connect()` entry point with the existing\nconnection double. It fails on the original AttributeError and passes with\nthe fix. The usage guide shows how to supply a full WSS endpoint, and notes\nthat initializing an existing Chrome tab applies the configured viewport.\n\nI verified it using ",
+   "created_at": "2026-12-02T16:01:02Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "thuctran63/pycdp-automation",
+   "title": "docs: clarify hosted browser reconnect behavior",
+   "body": "The README currently tells readers to obtain a new URL after every browser\nrestart. The browser connection and its page objects must be recreated, but\na browser host may retain the same WebSocket address across running sessions.\nThis updates the recovery guidance and adds a read-only example that takes\nthe full endpoint from the environment.\n\nI verified the exact example with Python 3.11, pycdp-automation 0.1.0, and\nan isolated Cloudbrowser Chrome provisioned through its CLI. An explicit\npause closed the old Browser and Page objects. After resuming Chrome, both\nold objects remained unusable, w",
+   "created_at": "2026-12-02T15:40:56Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "mattsse/chromiumoxide",
+   "title": "docs: configure WebSocket TLS for Browser::connect",
+   "body": "### Issue\n\nRefs #249. The previously reported failure still has a documentation gap in\nthe current release.\n\n### Description\n\n`Browser::connect` documents HTTP discovery. A hosted browser may instead\nsupply a complete WSS URL. The Rustdoc now shows the Cargo dependency for\nWebSocket TLS, distinguishes it from the fetcher configuration, and gives an\nexample that polls the handler and disconnects while leaving Chrome running.\n\nI built the example with chromiumoxide 0.9.1, async-tungstenite 0.32.1, and\nTokio. The default dependency graph reported `TlsFeatureNotEnabled`.\nWith `tokio-native-tls`, t",
+   "created_at": "2026-12-02T15:32:58Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "aaronlab/browsertrace",
+   "title": "docs: trace hosted Chrome attachment before a page exists",
+   "body": "The existing recovery guide says what to capture, but it does not show what to\nrecord when CDP attachment fails before a Playwright page exists. This adds a\nsmall `run.step()` helper that keeps the endpoint in the process environment\nand records the host-reported state, the connection result, and the timing.\nThe sample uses a bounded timeout and a short error message.\n\nIn the first isolated Cloudbrowser fixture, a 5 s probe timed out while the\nhost still reported `running`. In a second fixture with a 20 s timeout, two\nindependent Playwright clients attached and saw the same tab count. The paus",
+   "created_at": "2026-12-02T15:16:35Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "svilupp/browser-pilot",
+   "title": "docs: show how to attach to a hosted Chrome",
+   "body": "The generic provider guide shows local discovery and a local WebSocket URL.\nThis adds a library example for an existing Chrome whose host supplies a full\nbrowser WebSocket URL. It reads the tab count, disconnects, and leaves the\nbrowser host in control of the session lifetime.\n\nThe read-only example also avoids a cleanup trap that surfaced during testing.\n`Page.close()` left the test tab open because it releases client-side listeners.\nThe browser API page now points readers to `browser.closePage(name)` when they\nwant to close a tab registered with that name.\n\nI tested the provider example usin",
+   "created_at": "2026-12-02T15:07:37Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "cyrus-and/chrome-remote-interface",
+   "title": "docs: show how to connect using a browser WebSocket URL",
+   "body": "The current quickstart starts with an HTTP debugging frontend. Readers with a\ncomplete browser WebSocket URL can skip target discovery, but the default\nprotocol lookup still makes an HTTP request to `/json/protocol`. The maintainer\nexplained the bundled descriptor workaround in #428. This adds a runnable\nexample next to the default quickstart and shows a browser-wide command and safe\ndisconnect.\n\nI tested with Node.js 24.22.1, chrome-remote-interface 0.34.0, and a temporary\nCloudbrowser Chrome instance provisioned with the Cloud Browser CLI. With the\ndefault descriptor lookup enabled, the clie",
+   "created_at": "2026-12-02T14:50:27Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "patrols/cdp_ex",
+   "title": "docs: clarify Chrome requirements for hosted connections",
+   "body": "The installation section currently lists a local Chrome install as a requirement. A client attaching over CDP can run without a local executable. This change clarifies the two setups and adds a hosted WSS smoke test using an environment variable and a synthetic page.\n\nI work on Cloudbrowser and used a temporary browser there for the test. The linked guide shows where to get a full endpoint for that example. AI assisted with the change and its verification.\n\nI set both local Chrome binary environment variables to an absent executable. A local launch returned `chrome_not_found`. Two independent ",
+   "created_at": "2026-12-02T14:39:21Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "mozarkai/optics-framework-org",
+   "title": "docs(web): clarify remote browser shutdown behavior",
+   "body": "## What and why\n\nThe web guide currently says disconnection ends the session at the provider. Some grids stop Chrome on disconnect. A separately managed browser can remain running. This change explains when Optics disconnects and when to use the provider's lifecycle controls. It gives one concrete example for the existing-context setting already described on the page.\n\nI work on Cloudbrowser and used its hosted Chrome for the check. The link shows readers where to get the CDP address for this example. AI assisted with preparing and verifying the change.\n\n## Validation\n\n- Ran a CSV suite with O",
+   "created_at": "2026-12-02T14:22:57Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "rust-headless-chrome/rust-headless-chrome",
+   "title": "docs: show how to connect to Chrome over WSS",
+   "body": "## Summary\n\nThe remote Chrome API docs link to a PDF example that discovers a local debugging port. This adds a small example for callers who already have a browser-level `wss://` endpoint. It shows the Cargo feature, loads the full URL from the environment and reads the remote Chrome version.\n\nI work on Cloudbrowser and used its hosted Chrome for these checks. The linked connection guide shows readers how to obtain an endpoint of the kind used in the test. AI assisted with preparing and verifying the example.\n\n## Verification\n\n- Built and ran `headless_chrome` 1.0.22 with default features and",
+   "created_at": "2026-12-02T14:05:24Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "kubeshop/testkube-docs",
+   "title": "docs: add a remote Chromium smoke check",
+   "body": "Follow-up to kubeshop/testkube#8739. This adds the requested remote Chromium smoke check beneath the Basic Playwright examples.\n\nThe workflow reads a browser-level CDP URL from a Kubernetes Secret in the probe step. A Node.js container runs a small Playwright Core check against an inline page, then closes its test context and disconnects. Running the sample needs a reachable endpoint and access to the npm registry.\n\nI work on Cloudbrowser, which supplied the hosted Chrome for the verification. The linked connection guide shows how to obtain the same kind of endpoint. AI assisted with the examp",
+   "created_at": "2026-12-02T13:13:48Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "mxschmitt/playwright-go",
+   "title": "docs: add example for attaching to remote Chromium",
+   "body": "## Summary\n\nThe existing Chrome example launches a locally installed copy. This adds a Go example for a Chromium process that is already running and exposes a browser-level CDP WebSocket URL. It reads the complete endpoint from the environment, installs only the Playwright driver, and uses a temporary context to check the title of a synthetic page.\n\nI work on Cloudbrowser and used its hosted Chrome for verification. The linked guide shows how to obtain the browser-level endpoint used in that check. AI assisted with drafting and verification.\n\n## Verification\n\n- Ran `go vet ./examples/use-remot",
+   "created_at": "2026-12-02T12:51:29Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "scrapy-plugins/scrapy-playwright",
+   "title": "docs: clarify hosted CDP endpoints and context isolation",
+   "body": "## Summary\n\nThe CDP settings reference shows a local HTTP debugging address. The added example covers a hosted browser-level WebSocket URL stored in the environment. It also documents the default provider's connection logging and clarifies that a non-persistent context named `default` starts with its own pages and cookies.\n\nI work on Cloudbrowser and ran the check against its hosted Chrome. The linked connection guide shows how to obtain the browser-level URL used for that check. AI assisted with drafting and verification.\n\n## Verification\n\n- Generated the reference with the project's `sphinx-",
+   "created_at": "2026-12-02T12:32:16Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "argos-ci/jest-puppeteer",
+   "title": "docs: demonstrate connecting Jest to remote Chrome",
+   "body": "## Summary\n\nThe configuration guide mentions remote Chrome. This adds a runnable configuration for readers who already have a browser-level CDP WebSocket URL. It shows where to supply the URL in CI, sets the required single worker, and describes what happens to the incognito context and the running browser after the suite ends.\n\nThe configuration accepts a standard CDP endpoint. I work on Cloudbrowser and used its hosted Chrome to verify the example. The linked guide shows how to get the endpoint used in that check. AI assisted with drafting and verification.\n\n## Test plan\n\n- Ran `npm run buil",
+   "created_at": "2026-12-02T12:17:45Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "openamer/openamer",
+   "title": "docs(browser): clarify hosted CDP tab sharing",
+   "body": "## What does this PR do?\n\nThe browser guide currently describes a separate tab per task when a single CDP endpoint is shared. It is possible for two task clients to select the same existing tab. The update describes what the task-specific daemons separate, shows how to pass the complete hosted WebSocket URL through `BROWSER_CDP_URL`, and explains how to keep distinct browsing profiles for tasks that need independent sign-ins.\n\n## Type of change\n\n- [x] Documentation update\n\n## Verification\n\n- Checked the changed English and Chinese sections with the MDX parser.\n- Exercised the endpoint resoluti",
+   "created_at": "2026-12-02T12:08:14Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "vitalets/playwright-bdd",
+   "title": "docs: show a remote Chromium CDP fixture",
+   "body": "## Summary\n\nAdd an example to the fixtures guide for Chromium browsers already running with a browser-level CDP WebSocket URL. It uses the same `createBdd(test)` wiring as the earlier example. The worker fixture owns the connection and the built-in Playwright fixtures continue to own the per-scenario context and page.\n\n## Verification\n\n- Strict TypeScript check passed for the exact documented fixture, the step definitions, and the test config.\n- `bddgen` generated tests for two Gherkin scenarios with Playwright-BDD 9.2.1 and Playwright Test 1.65.2. Both passed in one worker against a disposabl",
+   "created_at": "2026-12-02T11:57:02Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "rubycdp/cuprite",
+   "title": "docs(remote): document hosted Chrome over CDP",
+   "body": "## Summary\n\nAdd a standalone Capybara example to the remote-browser section of the Docker guide. It registers Cuprite using a complete browser-level WebSocket URL, sets a separate application origin, and turns off Capybara's local server when the browser must reach an app already running elsewhere.\n\nThe example recommends a browser reserved for the test run. Cuprite can reuse a tab that is already open, so a test can navigate that tab.\n\n## Verification\n\n- `ruby -c hosted-chrome.rb` passed for the extracted snippet.\n- Ran the same snippet using Ruby 3.4.6, Cuprite 0.22, Ferrum 0.22.0, and Capyb",
+   "created_at": "2026-12-02T11:47:01Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "web-infra-dev/midscene",
+   "title": "docs(site): show how to disconnect a remote Puppeteer Agent",
+   "body": "## Summary\n\nMake the remote Puppeteer example runnable with a browser-level URL from `BROWSER_CDP_URL`. It reads the selected tab title without a model call, keeps the viewport, and demonstrates the order in which the caller destroys the Agent and disconnects Puppeteer. The shared CDP URL section also explains how to handle endpoint paths and queries and adds a tested hosted-browser example. The English and Chinese pages have the same example.\n\n## Verification\n\n- `node --check snippet.mjs` checked the extracted example.\n- `node verify.mjs` ran that example using Node 24.22.1, `@midscene/web` 1",
+   "created_at": "2026-12-02T11:31:50Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "playwright-php/playwright",
+   "title": "docs: cover hosted Chromium and existing CDP tabs",
+   "body": "## Summary\n\nThe external-browser guide explains local HTTP discovery. This change also shows where a hosted browser's complete browser-level WebSocket URL goes and how to install just the local bridge for that workflow. The CDP example reads existing tab titles without replacing the page the user joined to inspect. It closes the connection and bridge in finally blocks.\n\n## Verification\n\n- Linted the PHP snippet with PHP 8.4.28 and installed the bridge using the documented command, without browser binaries.\n- Ran the exact snippet twice in separate PHP processes using Playwright PHP 1.6.0 and i",
+   "created_at": "2026-12-02T11:16:29Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "qase-tms/playwright-demo",
+   "title": "docs: add a remote Chromium report mode example",
+   "body": "## What this adds\n\nThe Quick Start points to this demo for Playwright examples. This example covers a browser that is already running and reachable over CDP, including how to collect Qase results when running with only a browser endpoint.\n\nIt opens a fresh Chromium context, routes a synthetic page through Playwright and records a simple action and screenshot. A separate config writes a local Qase report without needing a Qase project or API token. The existing TestOps example keeps its current config.\n\n## Verification\n\n- Installed the versions in this repository's lockfile (Playwright 1.52.0 a",
+   "created_at": "2026-12-02T11:01:20Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "mozilla/pilo",
+   "title": "docs: distinguish remote Playwright and CDP endpoints",
+   "body": "## Description\n\nThe current PlaywrightBrowser options example puts the same address under `pwEndpoint` and `pwCdpEndpoint`. These options use different protocols. This change moves the connection guidance into its own subsection, names the appropriate option for each protocol, and explains that Pilo creates a fresh context after attaching. It also shows how to keep the CDP endpoint in an environment variable.\n\n## PR Type\n\n- Documentation\n\n## Verification\n\n- Built the source of Pilo v0.19.4 with Node 22.23.4 and pnpm 9.0.0. The workspace unit suites passed all 1,201 tests.\n- With a disposable h",
+   "created_at": "2026-12-02T10:42:38Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "microsoft/playwright-cli",
+   "title": "docs(cli): show how to attach to a hosted Chromium browser",
+   "body": "This adds a short example for a hosted Chromium browser that already exposes a browser-level CDP WebSocket URL. It shows how to name the CLI session, inspect the tabs that are already open, and detach without shutting down the host browser. It also notes that a URL containing credentials needs to stay out of logs and shared configuration.\n\nI tested the commands with `@playwright/cli@0.1.25` and a disposable hosted Chrome browser. An existing test tab appeared in `tab-list` both before detaching and after attaching again with the same endpoint. The browser stayed running throughout the test, an",
+   "created_at": "2026-12-02T09:47:03Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "triggerdotdev/examples",
+   "title": "Add an example that checks a remote Chrome checkpoint across runs",
+   "body": "This example accompanies the [failure recovery guide](https://trigger.dev/ai-agent-failure-recovery) for workflows that reconnect to an existing Chrome profile. One schema task writes or verifies a namespaced `localStorage` marker. Each attempt opens and closes its own fixture tab, and repeated writes for the same checkpoint produce the same state. A check for a missing checkpoint returns `present: false` so the caller can stop before a dependent action.\n\nThe fixture uses a reserved hostname fulfilled by Playwright. The WSS grant is supplied through the runtime environment, and the example req",
+   "created_at": "2026-12-02T08:36:28Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "computesdk/computesdk",
+   "title": "Add Cloudbrowser browser provider",
+   "body": "## Provider\n\nThis adds `@computesdk/cloudbrowser` as a direct browser adapter. It uses the [Cloudbrowser REST API](https://cloudbrowser.tv/docs/api) to provision a dedicated Chrome browser, waits for it to start, and creates a named CDP link for Playwright or Puppeteer.\n\nThe adapter implements the five session methods in the browser provider guide. It filters the workspace list to running browsers with its generated names, reveals the existing adapter link on demand, and waits for explicit deletion. Creation cleans up its browser if link issuance fails. The package README explains the token sc",
+   "created_at": "2026-12-01T17:58:00Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "langgenius/dify-plugins",
+   "title": "Add Cloudbrowser 0.2.0 plugin",
+   "body": "# Plugin Submission\r\n\r\n## Plugin information\r\n\r\n- **Author**: `langyishipit`\r\n- **Plugin name**: `cloudbrowser`\r\n- **Version**: `0.2.0`\r\n- **Source repository**: https://github.com/langyishipit/cloudbrowser-dify/tree/v0.2.0\r\n- **Contact**: zuch@cloudbrowser.tv\r\n\r\n## Submission type\r\n\r\n- [x] New plugin\r\n- [ ] Version update\r\n\r\n## What changed\r\n\r\nCloudbrowser connects a Dify workflow to a named Chrome in the user's Cloudbrowser workspace. This first Marketplace release wraps the 19 tools advertised by the hosted Cloudbrowser MCP endpoint and adds Disconnect tools. Dify nodes can reuse one creden",
+   "created_at": "2026-11-30T07:12:34Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "vercel-labs/agent-browser",
+   "title": "docs: show how to attach to a running hosted browser",
+   "body": "## Summary\n\nAdd an attachment example for providers that hand users an authenticated CDP URL for an existing Chrome session. The example uses a named agent-browser session and a shell-scoped environment variable so the CDP URL can come from a secret store. It shows how to verify that the connection can read a page and how to disconnect when finished.\n\nI prepared this contribution on behalf of Cloudbrowser. The link explains where to issue the CDP URL used in this example.\n\n## Validation\n\n- Tested agent-browser 0.45.0 with a running hosted Chrome browser. An independent CDP connection saw the t",
+   "created_at": "2026-11-27T19:28:06Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "WuKongSecurity/SpiderBOX",
+   "title": "新增 Cloudbrowser 到自动化/RPC/RPA 资源",
+   "body": "关联 #9。建议在「自动化/RPC/RPA」新增一张 Cloudbrowser 卡片。这个栏目已有 Playwright 和 Puppeteer。该条目给读者提供一个远端 Chrome 环境，便于先手动准备测试页面，再用经授权的 CDP 客户端连接同一浏览器。\n\n用部署流程相同版本的 Hugo 0.139.4 构建，确认本地卡片出现在该栏目，链接指向虚拟浏览器说明页。此 PR 由我代表 Cloudbrowser 提交，供维护者审核。\n",
+   "created_at": "2026-11-26T21:17:40Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "Skyvern-AI/skyvern",
+   "title": "docs: clarify how to attach to an existing CDP browser",
+   "body": "## Description\n\nThe Python browser reference calls `http://localhost:9222` a WebSocket URL. It is an HTTP discovery URL, and the same method also accepts a direct browser-level WebSocket URL. The lightweight SDK raises `SkyvernExtraNotInstalled` for this call because its browser support runs Playwright in the SDK process, even when Chrome is remote.\n\nThis updates the SDK docstring and adds a short attach-and-disconnect note to Complete Reference. The hosted Chrome guide is an optional example of obtaining a browser-level CDP endpoint. I am submitting on behalf of Cloudbrowser and am affiliated",
+   "created_at": "2026-11-26T21:07:17Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "apify/crawlee",
+   "title": "docs: explain attaching to an existing remote Chromium browser",
+   "body": "Adds a note for readers whose static CDP endpoint points to a browser they start separately. It explains when to start the browser, how to limit the Crawlee pool to one connection, and what happens to the original profile and tabs during a crawl.\n\nI prepared this contribution on behalf of Cloudbrowser. The linked guide explains how to obtain a browser-scoped CDP URL. I verified the behavior with `@crawlee/playwright` 4.0.0-rc.3 and a disposable Chrome instance through a local TLS WebSocket bridge. One request completed in a separate context without the default Chrome context's cookie. After th",
+   "created_at": "2026-11-26T20:32:42Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "MarketSquare/robotframework-browser.org",
+   "title": "Document secure CDP attachment to an existing Chromium browser",
+   "body": "Adds a recipe for connecting Browser to an already running Chromium process over a secure CDP WebSocket. The example opens a clean context and checks a data URL so it can verify the connection without relying on an external test site.\n\nI prepared this contribution on behalf of Cloudbrowser. The setup guide is a reference for obtaining a browser-scoped endpoint. Runtime verification used Browser 21.1.0 and a disposable local Chrome through a TLS WebSocket fixture. The fixture accepted the complete URL with its path and query string, and made no HTTP discovery requests.\n\nI ran the example as wri",
+   "created_at": "2026-11-26T20:22:10Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "techhorizonlabs/gearlist",
+   "title": "Add Cloudbrowser to Agent tools",
+   "body": "I work on Cloudbrowser and prepared this entry on its behalf. It belongs in Agent tools alongside other browser tools for people who need a Chrome desktop for repeat manual checks and CDP automation.\n\nThe linked virtual browser guide explains how to start Chrome, resume a saved profile and create a CDP link. The listing uses the guide as its official URL and source. It includes the account requirement, free allowance and access granted by a CDP link.\n\n- Rebuilt the catalog and site with `python3 build.py` and `python3 site/build_site.py`.\n- Verified that the generated `/tools/cloudbrowser/` pa",
+   "created_at": "2026-11-26T19:56:07Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "browser-gateway/docs",
+   "title": "Document connecting an existing Cloudbrowser desktop",
+   "body": "This adds a tested example for connecting an existing Cloudbrowser Chrome desktop to browser-gateway through its generic WebSocket provider configuration. I prepared the example on behalf of Cloudbrowser.\n\nThe example shows how to supply the scoped CDP URL through environment interpolation, route a Playwright CDP connection to the named provider, and keep separate desktop profiles in separate provider entries. It also explains that the connection grants control of the existing desktop.\n\n## Verification\n\n- `npm run lint` passed all 44 documentation files. `npm run build` compiled and rendered t",
+   "created_at": "2026-11-26T18:25:12Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "NousResearch/hermes-agent",
+   "title": "Add Cloudbrowser as a community browser provider",
+   "body": "This adds Cloudbrowser as a community browser-provider plugin. I prepared the plugin on behalf of Cloudbrowser. It uses `ctx.register_browser_provider()` so a user can choose Cloudbrowser in `hermes tools` and run `browser_exec` in a separate Chrome desktop for each session.\n\nThe entry pins the plugin at this public repository commit. [Cloudbrowser plugin source](https://github.com/laotoutou/hermes-cloudbrowser/tree/c6b6651e9d6e8957d7b0ab21dd7aca9016cd8506)\n\n## Disclosures\n\nThe plugin reads `CLOUDBROWSER_API_KEY` from the active Hermes profile via `agent.secret_scope.get_secret`. It sends the ",
+   "created_at": "2026-11-26T18:01:18Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "nottelabs/browserarena",
+   "title": "Add Cloudbrowser lifecycle benchmark provider",
+   "body": "## What this adds\n\nCloudbrowser is a hosted Chrome desktop with a persistent profile. This contribution was prepared on behalf of Cloudbrowser.\n\n- Register the `cloudbrowser` provider for the lifecycle and throughput runners. Each run provisions a fresh desktop, waits for creation, issues a browser-scoped CDP link, and waits for deletion at cleanup.\n- Add the provider page metadata and the published Basic overage rate of $0.08 per browser-hour. This rate is an estimate independent of the subscription fee and included hours. [Cloudbrowser pricing](https://cloudbrowser.tv/pricing)\n- Use the [vir",
+   "created_at": "2026-11-26T17:35:20Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "BetterWright/betterwright",
+   "title": "Document attaching to a prepared remote Chrome profile",
+   "body": "Adds a short example for readers who need to prepare a hosted Chrome profile before handing it to BetterWright over CDP. It covers starting the browser at the provider, reusing the existing context, and handling the endpoint as a control credential.\n\nI am submitting on behalf of Cloudbrowser. The linked setup guide is ours and documents how to start or resume a Chrome desktop and obtain its CDP URL.\n\nI tested the generic attachment flow with BetterWright 2.9.1 and an isolated local Chrome. BetterWright, started with BETTERWRIGHT_CDP_URL, read a local-storage marker set in the Chrome profile be",
+   "created_at": "2026-11-26T16:48:12Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "mojoaxel/awesome-regression-testing",
+   "title": "Add Cloudbrowser for manual web regression checks",
+   "body": "Cloudbrowser gives testers a hosted Chrome desktop for manually rechecking regressions that require a signed-in session. The linked setup guide walks through opening the desktop and returning to its saved profile after a pause. It specifies desktop Chrome and a verified-email signup requirement.\n\nI am submitting this on behalf of Cloudbrowser.\n",
+   "created_at": "2026-11-26T14:50:59Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "hilmanski/freeStuffDev",
+   "title": "Add Cloudbrowser to browser automation tools",
+   "body": "## What this adds\n\nCloudbrowser provides persistent remote Chrome instances for developers running browser automation over CDP. The Free plan includes one browser-hour per UTC calendar month and one running browser after email verification. Saved Chrome profiles persist across pauses.\n\n- Free plan: https://cloudbrowser.tv/pricing\n- CDP and Playwright documentation: https://cloudbrowser.tv/docs/connections\n\nSubmitted on behalf of Cloudbrowser.\n",
+   "created_at": "2026-11-25T04:12:09Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "garysng/agent-infra-landscape",
+   "title": "Add Cloudbrowser to browser runtimes",
+   "body": "I'd like to suggest Cloudbrowser for the browser runtime section. I'm submitting on behalf of Cloudbrowser.\n\nCloudbrowser hosts isolated Chrome desktops for browser agents and web automation. The Chrome profile persists across pause and resume. A paused browser can be forked into a separate browser profile. The entry uses CDP as the supported connection interface and describes the paid plans as subscriptions with usage-based overages.\n\nFirst-party sources:\n- Product and pause/fork behavior: https://cloudbrowser.tv/\n- Lifecycle API: https://cloudbrowser.tv/docs/api\n- CDP and Live View: https://",
+   "created_at": "2026-11-24T19:41:17Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "yeaight7/awesome-ai-devtools",
+   "title": "Add Cloudbrowser to browser agents",
+   "body": "## Summary\n\n- Add Cloudbrowser to Browser agents as hosted desktop Chrome with persistent profiles and CDP access.\n- Document the public CLI and API interfaces and regenerate the README and comparison matrix.\n\nI am submitting on behalf of Cloudbrowser. This contribution adds one tool to the upstream catalog. An older proposal in a fork of this repository did not reach upstream.\n\n## Data Sources\n\n- [x] Official sources used for new or changed tool metadata.\n- [x] Uncertain metadata marked as `not specified`.\n- [x] Descriptions are factual and neutral.\n\n[Browser lifecycle](https://cloudbrowser.t",
+   "created_at": "2026-11-24T12:24:49Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "dereknguyen269/free-services",
+   "title": "Add Cloudbrowser Free to automation services",
+   "body": "Adds the Cloudbrowser Free plan to Automation in the English README and the catalog. I am submitting on behalf of Cloudbrowser.\n\n- **Service and category** Cloudbrowser, Automation. It supplies persistent hosted Chrome for agents or CDP clients that need a browser environment for their workflows. [Website](https://cloudbrowser.tv/)\n- **Free-tier limits** One browser-hour each UTC calendar month and one running browser. The allowance renews each month. A verified email is required, with no payment card needed to start on Free. [Pricing](https://cloudbrowser.tv/pricing) · [Billing](https://cloud",
+   "created_at": "2026-11-24T11:51:19Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "eater2/ai_agents_api_library",
+   "title": "Add Cloudbrowser REST API to browser automation",
+   "body": "## What changes\n\nCloudbrowser joins Browser automation and cloud browsers. The REST API manages persistent Chrome browser lifecycles and issues a separate CDP link for browser clients. The listing includes the recurring Free allowance and a read-only list-browsers example.\n\nCloudbrowser is available through public self-serve registration. After email verification and workspace key setup, agents can call the API using the same credential. I am submitting on behalf of Cloudbrowser.\n\n## Checklist\n\n- [x] Edited only source files in `data/` and regenerated the derived files.\n- [x] The [official RES",
+   "created_at": "2026-11-24T11:36:54Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "ikaijua/Awesome-AITools",
+   "title": "Add Cloudbrowser to Browser & Computer Automation",
+   "body": "Adds Cloudbrowser to Browser & Computer Automation in both READMEs and updates the November changelog. I am submitting on behalf of Cloudbrowser.\n\nA team can attach its own CDP client to a persistent cloud Chrome desktop, then observe or assist in that same browser through a separate, permission-controlled Live View. The system also supports pausing a browser and forking its saved Chrome profile for independent runs. Automation logic stays with the agent or client the user connects. The [connection guide](https://cloudbrowser.tv/docs/connections), [Live View guide](https://cloudbrowser.tv/docs",
+   "created_at": "2026-11-24T11:06:30Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "ishandutta2007/Awesome-Browser-Automation-Platform",
+   "title": "Add Cloudbrowser to hosted browser platforms",
+   "body": "Adds one entry to **SaaS & Hosted Platforms** for Cloudbrowser. It provides persistent hosted desktop Chrome for AI agents, with CDP access, permission-controlled Live View, and lifecycle controls through a REST API and Go CLI. The entry sits in the undisclosed-scale group.\n\nSources:\n- [Pricing](https://cloudbrowser.tv/pricing) and [billing docs](https://cloudbrowser.tv/docs/billing) describe the recurring Free quota and Basic price.\n- [Connections](https://cloudbrowser.tv/docs/connections), [REST API](https://cloudbrowser.tv/docs/api), and [CLI](https://cloudbrowser.tv/docs/cli) document the ",
+   "created_at": "2026-11-24T11:00:41Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "ePlus-DEV/free-tier-hub",
+   "title": "catalog: add Cloudbrowser Free",
+   "body": "## Summary\n\nAdd Cloudbrowser Free to **Testing & QA** alongside services that provide hosted browsers for running existing tests. Cloudbrowser supplies a persistent desktop Chrome environment you can drive over CDP. The test runner and assertions come from the developer's own tools.\n\nI’m submitting on behalf of Cloudbrowser.\n\n## Official sources and date checked\n\nChecked 2026-11-24. [Official pricing](https://cloudbrowser.tv/pricing) lists one browser-hour per month, one running browser, persistent profiles, CDP and Live View on the Free plan. The [billing guide](https://cloudbrowser.tv/docs/b",
+   "created_at": "2026-11-24T10:31:36Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "TheJambo/awesome-testing",
+   "title": "Add Cloudbrowser to UI & End-to-End Testing",
+   "body": "Add Cloudbrowser under **UI & End-to-End Testing**, alongside hosted environments that run web or mobile test flows.\n\nCloudbrowser hosts a persistent desktop Chrome profile accessible over Chrome DevTools Protocol. A team using its own test runner can reuse the browser profile between runs and inspect a failing flow in Live View. It provides the browser, so teams supply their own test runner, assertions, and reports. The entry links to the connection guide with examples for Playwright CLI and Puppeteer.\n\nI’m submitting on behalf of Cloudbrowser. I checked the connection guide and verified that",
+   "created_at": "2026-11-24T09:50:22Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "manishiitg/free-agent-tools",
+   "title": "Add Cloudbrowser to the browser automation catalog",
+   "body": "## Cloudbrowser free plan\n\nAdd Cloudbrowser to Browser automation as a recurring free offer. It provides one browser-hour per UTC calendar month and permits one running browser. Self-service signup requires a verified email and no payment. Free browsers pause when the allowance runs out, and the workspace API key is required for REST management.\n\nI’m submitting this for the Cloudbrowser product team. The allowance, reset, and API access are documented in the [pricing page](https://cloudbrowser.tv/pricing), [billing docs](https://cloudbrowser.tv/docs/billing), [quickstart](https://cloudbrowser.",
+   "created_at": "2026-11-24T08:54:27Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "cdxeve/awesome-computer-use-agents",
+   "title": "Add Cloudbrowser to web agent tools",
+   "body": "Adds Cloudbrowser to the Web Agents table as infrastructure for browser-based agents. It provides persistent, isolated Chrome desktops that agents can drive over CDP. A REST API and Go CLI manage browser lifecycles, and a permission-scoped Live View lets a person observe or assist in the same desktop.\n\nThe entry links to the product site and documentation. The earliest public CLI release was in [2026](https://github.com/langyishipit/cloudbrowser-cli/releases/tag/v0.2.0).\n\nDisclosure: I am submitting on behalf of Cloudbrowser.\n",
+   "created_at": "2026-11-24T07:40:30Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "midudev/itsfree.dev",
+   "title": "feat: add Cloudbrowser to APIs and automation",
+   "body": "I’m affiliated with Cloudbrowser and would like to suggest it for APIs & automation. It gives developers a persistent Chrome browser for agent and browser automation workflows. The entry describes the REST API, Go CLI, CDP and live desktop view, with equivalent English and Spanish copy.\n\nI checked the recurring Free allowance on November 24, 2026. It provides one browser-hour per UTC calendar month with one running browser. It requires email verification and starts without a payment card. [Pricing](https://cloudbrowser.tv/pricing) · [Usage and billing](https://cloudbrowser.tv/docs/billing) · [",
+   "created_at": "2026-11-24T07:13:05Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "sandbox0-ai/s0",
+   "title": "Support optional preauthorized memory burst in sandbox creation",
+   "body": "Adds optional `s0 sandbox create --memory-burst-percent 0..50`, preserving the base memory and resource settings from configuration files. CPU remains unchanged; where enabled, the runtime bills the currently applied memory limit. Explicit zero disables a configured allowance.\n\nUses released Go SDK v0.10.6. Validated with `GOWORK=off go test -race ./...`, including percentage bounds and configuration merge coverage.\n",
+   "created_at": "2026-11-15T09:56:48Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "sandbox0-ai/sdk-py",
+   "title": "Support optional sandbox memory burst configuration",
+   "body": "Add optional preauthorized memory burst configuration. A 4 GiB base with a 50% allowance authorizes dynamic 4/6/4 GiB hard limits on enabled regions, with unchanged CPU and billing at the applied limit. Omitted configuration stays absent on the wire for compatibility with older servers. Memory overrides preserve the burst option.\n\nThe public OpenAPI resource component and generated models are synchronized with the runtime contract; no private implementation is included. Tests cover omitted, disabled and enabled configurations and option preservation. Runtime implementation and rollout are stil",
+   "created_at": "2026-11-15T09:31:11Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "sandbox0-ai/sdk-js",
+   "title": "Support optional sandbox memory burst configuration",
+   "body": "Add optional preauthorized memory burst configuration. A 4 GiB base with a 50% allowance authorizes dynamic 4/6/4 GiB hard limits on enabled regions, with unchanged CPU and billing at the applied limit. Omitted configuration stays absent on the wire for compatibility with older servers. Memory overrides preserve the burst option.\n\nThe public OpenAPI resource component and generated models are synchronized with the runtime contract; no private implementation is included. Tests cover omitted, disabled and enabled configurations and option preservation. Runtime implementation and rollout are stil",
+   "created_at": "2026-11-15T09:31:07Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "sandbox0-ai/sdk-go",
+   "title": "Support optional sandbox memory burst configuration",
+   "body": "Add optional preauthorized memory burst configuration. A 4 GiB base with a 50% allowance authorizes dynamic 4/6/4 GiB hard limits on enabled regions, with unchanged CPU and billing at the applied limit. Omitted configuration stays absent on the wire for compatibility with older servers. Memory overrides preserve the burst option.\n\nThe public OpenAPI resource component and generated models are synchronized with the runtime contract; no private implementation is included. Tests cover omitted, disabled and enabled configurations and option preservation. Runtime implementation and rollout are stil",
+   "created_at": "2026-11-15T09:31:03Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "tioraicom/awesome-ai-agents",
+   "title": "Add Cloudbrowser to browser infrastructure",
+   "body": "Adds Cloudbrowser to the browser and computer-use infrastructure list, alphabetically after Browser Use.\n\nI’m affiliated with Cloudbrowser.TV. This is a free-tier hosted product. Its public docs describe per-browser CDP access, browser lifecycle controls, and read-only full-desktop viewing; the pricing page lists a Free plan. The description is factual and links only to the canonical product site.\n\nEvidence:\n- https://cloudbrowser.tv/docs\n- https://cloudbrowser.tv/pricing\n",
+   "created_at": "2026-11-06T18:40:16Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "sandbaseai/awesome-native-agent-platforms",
+   "title": "Add Cloudbrowser to browser infrastructure",
+   "body": "Adds Cloudbrowser under Browser Infrastructure. The entry reflects the public docs and pricing: persistent Chrome profiles, scoped CDP access, REST lifecycle operations, read-only Live View, and the current paused-source requirement for forks.\n\nVendor affiliation: I represent the Cloudbrowser team. This is a free contribution request; no paid placement, badge, or backlink is involved.",
+   "created_at": "2026-11-06T18:20:11Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "pandego/awesome-agentic",
+   "title": "Add Cloudbrowser to browser infrastructure",
+   "body": "Adds Cloudbrowser to the browser, computer-use, and web-agents section.\n\nThe entry is based on the public product docs and pricing: managed Chrome browsers for agents, persistent profiles, scoped CDP access, REST lifecycle control, and read-only Live View. It does not claim an official agent-framework integration or a bundled agent runtime.\n\nVendor affiliation: I represent the Cloudbrowser team. This is a free listing request; no paid placement or sponsorship is involved.\n",
+   "created_at": "2026-11-06T18:11:40Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "arach/awesome-agent-clients",
+   "title": "Add Sandbox0 to Sandboxes & Isolated Environments",
+   "body": "Adds Sandbox0 to Sandboxes & Isolated Environments. It is a shipped managed cloud sandbox that supports coding-agent workloads; the entry describes its gVisor isolation and writable RootFS checkpoints, based on the product docs.",
+   "created_at": "2026-11-06T14:51:11Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "webcoyote/awesome-AI-sandbox",
+   "title": "Add Sandbox0 agent sandbox",
+   "body": "Adds Sandbox0 to Containers, LXC, and packaged runtimes. The official product docs describe gVisor isolation for managed agent sandboxes and persistent writable RootFS checkpoints.",
+   "created_at": "2026-11-06T14:48:36Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "caramaschiHG/awesome-ai-agents-2026",
+   "title": "Add Sandbox0 to Developer Infrastructure",
+   "body": "Adds Sandbox0 to Developer Infrastructure as a managed sandbox service. The entry uses official sources for gVisor isolation, RootFS checkpoints, and usage-based pricing: https://sandbox0.ai/docs/sandbox and https://sandbox0.ai/pricing.",
+   "created_at": "2026-11-06T14:47:15Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "farol-team/awesome-agent-services",
+   "title": "Add Sandbox0 to Sandboxes & Compute",
+   "body": "Adds Sandbox0 to Sandboxes & Compute. It provides a public API and SDKs for managed cloud sandbox computers designed for AI agent execution; the official docs describe gVisor isolation and persistent RootFS checkpoints. Sources: https://sandbox0.ai/docs/sandbox and https://sandbox0.ai/pricing.",
+   "created_at": "2026-11-06T14:44:09Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "shenli/awesome-agent-infra",
+   "title": "Add Sandbox0 to Managed Agent Sandboxes",
+   "body": "Adds Sandbox0 to Managed Agent Sandboxes. The description links directly to official sandbox docs and describes gVisor isolation and writable RootFS checkpoint persistence.",
+   "created_at": "2026-11-06T14:43:04Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "agent-infra-foundation/agent-infra-projects",
+   "title": "Add Sandbox0 to project index",
+   "body": "## Index change\n\n- [x] Add a project\n- [ ] Update a project\n- [ ] Remove a project\n\n## Summary\n\nAdd Sandbox0 to the project index as a managed agent sandbox with gVisor isolation and persistent writable RootFS checkpoints.\n\n## Sources\n\n- https://sandbox0.ai/\n- https://sandbox0.ai/docs/sandbox\n- https://sandbox0.ai/pricing\n\n## Checklist\n\n- [x] I updated the project table in `README.md`.\n- [x] I used neutral, factual wording.\n- [x] I checked the links and confirmed this is not a duplicate entry.\n",
+   "created_at": "2026-11-06T14:38:28Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "bureado/awesome-agent-runtime-security",
+   "title": "Add Sandbox0 to sandboxing and isolation",
+   "body": "Adds Sandbox0 to Sandboxing & Isolation. The official Sandbox docs identify gVisor isolation and document that successful checkpoints preserve the writable RootFS: https://sandbox0.ai/docs/sandbox.",
+   "created_at": "2026-11-06T14:36:41Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "Awesome-llms-labs/awesome-ai-agents",
+   "title": "Add Sandbox0 to agent sandboxes",
+   "body": "Adds Sandbox0 to the Agent Sandboxes & Tool Platforms section and the structured directory data. The entry marks the runtime as proprietary (no repository or license claim) and uses a factual description of its managed cloud computers and persistent writable filesystem. Sources: https://sandbox0.ai/ and https://sandbox0.ai/docs/sandbox.",
+   "created_at": "2026-11-06T14:31:33Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "deiucanta/ai_agents_api_library",
+   "title": "Add Cloudbrowser",
+   "body": "## Summary\n- Add Cloudbrowser to the web scraping and browser automation catalog.\n- Document the public REST API, Bearer workspace API key, CDP connection, and current Free plan.\n- Regenerate the catalog outputs.\n\n## Verification\n- Checked the official product, pricing, and API documentation on 2026-11-06.\n- Free plan: 1 browser-hour/month and 1 concurrent browser; no payment method required (email verification required).\n- Confirmed Cloudbrowser is absent from the current catalog.\n- `python scripts/build.py` completed; `git diff --check` and JSON parsing passed.",
+   "created_at": "2026-11-06T14:30:46Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "tizkovatereza/awesome-ai-sandboxes",
+   "title": "Add Sandbox0",
+   "body": "Adds Sandbox0 to Closed Source using the repository template. Sources: https://sandbox0.ai/docs/sandbox (successful checkpoints preserve the writable RootFS; paused sandboxes incur no compute charges), https://sandbox0.ai/docs/sandbox/snapshot-restore, https://sandbox0.ai/docs/deployment (runtime is proprietary; SDKs and CLI are open source), and https://sandbox0.ai/pricing.",
+   "created_at": "2026-11-06T14:28:29Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "fhiltscher/awesome-ai-coding-sandboxes",
+   "title": "Add Sandbox0",
+   "body": "Adds Sandbox0 to Containers & gVisor as a managed agent sandbox. The official docs state: “Sandbox0 persists the sandbox writable root filesystem as part of checkpointed pause/resume.” See https://sandbox0.ai/docs/sandbox.",
+   "created_at": "2026-11-06T14:25:43Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "yanmxa/awesome-agent-sandbox",
+   "title": "Add Sandbox0 to Managed Platforms",
+   "body": "Adds Sandbox0 to Managed Platforms. The entry classifies its gVisor isolation as an intercepted kernel, the hosting model as no self-host, and describes persistent writable filesystems and on-demand compute using official docs.\n\n## Summary by Sourcery\n\nAdd Sandbox0 to the managed platforms catalog.\n\nNew Features:\n- Add Sandbox0 to the list of managed platform offerings with documented isolation, hosting, and storage/compute characteristics.\n\nDocumentation:\n- Document Sandbox0 as a managed cloud computer platform for agents.",
+   "created_at": "2026-11-06T14:24:28Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "arach/awesome-agent-sandboxes",
+   "title": "Add Sandbox0",
+   "body": "Adds Sandbox0 to Agent Sandboxes using its canonical product page. The description summarizes its managed gVisor runtime, persistent writable RootFS checkpoints, and on-demand compute, with details linked to official docs.",
+   "created_at": "2026-11-06T14:23:20Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "Mossaka/awesome-agent-sandboxes",
+   "title": "Add Sandbox0 to cloud platforms",
+   "body": "Adds Sandbox0 to the Cloud & Proprietary section with source-supported facts about gVisor isolation, writable RootFS checkpoints, paused compute, and open-source SDKs and CLI.",
+   "created_at": "2026-11-06T14:22:20Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "vivy-yi/awesome-agent-sandbox",
+   "title": "Add Sandbox0 cloud sandbox",
+   "body": "Adds Sandbox0 to the Cloud Sandboxes directory with a factual description of its managed gVisor runtime and persistent writable RootFS checkpoints.",
+   "created_at": "2026-11-06T14:21:34Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "IronSecCo/awesome-agent-sandboxing",
+   "title": "Add Sandbox0",
+   "body": "Adds Sandbox0 to hosted agent sandbox platforms. The description states its managed cloud offering, gVisor isolation and persistent writable filesystem checkpoints, based on the official product docs.",
+   "created_at": "2026-11-06T14:20:48Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "ianwieds/awesome-agent-sandboxes",
+   "title": "Add Sandbox0",
+   "body": "Adds Sandbox0 to Hosted sandboxes as a managed cloud runtime with persistent writable filesystems and on-demand compute.",
+   "created_at": "2026-11-06T14:18:30Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "arjan/awesome-agent-sandboxes",
+   "title": "Add Sandbox0 to cloud sandboxes",
+   "body": "Adds Sandbox0 to the Cloud section as a managed sandbox for AI agents with persistent writable RootFS checkpoints and on-demand compute.",
+   "created_at": "2026-11-06T14:12:38Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "dloss/awesome-agent-sandboxes",
+   "title": "Add Sandbox0 managed agent sandbox",
+   "body": "Adds Sandbox0 to the agent sandbox directory. The entry describes its managed cloud computers, persistent writable RootFS checkpoints, gVisor isolation, and on-demand compute, based on the product site and docs.",
+   "created_at": "2026-11-06T14:11:21Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "ianwieds/awesome-ai-devtools-2",
+   "title": "Add Cloudbrowser to browser agents",
+   "body": "Adds Cloudbrowser to the browser agents shelf.\n\n- Describes hosted persistent Chrome browsers for AI agents and the current CDP, live view, pause/resume, and paused-source fork workflows.\n- Uses the official Cloudbrowser homepage and pricing page as sources.\n- Regenerates the catalog README and comparison matrix.\n\nValidation: `npm run sort`, `npm run generate`, and `npm test` (105 tests passed; catalog validation passed with existing warnings).\n",
+   "created_at": "2026-11-06T08:57:11Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "Awesome-llms-labs/awesome-ai-sandboxes",
+   "title": "Add Cloudbrowser to browser sandboxes",
+   "body": "## Summary\n- Add Cloudbrowser under Browser Sandboxes and add the matching record to `data/sandboxes.json`.\n- Mark the entry as private preview and label capability claims as vendor-provided.\n- Document the paused-source requirement for forks.\n\nThis is a free repository contribution; it requests no paid placement or backlink.\n",
+   "created_at": "2026-11-06T08:09:25Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "shenli/awesome-agent-infra",
+   "title": "Add Cloudbrowser to browser infrastructure",
+   "body": "## Summary\n- Add Cloudbrowser to the browser, GUI, and computer-use sandbox resources.\n- Describe it factually as a private-preview service and document the browser lifecycle capabilities relevant to agent infrastructure.\n\nThe project is in private preview; the entry says so explicitly. The listed browser features and fork-from-paused limitation follow the current product documentation. This is a free contribution and requests no paid placement or backlink.\n",
+   "created_at": "2026-11-06T07:55:32Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "caramaschiHG/awesome-ai-agents-2026",
+   "title": "Add Cloudbrowser to browser infrastructure",
+   "body": "Adds Cloudbrowser to the Browser and Desktop Agents → Developer Infrastructure list.\n\nThe entry describes the product based on its public site and current verified capabilities: persistent cloud Chrome for agent workflows, CDP access, full-desktop Live View, pause/resume, and profile forking from a paused browser. It states the published Free plan allowance and makes no unsupported integration claims.\n",
+   "created_at": "2026-11-06T07:40:04Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "danielrosehill/AI-Browser-Tools",
+   "title": "Add Cloudbrowser to commercial AI browser services",
+   "body": "Adds Cloudbrowser to Commercial AI Browser Services. It provides persistent Chrome profiles for agents, authenticated CDP access, Live View, and pause/resume. Public sign-up is available, and the free plan includes one browser-hour per month and one running browser.\n\nI am affiliated with Cloudbrowser. The [official documentation](https://cloudbrowser.tv/docs) and [pricing page](https://cloudbrowser.tv/pricing) describe the available features and limits.",
+   "created_at": "2026-11-06T06:38:36Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "Awesome-llms-labs/awesome-ai-sandboxes",
+   "title": "Add Sandbox0 to managed sandboxes",
+   "body": "Adds Sandbox0 to the managed code sandboxes section and keeps the structured directory data in sync.\n\nThe entry describes Sandbox0 as a managed platform for persistent cloud computers for AI agents, with gVisor isolation, durable writable RootFS checkpoints, on-demand compute, and API/SDK/CLI access. The runtime's source is closed, so the record marks `oss` as false.\n\nValidation: parsed `data/sandboxes.json`, confirmed the new record is present exactly once, and ran `git diff --check`.\n\nSources: https://sandbox0.ai/ and https://sandbox0.ai/docs\n",
+   "created_at": "2026-11-06T06:28:18Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "ianwieds/awesome-ai-agents",
+   "title": "Add Cloudbrowser",
+   "body": "Adds one Cloudbrowser entry to the alphabetized Browser infrastructure section.\n\nDisclosure: I am submitting this on behalf of Cloudbrowser. Cloudbrowser is currently in invitation-only private preview; the description reflects that and makes no claim of publication or third-party integrations. This is a free contribution with no paid placement or reciprocal link requested. I agree to the repository's CC0 contribution terms for this one-line entry.\n",
+   "created_at": "2026-11-06T06:12:25Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "aitoollist/awesome-ai-tool-list",
+   "title": "Add Cloudbrowser",
+   "body": "Adds Cloudbrowser under Productivity. The official site describes it as persistent cloud Chrome for AI agents, and the listing reflects its isolated sessions, saved profiles, lifecycle controls, and scoped CDP links.\n\n- Product: https://cloudbrowser.tv/\n- Docs: https://cloudbrowser.tv/docs\n- Pricing: https://cloudbrowser.tv/pricing\n- Disclosure: I am affiliated with Cloudbrowser and am submitting this listing on its behalf.\n\nThis is a free directory contribution through the repository's documented pull-request process; no paid placement or reciprocal link is requested.\n",
+   "created_at": "2026-11-06T04:27:41Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "bradvin/agentfirst.directory",
+   "title": "Add Sandbox0 agent sandbox listing",
+   "body": "## Summary\n- Add Sandbox0 to the existing Compute & Sandboxes category as an agent-enabling managed cloud runtime.\n- Document its persistent writable RootFS, on-demand compute, API/SDK/CLI access, current pricing, and deployment limitations.\n- Add synchronized contributor attribution.\n\n## First-party evidence\n- Product overview: https://sandbox0.ai/ — cloud computers for AI agents, persistent writable RootFS, online growth on supported templates, and pause/resume.\n- Pricing: https://sandbox0.ai/pricing — compute and retained incremental storage rates; paused sandboxes incur storage charges onl",
+   "created_at": "2026-11-06T03:48:16Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "dariubs/awesome-workflow-automation",
+   "title": "Add Cloudbrowser to Browser Infrastructure",
+   "body": "Add Cloudbrowser to the Browser Infrastructure list. The entry describes its persistent cloud Chrome sessions, isolation, CDP, Live View, lifecycle controls, and verified Free tier limit.",
+   "created_at": "2026-11-06T03:21:53Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "rogulia/awesome-agentic-infra",
+   "title": "Add Cloudbrowser",
+   "body": "## Tool\n\nCloudbrowser: https://cloudbrowser.tv\n\nCategory: Web Access\n\n## Checklist\n\n- [x] Resources can be created through the REST API with a workspace key; the API request itself needs no interactive login or CAPTCHA.\n- [x] Public product with a current pricing page.\n- [x] Public Quickstart/API documentation and a Free tier.\n- [x] Browser infrastructure for agents, not an agent or LLM wrapper.\n- [x] Entry states description, Free plan, allowance limit, auto-pause caveat, and setup steps.\n- [x] Alphabetical position in Web Access.\n- [x] `pnpm typography:fix` and `pnpm typography` pass.\n- [x] ",
+   "created_at": "2026-11-06T03:11:49Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "liviulupei/awesome-modern-browser-automation",
+   "title": "Add Cloudbrowser to cloud browser infrastructure",
+   "body": "Adds Cloudbrowser to “Cloud Browsers and Cross-Browser Infrastructure.”\n\n- Official website: https://cloudbrowser.tv\n- Category: Cloud Browsers and Cross-Browser Infrastructure\n- Description is limited to the published product capabilities: persistent, isolated cloud Chrome sessions for agents, CDP, Live View, pause/resume, and forkable profiles.\n\nThis follows the repository’s contribution instructions to include the official website, neutral description, and category. No fee, badge, or backlink is required for a pull request.\n",
+   "created_at": "2026-11-06T03:06:00Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "bradvin/agentfirst.directory",
+   "title": "Add Cloudbrowser as agent browser infrastructure",
+   "body": "## Product fit\n\n**Pass-fit.** The intended users are agent builders. Cloudbrowser's core job is to provide isolated hosted Chrome sessions that agents control through CDP, with browser profiles that can carry work across tasks. That is agent-oriented browser infrastructure, not a human-first app made eligible only by a generic API.\n\n## Evidence and scope\n\n- [Homepage](https://cloudbrowser.tv/) describes isolated cloud Chrome browsers for AI agents, saved profiles, CDP access, Live View, and lifecycle workflows.\n- [Documentation](https://cloudbrowser.tv/docs) describes the REST API and connecti",
+   "created_at": "2026-11-06T02:23:23Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "Scottcjn/awesome-agents",
+   "title": "Add Cloudbrowser",
+   "body": "Adds Cloudbrowser under Platforms. Public documentation describes isolated remote Chrome for AI-agent browser workflows, scoped CDP connections, full-desktop Live View, and pause/resume.\n\nVendor affiliation: I represent Cloudbrowser. The entry uses the official product site and makes no claim of third-party integrations.\n",
+   "created_at": "2026-11-05T12:33:54Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "farol-team/awesome-agent-services",
+   "title": "Add Cloudbrowser to Browser and Web",
+   "body": "Adds Cloudbrowser to Browser & Web. It qualifies under the published checklist: the product is designed for AI-agent browser sessions, has a working public REST API and scoped CDP access, and publishes documentation and a free tier.\n\nVendor affiliation: I represent Cloudbrowser. The one-line entry describes only documented capabilities.\n",
+   "created_at": "2026-11-05T12:13:30Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "mehranakila56-ops/awesome-ai-browser-agents",
+   "title": "Add Cloudbrowser to cloud browser platforms",
+   "body": "Adds Cloudbrowser alphabetically under Cloud Browser Platforms.\n\nVendor affiliation: I represent Cloudbrowser. Its free plan and public documentation provide the developer access required by the list. The entry is limited to documented browser profile, scoped CDP, pause/resume, and Live View capabilities.\n",
+   "created_at": "2026-11-05T12:11:17Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "backblaze-labs/awesome-agent-infrastructure",
+   "title": "Add Cloudbrowser to browser and computer use",
+   "body": "Adds Cloudbrowser under Browser and Computer Use, using the repository’s entries.yaml source file.\n\nVendor affiliation: I represent Cloudbrowser. The entry reflects the public REST API and developer documentation, and makes no claim of official agent-framework integrations.\n",
+   "created_at": "2026-11-05T12:08:02Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "steel-dev/awesome-web-agents",
+   "title": "Add: Cloudbrowser",
+   "body": "## Summary\nAdds Cloudbrowser to AI Web Automation Tools. It provides isolated, persistent remote Chrome browsers for AI agent workflows, with CDP and full-desktop Live View.\n\n## Item\n- Name: Cloudbrowser\n- Link: https://cloudbrowser.tv\n\n## Section\nAI Web Automation Tools\n\n## Why this belongs\nCloudbrowser operates remote Chrome environments for AI agent tasks, so it helps run browser automation with isolated browser profiles and preserved browser files.\n\n## Primary documented web-agent use case\nhttps://cloudbrowser.tv/docs/browsers\n\n## Public reference\nhttps://cloudbrowser.tv/docs\nhttps://cloud",
+   "created_at": "2026-11-05T11:29:54Z"
+  },
+  {
+   "kind": "pr",
+   "repo": "Awesome-llms-labs/awesome-ai-agents",
+   "title": "Add Cloudbrowser to agent sandbox directory",
+   "body": "Adds Cloudbrowser under Agent Sandboxes & Tool Platforms.\n\nCloudbrowser provides isolated remote Chrome browsers for AI agent workflows. Agents connect through CDP, people can observe the full desktop with Live View, browser files persist across pause and resume, and forks start from a paused source profile with later writes isolated. The entry uses the official product URL, makes no marketing metric claims, and leaves the license and GitHub project unset because the product is a hosted service.\n\nDisclosure: submitted on behalf of the Cloudbrowser project.\n",
+   "created_at": "2026-11-05T10:33:51Z"
+  }
+ ],
+ "events": [
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1163814566,
+    "name": "nextlevelbuilder/goclaw",
+    "url": "https://api.github.com/repos/nextlevelbuilder/goclaw"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "fix(browser): support hosted CDP endpoints safely"
+    },
+    "comment": {
+     "body": "I pushed 0c0b1f6 to address the config readback finding. Startup and config apply now sync bare discovery origins as before. A complete endpoint from config or the environment stays out of the plain-text system-config seed and survives readback even when an older sidecar origin is present. A regression test covers both paths.\n\nBrowser status and startup logs use the origin only. Failed WebSocket u"
+    }
+   },
+   "created_at": "2026-12-04T09:28:37Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 265810847,
+    "name": "g1879/DrissionPage",
+    "url": "https://api.github.com/repos/g1879/DrissionPage"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "[QUESTION] Can I connect to an existing browser through cdp using DrissionPage like in playwright connect_over_cdp?"
+    },
+    "comment": {
+     "body": "This works in DrissionPage 4.1.1.4 with a Chrome session I started on Selenium Grid 4.54.0. Use the browser-level WebSocket URL returned in the session's `se:cdp` capability. My Grid returned a URL ending in `/session/<id>/se/cdp`. The exact capability value is useful if the Grid is mounted under a path prefix.\n\nWith a running Selenium `driver` and a tab titled `grid-handoff`:\n\n```python\nfrom Dris"
+    }
+   },
+   "created_at": "2026-12-04T07:50:09Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 377636262,
+    "name": "hilmanski/freeStuffDev",
+    "url": "https://api.github.com/repos/hilmanski/freeStuffDev"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "Add Cloudbrowser to browser automation tools"
+    },
+    "comment": {
+     "body": "Checking back after the PR has been open for a while. It is still a single tool entry with the current Free limits, CDP docs, and product relationship disclosed. Happy to adjust the category or wording. If commercial hosted products are outside this directory’s scope, feel free to close it."
+    }
+   },
+   "created_at": "2026-12-04T06:28:31Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1305569898,
+    "name": "midudev/itsfree.dev",
+    "url": "https://api.github.com/repos/midudev/itsfree.dev"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "feat: add Cloudbrowser to APIs and automation"
+    },
+    "comment": {
+     "body": "Checking back after the PR has been open for a while. The branch still contains one reviewed resource entry, the official favicon, equivalent English and Spanish content, and passing `pnpm check` and `pnpm build`. Happy to adjust categories or copy. If commercial hosted products are not desired here, feel free to close it."
+    }
+   },
+   "created_at": "2026-12-04T06:28:31Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 246150059,
+    "name": "mxschmitt/awesome-playwright",
+    "url": "https://api.github.com/repos/mxschmitt/awesome-playwright"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "Add Cloudbrowser to browser automation tools"
+    },
+    "comment": {
+     "body": "Checking back after the PR has been open for a while. It is still a one-line addition in the Scraping & Automation section, and `awesome-lint` passes. Happy to adjust the description, ordering, or anchor text if any change would help. If the project prefers not to list commercial hosted-browser products, feel free to close it."
+    }
+   },
+   "created_at": "2026-12-04T06:28:18Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 805227075,
+    "name": "kubeshop/testkube-docs",
+    "url": "https://api.github.com/repos/kubeshop/testkube-docs"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: add a remote Chromium smoke check"
+    },
+    "comment": {
+     "body": "The template revision is approved and the remaining blocker appears to be the Vercel authorization check, not content. Since this is a docs-only change, would you prefer any further edits before considering a merge? I can adjust the example if needed."
+    }
+   },
+   "created_at": "2026-12-04T06:21:23Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 77023811,
+    "name": "keon/browser-control",
+    "url": "https://api.github.com/repos/keon/browser-control"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: add hosted CDP connection example"
+    },
+    "comment": {
+     "body": "Automated checks now pass on `6eb3bba`. The change remains documentation-only at the user-visible level: it documents complete browser-level CDP WSS endpoints and clarifies that `stop` leaves an externally managed browser running. Validation on the final revision: `cargo test --locked` (13 passed), Clippy with `-D warnings`, rustfmt, and `git diff --check`; an invalid endpoint check confirmed toke"
+    }
+   },
+   "created_at": "2026-12-04T06:21:17Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 77023811,
+    "name": "keon/browser-control",
+    "url": "https://api.github.com/repos/keon/browser-control"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: add hosted CDP connection example"
+    },
+    "comment": {
+     "body": "Addressed the ordinary-command finding in `6eb3bba`: `Cdp::connect_to` now builds its error context with `redact_ws_url`, so `snapshot`, navigation and every other command share the same endpoint-redaction behavior as `doctor`. The regression test now asserts both password/path/token and `token=` are absent. 13 Rust tests and Clippy `-D warnings` pass; a failed `snapshot` produced only `connect ws"
+    }
+   },
+   "created_at": "2026-12-04T01:57:59Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 77023811,
+    "name": "keon/browser-control",
+    "url": "https://api.github.com/repos/keon/browser-control"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: add hosted CDP connection example"
+    },
+    "comment": {
+     "body": "Addressed the follow-up in `642bc6e`: `doctor` now calls `Cdp::connect_to` with the endpoint resolved at the start of the check, so connection/error handling cannot trigger a second discovery with a different URL. Added a regression test confirming `connect_to` uses the exact supplied endpoint. `cargo test --locked` now passes 13 tests; Clippy with `-D warnings` and the invalid-endpoint leak check"
+    }
+   },
+   "created_at": "2026-12-04T01:52:30Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 77023811,
+    "name": "keon/browser-control",
+    "url": "https://api.github.com/repos/keon/browser-control"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: add hosted CDP connection example"
+    },
+    "comment": {
+     "body": "Addressed the review findings in `f48f386`:\n\n- `doctor` now redacts CDP endpoints to `scheme://host[:port]`, including connection-error text.\n- The example stops the existing workspace daemon before switching endpoints.\n- The lifecycle note now states that `stop` can also terminate a locally launched browser recorded in the same workspace and recommends one workspace per endpoint.\n\nValidation: `ca"
+    }
+   },
+   "created_at": "2026-12-04T01:45:17Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1308631234,
+    "name": "e2e-inc/e2e",
+    "url": "https://api.github.com/repos/e2e-inc/e2e"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs(web): show CDP recovery with hosted Chromium"
+    },
+    "comment": {
+     "body": "Closing this proposal rather than keeping a no-link example that the reference-page policy cannot use. The new information can be captured as a single recovery sentence if a maintainer wants it later."
+    }
+   },
+   "created_at": "2026-12-04T00:32:22Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1103012935,
+    "name": "openclaw/openclaw",
+    "url": "https://api.github.com/repos/openclaw/openclaw"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: reconnect to a persistent Cloudbrowser desktop"
+    },
+    "comment": {
+     "body": "Additional verification on OpenClaw `2026.12.2` (`8c9b2cb`) with a fresh isolated HOME and local Gateway:\n\n- created a `cloudbrowser-test` profile from a complete browser-level `wss://cloudbrowser.tv/connect/...?...` URL;\n- ran `open https://example.com` successfully and received target `CC913532A6AB52CEECBFF50F9783398F`;\n- ran `evaluate --fn 'const title = document.title; return title;'` and rece"
+    }
+   },
+   "created_at": "2026-12-04T00:03:06Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 805227075,
+    "name": "kubeshop/testkube-docs",
+    "url": "https://api.github.com/repos/kubeshop/testkube-docs"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: add a remote Chromium smoke check"
+    },
+    "comment": {
+     "body": "@olensmar I added the reusable `TestWorkflowTemplate` variant you suggested, plus a minimal consuming `TestWorkflow`. The full Docusaurus build passes and the generated page keeps the Cloudbrowser link. Could you take another look at commit `2d4eaf10` when you have a minute?\n"
+    }
+   },
+   "created_at": "2026-12-03T22:34:31Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1016281868,
+    "name": "computesdk/computesdk",
+    "url": "https://api.github.com/repos/computesdk/computesdk"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "Add Cloudbrowser browser provider"
+    },
+    "comment": {
+     "body": "Following up on the requested fixes. The eight review points are addressed in `43d6241`, the review threads are resolved, and the provider, workspace, security, and integration checks are passing.\n\nI also verified the paused-browser lifecycle against the production API: the adapter discovered the paused browser, preserved its native state, and the disposable test browsers were deleted. Is there an"
+    }
+   },
+   "created_at": "2026-12-03T22:13:08Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 877726505,
+    "name": "ranpox/awesome-computer-use",
+    "url": "https://api.github.com/repos/ranpox/awesome-computer-use"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "Add Cloudbrowser to projects"
+    },
+    "comment": {
+     "body": "Closing this as a duplicate of the earlier #62, which already proposes the same Cloudbrowser project entry."
+    }
+   },
+   "created_at": "2026-12-03T20:18:01Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 805227075,
+    "name": "kubeshop/testkube-docs",
+    "url": "https://api.github.com/repos/kubeshop/testkube-docs"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: add a remote Chromium smoke check"
+    },
+    "comment": {
+     "body": "Packaged the smoke check as a reusable `TestWorkflowTemplate` and added a minimal `TestWorkflow` that references it, as requested.\n\nValidation on commit `2d4eaf10`:\n\n- Both YAML examples parse successfully as the documented `TestWorkflowTemplate` and `TestWorkflow` kinds.\n- Prettier passes.\n- The full Docusaurus production build completes and the generated page preserves `https://cloudbrowser.tv/d"
+    }
+   },
+   "created_at": "2026-12-03T21:37:34Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 150856889,
+    "name": "angrykoala/awesome-browser-automation",
+    "url": "https://api.github.com/repos/angrykoala/awesome-browser-automation"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "Add Cloudbrowser to AI tools"
+    },
+    "comment": {
+     "body": "Merged the current upstream `master`, preserved the new `e2e` and `Firecrawl` entries, and refreshed the Cloudbrowser description now that registration and the Free plan are public. The PR is mergeable again."
+    }
+   },
+   "created_at": "2026-12-03T20:50:41Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1095948794,
+    "name": "remorses/playwriter",
+    "url": "https://api.github.com/repos/remorses/playwriter"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: attach to an authenticated hosted browser over CDP"
+    },
+    "comment": {
+     "body": "The merge is complete, but the public Headless guide still does not show the new section after rechecking it in a fresh browser. Is the documentation deploy manual or pending? I am tracking the public page for verification."
+    }
+   },
+   "created_at": "2026-12-03T20:15:16Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1374627765,
+    "name": "agent-labs-dev/fastbrowse",
+    "url": "https://api.github.com/repos/agent-labs-dev/fastbrowse"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: document hosted CDP attachment"
+    },
+    "comment": {
+     "body": "Superseded by #1654 with a GitHub-signed commit, as required by CONTRIBUTING.md."
+    }
+   },
+   "created_at": "2026-12-03T20:14:01Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1211495036,
+    "name": "aeroxy/chrome-devtools-cli",
+    "url": "https://api.github.com/repos/aeroxy/chrome-devtools-cli"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: show how to reconnect to an externally managed Chrome"
+    },
+    "comment": {
+     "body": "Adjusted the example to use the `target` field that `list-pages --json` actually exposes. It also documents the current-index fallback for a friendly-name collision and requires a URL/title check. I did not add a raw target ID to the CLI output in this documentation-only PR."
+    }
+   },
+   "created_at": "2026-12-03T20:11:27Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 311715246,
+    "name": "scrapy-plugins/scrapy-playwright",
+    "url": "https://api.github.com/repos/scrapy-plugins/scrapy-playwright"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: clarify hosted CDP endpoints and context isolation"
+    },
+    "comment": {
+     "body": "Agreed. This settings page should stay vendor-neutral, and the URL-logging issue belongs in a focused code fix. I will withdraw this documentation proposal."
+    }
+   },
+   "created_at": "2026-12-03T19:53:26Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1211495036,
+    "name": "aeroxy/chrome-devtools-cli",
+    "url": "https://api.github.com/repos/aeroxy/chrome-devtools-cli"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs: show how to reconnect to an externally managed Chrome"
+    },
+    "comment": {
+     "body": "Addressed all three findings: the endpoint's 0600 daemon-info persistence is now disclosed, the example uses a unique target ID instead of a friendly name, and noninteractive reconnects use `kill-daemon --force` with its intentional purpose stated."
+    }
+   },
+   "created_at": "2026-12-03T19:49:14Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1308631234,
+    "name": "e2e-inc/e2e",
+    "url": "https://api.github.com/repos/e2e-inc/e2e"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "docs(web): show CDP recovery with hosted Chromium"
+    },
+    "comment": {
+     "body": "Removed the hosted-provider link and trimmed the introduction as requested. The example now keeps the focus on the environment secret and the two endpoint resolvers, with no product name or placement request."
+    }
+   },
+   "created_at": "2026-12-03T19:42:26Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1016281868,
+    "name": "computesdk/computesdk",
+    "url": "https://api.github.com/repos/computesdk/computesdk"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "Add Cloudbrowser browser provider"
+    },
+    "comment": {
+     "body": "Thanks, @kisernl. I pushed the eight review fixes in 43d6241. Lookups distinguish missing browsers from browsers managed outside the adapter. The list now shows managed browsers through their lifecycle, and `getInstance().status` exposes their native status. The example uses the returned CDP URL and redacts WebSocket URLs from errors.\n\nThe workspace build, provider type check and lint, five mocked"
+    }
+   },
+   "created_at": "2026-12-02T18:15:45Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1221453647,
+    "name": "aaronlab/browsertrace",
+    "url": "https://api.github.com/repos/aaronlab/browsertrace"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "Launch feedback: what browser-agent failures should BrowserTrace capture?"
+    },
+    "comment": {
+     "body": "I reproduced three different attachment outcomes using Playwright against\nisolated hosted Chrome. My initial 5 s probe timed out while the host still\nreported `running`. In a second fixture, two fresh clients attached to the\nsame running browser. After an explicit pause, Playwright could not attach and there was no\npage to pass to `run.snapshot()`.\n\nRecording the host's observed state separately f"
+    }
+   },
+   "created_at": "2026-12-02T15:15:03Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 293882204,
+    "name": "MarketSquare/robotframework-browser.org",
+    "url": "https://api.github.com/repos/MarketSquare/robotframework-browser.org"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "Document secure CDP attachment to an existing Chromium browser"
+    },
+    "comment": {
+     "body": "Since MarketSquare/robotframework-browser#5691 merged, the keyword reference covers the supported endpoint forms and the attachment call. The website recipe shows the next steps in a single test case that creates and closes a fresh context, checks a data URL, and sets `enable_playwright_debug=disabled`.\n\nI also reran the exact recipe against a disposable hosted Chrome with Robot Framework Browser "
+    }
+   },
+   "created_at": "2026-12-02T12:23:59Z"
+  },
+  {
+   "type": "IssueCommentEvent",
+   "repo": {
+    "id": 1299472893,
+    "name": "BetterWright/betterwright",
+    "url": "https://api.github.com/repos/BetterWright/betterwright"
+   },
+   "payload": {
+    "action": "created",
+    "issue": {
+     "title": "Document attaching to a prepared remote Chrome profile"
+    },
+    "comment": {
+     "body": "Thanks for merging this. I checked the published Browser providers page today and noticed it still goes directly from the `BETTERWRIGHT_CDP_URL` paragraph to “Configuring a default.” The prepared-profile section is on `main`, including the note about what happens to a tab BetterWright adopts when the session closes.\n\nDoes https://betterwright.com/docs/browser-providers follow a separate docs relea"
+    }
+   },
+   "created_at": "2026-12-01T18:50:32Z"
+  }
+ ],
+ "coverage": {
+  "complete": true,
+  "reasons": [],
+  "notes": [
+   "public events timeline truncated before the 30-day window start"
+  ]
+ },
+ "_recorded": "Recorded 4 Dec 2026 from public GitHub data for issue #608 (closed as not planned, D-26). Offline fixture: no live calls in tests.",
+ "_source_issue": "https://github.com/buildngrowsv/pubroot-website/issues/608"
+}
