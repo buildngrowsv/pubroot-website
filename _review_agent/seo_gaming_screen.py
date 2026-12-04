@@ -718,9 +718,9 @@ def _search_issues(token: str, query: str):
         batch = data.get("items") or []
         items.extend(batch)
         if len(batch) < SEARCH_PER_PAGE or len(items) >= total:
-            break
-    if total is not None and len(items) < total:
-        reasons.append(f"GitHub Search truncated ({len(items)} of {total} results)")
+            return items, reasons   # exhausted: a short final page is the end (total_count can include hidden items)
+    # Hit the page cap with more results still available: the window is not fully covered.
+    reasons.append(f"GitHub Search truncated ({len(items)} of {total} results)")
     return items, reasons
 
 

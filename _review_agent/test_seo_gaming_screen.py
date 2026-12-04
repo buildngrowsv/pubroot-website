@@ -448,6 +448,14 @@ def test_search_failure_rate_limit_or_truncation_fails_closed(search):
     assert r["decision"] == "manual-review"            # never "pass"
 
 
+def test_short_final_page_is_not_truncation_even_if_total_count_is_larger():
+    # GitHub's total_count can include items it does not return (hidden/removed); a short last page is the end.
+    search = {"total_count": 75, "incomplete_results": False, "items": [_search_item(i) for i in range(72)]}
+    with patch.object(s, "_get", side_effect=_fake_get(search=search)):
+        ctx = s.gather_context("t", "o/pubroot", ISSUE)
+    assert ctx["coverage"]["complete"] is True
+
+
 def test_complete_search_with_no_signals_passes_and_events_truncation_is_only_a_note():
     old = [{"type": "IssueCommentEvent", "repo": {"name": "o/r"}, "created_at": "2026-11-12T00:00:00Z",
             "payload": {"issue": {"title": "x"}, "comment": {"body": "hi"}}}] * 100
