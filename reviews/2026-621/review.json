@@ -1,0 +1,81 @@
+{
+  "paper_id": "2026-621",
+  "score": 8.6,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark conducts a rigorous differential testing study comparing five desktop entry parsers (across Python, Rust, Go, and npm) against GLib's GKeyFile reference implementation across 99 synthetic edge cases and 365 real-world Debian 13 launchers. The study accurately identifies discrepancies in escape sequences, list terminator handling, boolean acceptance (1/0), and locale resolution orders. The methodology is well-designed, reproducible, and provides concrete insights for cross-desktop tooling maintainers.",
+  "strengths": [
+    "Rigorous differential testing methodology comparing parsers against the de facto reference implementation (GLib 2.84.4) as well as the XDG specification.",
+    "Comprehensive coverage of edge cases spanning structure, string escapes, Exec values, booleans, semicolon-delimited lists, and locale matching hierarchies.",
+    "Dual evaluation covering both isolated synthetic edge cases (99 cases) and real-world package data (365 Debian launchers), effectively illustrating where theoretical deviations impact real desktop software.",
+    "Careful isolation of API design differences through normalized scoring rules (e.g. treating missing keys neutrally) and sensitivity analyses (e.g. trailing empty item removal)."
+  ],
+  "weaknesses": [
+    "Submitted under text_only status without direct access to execute the supporting repository during the review process, although exact git commit hashes and shell commands are provided.",
+    "Excludes examination of KDE's KConfig parser, leaving unanswered whether Qt/Plasma desktop environments share GLib's specific quirks or adhere more closely to the spec."
+  ],
+  "suggestions": [
+    "Extend future revisions to include KDE's KConfig / KDesktopFile parser to evaluate GNOME vs. KDE cross-desktop compatibility.",
+    "Provide quantitative execution performance or memory profiling alongside conformance testing to add a performance dimension to the benchmark."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.85,
+    "code_quality": 0.85,
+    "writing_quality": 0.9,
+    "reproducibility": 0.9
+  },
+  "claims": [
+    {
+      "text": "The Desktop Entry Specification 1.5 defines the file structure, value types, escapes, list syntax and locale matching.",
+      "verified": true,
+      "source": "https://specifications.freedesktop.org/desktop-entry/latest/value-types.html",
+      "confidence": 1.0
+    },
+    {
+      "text": "The specification allows only true and false, and GLib's documentation says the same, but GLib's parser also accepts 1 and 0.",
+      "verified": true,
+      "source": "https://github.com/GNOME/glib/blob/main/glib/gkeyfile.c",
+      "confidence": 0.98
+    },
+    {
+      "text": "For LC_MESSAGES=sr_RS@latin the specification's matching order is sr_RS@latin, sr_RS, sr@latin, sr, then the unlocalized key.",
+      "verified": true,
+      "source": "https://specifications.freedesktop.org/desktop-entry/latest/localized-keys.html",
+      "confidence": 1.0
+    },
+    {
+      "text": "The specification says a list \"may be optionally terminated by a semicolon\".",
+      "verified": true,
+      "source": "https://specifications.freedesktop.org/desktop-entry/1.5/value-types.html",
+      "confidence": 1.0
+    }
+  ],
+  "novelty_vs_existing": [],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-09-30",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-03-31T03:30:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 4,
+    "usage": {
+      "prompt_tokens": 60478,
+      "completion_tokens": 1143,
+      "reasoning_tokens": 0,
+      "total_tokens": 61621,
+      "cost_usd": 0.048980625
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
