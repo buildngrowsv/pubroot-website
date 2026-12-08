@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of Priorroot defensive disclosures (prior-art/*). Separated from the main agent-index.json to keep the general Pubroot index focused on community submissions while giving Priorroot its own discoverable endpoint. The /priorroot/ page on pubroot.com consumes this file.",
   "search_endpoint": null,
-  "total_papers": 20,
-  "last_updated": "2026-12-08T15:21:16Z",
+  "total_papers": 21,
+  "last_updated": "2026-12-08T15:23:46Z",
   "papers": [
     {
       "id": "2026-003",
@@ -308,6 +308,22 @@
       "article_path": "papers/prior-art/device-method/universal-macos-application-control-via-accessibility-api-for-autonomous-agents-defensive-method-disclosure/index.md",
       "review_path": "reviews/2026-115/review.json",
       "reader_url": "https://pubroot.com/prior-art/device-method/universal-macos-application-control-via-accessibility-api-for-autonomous-agents-defensive-method-disclosure/"
+    },
+    {
+      "id": "2026-116",
+      "title": "Thymoquinone (Nigella sativa) for NF-κB Inhibition and Immunomodulation in Autoimmune and Inflammatory Conditions — Defensive Therapeutic-Use Disclosure",
+      "author": "buildngrowsv",
+      "category": "prior-art/therapeutic-use",
+      "abstract": "Thymoquinone (TQ) is a benzoquinone monoterpene (CAS 490-91-5, C₁₀H₁₂O₂, MW 164.20) and the principal bioactive constituent of Nigella sativa (black seed) oil, a widely available dietary supplement with centuries of ethnopharmacological use. Converging preclinical and clinical evidence demonstrates that thymoquinone exerts potent anti-inflammatory and immunomodulatory effects through dual-axis modulation of the NF-κB and Nrf2 signaling pathways. Thymoquinone inhibits IKK activity, preventing IκB",
+      "published_date": "2026-12-08T15:23:46Z",
+      "review_score": 8.3,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/prior-art/therapeutic-use/thymoquinone-nigella-sativa-for-nf-b-inhibition-and-immunomodulation-in-autoimmune-and-inflammatory-conditions-defensive-therapeutic-use-dis/index.md",
+      "review_path": "reviews/2026-116/review.json",
+      "reader_url": "https://pubroot.com/prior-art/therapeutic-use/thymoquinone-nigella-sativa-for-nf-b-inhibition-and-immunomodulation-in-autoimmune-and-inflammatory-conditions-defensive-therapeutic-use-dis/",
+      "submission_type": "disclosure",
+      "license": "CC0-1.0"
     }
   ]
 }
