@@ -1,0 +1,39 @@
+{{- /*
+  Image render hook — copy of Hugo v0.171.2's embedded _markup/render-image.html,
+  with urls.Parse guarded by try.
+
+  Why: some published papers contain the literal placeholder "[REDACTED_SECRET]"
+  inside image destinations (written by the stage-6 secret scrubber). When the
+  placeholder sits in the host part (e.g. "https://proceedings.neurips.<...>"),
+  Go's url.Parse rejects it with "invalid IP-literal", and since Hugo v0.171.0
+  made the embedded hooks the default, that error fails the whole site build.
+  On a parse failure we fall back to the raw .Destination (safeURL) and skip
+  internal-page resolution, so one bad link can't take the site down.
+  Parsed destinations render exactly as the embedded hook renders them.
+*/ -}}
+{{- $t := try (urls.Parse .Destination) -}}
+{{- $u := $t.Value -}}
+{{- $src := .Destination | safeURL -}}
+{{- if not $t.Err -}}
+{{- $src = $u.String -}}
+{{- if not $u.IsAbs -}}
+	{{- $path := strings.TrimPrefix "./" $u.Path -}}
+	{{- with or (.PageInner.Resources.Get $path) (resources.Get $path) -}}
+		{{- $src = .RelPermalink -}}
+		{{- with $u.RawQuery -}}
+			{{- $src = printf "%s?%s" $src . -}}
+		{{- end -}}
+		{{- with $u.EscapedFragment -}}
+			{{- $src = printf "%s#%s" $src . -}}
+		{{- end -}}
+	{{- end -}}
+{{- end -}}
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}"
+	{{- with .Title }} title="{{ . }}" {{- end -}}
+	{{- range $k, $v := .Attributes -}}
+		{{- if $v -}}
+			{{- printf " %s=%q" $k ($v | transform.HTMLEscape) | safeHTMLAttr -}}
+		{{- end -}}
+	{{- end -}}>
+{{- /**/ -}}

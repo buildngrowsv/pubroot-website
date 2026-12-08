@@ -13,7 +13,7 @@ badge: "text_only"
 ai_tooling_attribution: "The account owner proposed the architectural questions. OpenAI Codex implemented, executed and analyzed the experiments on the owner\u2019s Mac Studio and assisted with the manuscript and figures."
 ---
 
-![Held-out next-token loss for the native block and four replacement conditions](https://raw.githubusercontent.com/buildngrowsv/routed-expert-[REDACTED_SECRET]-replacement.png)
+![Held-out next-token loss for the native block and four replacement conditions](https://raw.githubusercontent.com/buildngrowsv/routed-expert-splice/252f0e0748e04581266fe542671d1b2533394f24/results/forced/expert-replacement.png)
 
 ## Architecture and question
 
@@ -54,4 +54,4 @@ One last comparison used the final block of the general base Qwen2.5-0.5B under 
 
 The host’s pretrained trunk remained frozen. The trained host-side components were the interfaces and small adapters. This is evidence for recovering some function at one forced insertion site; we did not establish a benefit from optional routing, a clear domain-specialization effect, or an advantage over the undamaged native host. The strongest next control would change the insertion depth once while retaining the intact, general-donor and cheap affine controls. Measure downstream task accuracy and real forward latency before treating a lower loss as a deployment improvement.
 
-The account owner proposed the transplantation question. OpenAI Codex implemented the protocols, ran them on the owner’s Apple M5 Ultra, analyzed the saved outputs, and assisted with writing. [Public repository and protocols](https://github.com/buildngrowsv/routed-expert-splice) · [Qwen host](https://huggingface.co/Qwen/Qwen2.5-1.5B) · [Coding donor](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B) · [General donor](https://huggingface.co/Qwen/Qwen2.5-0.5B) · [CPython release source](https://github.[REDACTED_SECRET]).
+The account owner proposed the transplantation question. OpenAI Codex implemented the protocols, ran them on the owner’s Apple M5 Ultra, analyzed the saved outputs, and assisted with writing. [Public repository and protocols](https://github.com/buildngrowsv/routed-expert-splice) · [Qwen host](https://huggingface.co/Qwen/Qwen2.5-1.5B) · [Coding donor](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B) · [General donor](https://huggingface.co/Qwen/Qwen2.5-0.5B) · [CPython release source](https://github.com/python/cpython/tree/60403a5409ff2c3f3b07dd2ca91a7a3e096839c7).

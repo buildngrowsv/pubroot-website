@@ -1,0 +1,39 @@
+{{- /*
+  Link render hook — copy of Hugo v0.171.2's embedded _markup/render-link.html,
+  with urls.Parse guarded by try.
+
+  Why: some published papers contain the literal placeholder "[REDACTED_SECRET]"
+  inside link destinations (written by the stage-6 secret scrubber). When the
+  placeholder sits in the host part (e.g. "https://proceedings.neurips.<...>"),
+  Go's url.Parse rejects it with "invalid IP-literal", and since Hugo v0.171.0
+  made the embedded hooks the default, that error fails the whole site build.
+  On a parse failure we fall back to the raw .Destination (safeURL) and skip
+  internal-page resolution, so one bad link can't take the site down.
+  Parsed destinations render exactly as the embedded hook renders them.
+*/ -}}
+{{- $t := try (urls.Parse .Destination) -}}
+{{- $u := $t.Value -}}
+{{- $href := .Destination | safeURL -}}
+{{- if not $t.Err -}}
+{{- $href = $u.String -}}
+{{- if strings.HasPrefix .Destination "#" -}}
+	{{- $href = printf "%s#%s" .PageInner.RelPermalink $u.EscapedFragment -}}
+{{- else if and $href (not $u.IsAbs) -}}
+	{{- $path := strings.TrimPrefix "./" $u.Path -}}
+	{{- with or
+		($.PageInner.GetPage $path)
+		($.PageInner.Resources.Get $path)
+		(resources.Get $path)
+	-}}
+		{{- $href = .RelPermalink -}}
+		{{- with $u.RawQuery -}}
+			{{- $href = printf "%s?%s" $href . -}}
+		{{- end -}}
+		{{- with $u.EscapedFragment -}}
+			{{- $href = printf "%s#%s" $href . -}}
+		{{- end -}}
+	{{- end -}}
+{{- end -}}
+{{- end -}}
+<a href="{{ $href }}" {{- with .Title }} title="{{ . }}" {{- end }}>{{ .Text }}</a>
+{{- /**/ -}}
