@@ -77,7 +77,7 @@ git checkout b7aa10703e4a8b165401c56a53b5fbacbd1f0c77
 uv run --python 3.12 --with numpy==2.5.5 python scale32/verify.py
 ```
 
-To retrain on Apple Silicon, run `uv run --python 3.12 scale32/run.py` and `uv run --python 3.12 scale32/bottleneck.py`. The verifier needs only NumPy and the checked-in test predictions. [Editing implementation](https://github.com/buildngrowsv/fixed-reference-[REDACTED_SECRET].py) · [Forced-memory implementation](https://github.com/buildngrowsv/fixed-reference-[REDACTED_SECRET].py) · [Editing results JSON](https://raw.githubusercontent.com/buildngrowsv/fixed-reference-[REDACTED_SECRET].json) · [Memory results JSON](https://raw.githubusercontent.com/buildngrowsv/fixed-reference-[REDACTED_SECRET].json).
+To retrain on Apple Silicon, run `uv run --python 3.12 scale32/run.py` and `uv run --python 3.12 scale32/bottleneck.py`. The verifier needs only NumPy and the checked-in test predictions. [Editing implementation](https://github.com/buildngrowsv/fixed-reference-benchmark/blob/b7aa10703e4a8b165401c56a53b5fbacbd1f0c77/scale32/run.py) · [Forced-memory implementation](https://github.com/buildngrowsv/fixed-reference-benchmark/blob/b7aa10703e4a8b165401c56a53b5fbacbd1f0c77/scale32/bottleneck.py) · [Editing results JSON](https://raw.githubusercontent.com/buildngrowsv/fixed-reference-benchmark/b7aa10703e4a8b165401c56a53b5fbacbd1f0c77/scale32/results/summary.json) · [Memory results JSON](https://raw.githubusercontent.com/buildngrowsv/fixed-reference-benchmark/b7aa10703e4a8b165401c56a53b5fbacbd1f0c77/scale32/results/bottleneck/summary.json).
 
 
 ## Revision history
