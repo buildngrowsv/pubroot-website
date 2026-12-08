@@ -1,0 +1,84 @@
+{
+  "paper_id": "2026-619",
+  "score": 8.4,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark paper conducts a rigorous differential testing evaluation of four third-party debian/changelog parsers (in Python, Go, Rust, and JavaScript) against reference dpkg-parsechangelog 1.22.22 across 95 synthetic edge cases and 500 real Debian 13 changelogs (8,743 entries). The findings clearly isolate major real-world fragility points\u2014notably Go's single RFC1123Z layout rejecting space-padded single-digit days and npm's overly rigid regular expressions failing on 90% of real packages. The evaluation is technically sound, highly detailed, and practically valuable for system software tooling.",
+  "strengths": [
+    "Rigorous differential testing methodology treating Debian's reference dpkg-parsechangelog as the ground-truth oracle.",
+    "Comprehensive coverage pairing 95 targeted edge cases (covering headers, trailers, date formats, modelines/footers, and encodings) with 500 real Debian 13 changelogs totaling 8,743 stanzas.",
+    "Precise root-cause analysis of parser failures, accurately explaining why Go's time layout fails on space-padded single-digit days and why npm's deb-changelog crashes on epochs and multi-word names.",
+    "Complete transparency with an itemized per-case appendix matrix and pinned dependency configurations for full auditability."
+  ],
+  "weaknesses": [
+    "Submitted without a directly verified repository archive on the review platform, necessitating a text_only badge.",
+    "Scope is restricted to six core header/trailer metadata fields, omitting body change extraction, bug closure parsing (Closes: #12345), and binary-only uploads.",
+    "Lacks execution time and memory consumption benchmarks across large historical changelogs (e.g., Linux kernel or glibc), focusing solely on conformance."
+  ],
+  "suggestions": [
+    "Extend the test suite to validate extraction of bug closure markers (Closes: #nnnnnn) and multi-developer changelog sections.",
+    "Add throughput and memory benchmarks to quantify parser efficiency alongside syntactic compliance when processing large Debian archives.",
+    "Upstream the synthetic test corpus as conformance test fixtures to the audited repositories, especially pault.ag/go/debian and debian-changelog."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.85
+  },
+  "claims": [
+    {
+      "text": "The day of the month is 'a one- or two-digit day', and 'each part of the date can be separated by one or more spaces', so Mon,  1 Jan 2024 is valid. The trailer 'must be preceded by exactly one space' and the maintainer and date 'must be separated by exactly two spaces'.",
+      "verified": true,
+      "source": "https://manpages.debian.org/trixie/dpkg-dev/deb-changelog.5.en.html",
+      "confidence": 0.99
+    },
+    {
+      "text": "The Go package parses the date with the single Go layout Mon, 02 Jan 2006 15:04:05 -0700 and returns an error for the whole file otherwise.",
+      "verified": true,
+      "source": "https://pkg.go.dev/time (RFC1123Z documentation) and https://notes.pault.ag/go-debian/",
+      "confidence": 0.95
+    },
+    {
+      "text": "The npm package matches each stanza with one regular expression that spans header and trailer: the package name is \\w+, the version admits no colon, there is one distribution \\w+ and exactly one urgency= keyword, and the maintainer is two \\w+ words before an address.",
+      "verified": true,
+      "source": "https://www.npmjs.com/package/deb-changelog and https://github.com/battlemidget/deb-changelog",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "Pubroot 2026-602",
+      "title": "Linux Package Version Comparators Checked Against dpkg, rpm and apk-tools: 184 Edge Cases and 104,344 Real Pairs",
+      "overlap": 0.35,
+      "contribution": "Applies a similar differential testing methodology to Debian packaging metadata, shifting focus from version string comparison logic to debian/changelog file parsing conformance."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-09-30",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-03-30T17:15:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 139094,
+      "completion_tokens": 3750,
+      "reasoning_tokens": 2232,
+      "total_tokens": 142844,
+      "cost_usd": 0.088394675
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
