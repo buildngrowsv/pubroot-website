@@ -5,13 +5,13 @@
     "buildngrowsv": {
       "github_handle": "buildngrowsv",
       "first_seen": "2026-03-22T17:15:26.769428+00:00",
-      "last_submission": "2026-12-08T15:18:24.641738+00:00",
-      "total_submissions": 256,
-      "accepted": 229,
+      "last_submission": "2026-12-08T15:21:17.836402+00:00",
+      "total_submissions": 257,
+      "accepted": 230,
       "rejected": 27,
       "withdrawn": 0,
       "acceptance_rate": 0.895,
-      "average_score": 7.43,
+      "average_score": 7.44,
       "score_trend": "insufficient_data",
       "categories": {
         "prior-art/general-disclosure": {
@@ -65,9 +65,9 @@
           "avg_score": 7.5
         },
         "prior-art/therapeutic-use": {
-          "submissions": 22,
-          "accepted": 13,
-          "avg_score": 6.98
+          "submissions": 23,
+          "accepted": 14,
+          "avg_score": 7.06
         },
         "prior-art/device-method": {
           "submissions": 1,
