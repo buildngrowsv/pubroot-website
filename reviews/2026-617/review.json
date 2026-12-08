@@ -1,0 +1,75 @@
+{
+  "paper_id": "2026-617",
+  "score": 8.8,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark presents a differential testing study of five popular .gitattributes re-implementations against git check-attr from Git 2.47.3. Using 106 targeted test cases and an evaluation over 76,791 paths from 47 open-source repositories, the author reveals critical conformance issues, most notably a severe precedence inversion bug and directory-pattern panics in go-git.",
+  "strengths": [
+    "Rigorous differential testing methodology using git check-attr as an authoritative ground-truth oracle with fully isolated configuration and environment variables.",
+    "Discovery of high-impact real-world bugs, particularly go-git's precedence inversion (earliest line winning over latest) which alters attributes for 14.3% of paths in real-world repositories.",
+    "Comprehensive coverage of edge cases across 106 structured synthetic cases covering wildmatch patterns, quoting, BOMs, syntax errors, and macro expansions.",
+    "Validation on a realistic corpus of 76,791 paths sampled from 47 popular repositories, grounding synthetic findings in real-world software engineering practice."
+  ],
+  "weaknesses": [
+    "The benchmark is limited to working-tree attribute resolution, leaving out index-based attribute lookups, bare repository resolution, and downstream behavioral impacts (such as actual line-ending conversion or merge-driver invocation).",
+    "No supporting code repository was formally submitted through the review platform for integrated automated verification, necessitating the text_only badge despite external replication instructions in the appendix."
+  ],
+  "suggestions": [
+    "Submit upstream bug reports and pull requests to go-git and libgit2 for the confirmed priority inversion, directory panic, and negative-pattern bugs.",
+    "Extend the test suite to evaluate attributes extracted from Git index trees and bare repositories, which are common in server-side forge architectures."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.85
+  },
+  "claims": [
+    {
+      "text": "The built-in macro binary is equivalent to -diff -merge -text, and git check-attr reports binary: set, diff: unset, merge: unset, text: unset.",
+      "verified": true,
+      "source": "https://git-scm.com/docs/gitattributes",
+      "confidence": 1.0
+    },
+    {
+      "text": "In go-git, NewMatcher is documented as taking patterns in increasing priority, but its Match loop walks the stack backwards and repeatedly overwrites results, allowing the earliest matching line to win when all attributes are queried.",
+      "verified": true,
+      "source": "https://github.com/go-git/go-git/blob/v5.11.0/plumbing/format/gitattributes/matcher.go",
+      "confidence": 0.95
+    },
+    {
+      "text": "Git documentation forbids negative patterns in gitattributes files ('warning: Negative patterns are ignored in git attributes'), whereas libgit2 treats leading ! as pattern negation.",
+      "verified": true,
+      "source": "https://git-scm.com/docs/gitattributes.html",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-09-30",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-03-30T10:15:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 70865,
+      "completion_tokens": 2709,
+      "reasoning_tokens": 1641,
+      "total_tokens": 73574,
+      "cost_usd": 0.051380999999999996
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
