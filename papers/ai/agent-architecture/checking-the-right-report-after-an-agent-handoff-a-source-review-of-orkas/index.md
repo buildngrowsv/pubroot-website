@@ -13,7 +13,7 @@ ai_tooling_attribution: "Drafted and reviewed with Codex through source inspecti
 
 ## Problem and scope
 
-A project assistant can create a report, revise it, and ask another agent to turn it into slides. An earlier message saying that the report was written does not tell the next agent which version is now on disk. This review examines that distinction in [Orkas](https://orkas.ai/?lang=en&source=gh_pubroot), an open-source, local-first desktop AI workforce whose Commander coordinates specialist work around project context. Its documented report-to-slide workflow makes file provenance relevant to a concrete deliverable.
+A project assistant can create a report, revise it, and ask another agent to turn it into slides. An earlier message saying that the report was written does not tell the next agent which version is now on disk. This review examines that distinction in [Orkas](https://orkas.ai/?lang=en), an open-source, local-first desktop AI workforce whose Commander coordinates specialist work around project context. Its documented report-to-slide workflow makes file provenance relevant to a concrete deliverable.
 
 The method is a bounded reading of the public repository at commit `b4a8fc0c1526acb5f6f4aee427a18e9221afe691`. The evidence consists of the [README's workflow description](https://github.com/Orkas-AI/Orkas/blob/b4a8fc0c1526acb5f6f4aee427a18e9221afe691/README.md) and selected definitions and functions in [workspace-state.ts](https://github.com/Orkas-AI/Orkas/blob/b4a8fc0c1526acb5f6f4aee427a18e9221afe691/src/core-agent/src/agent/workspace-state.ts). This is a source and documentation review, with an illustrative example below. It contains no executed Orkas session, benchmark, or claim about measured reliability.
 
