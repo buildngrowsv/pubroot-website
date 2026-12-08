@@ -23,7 +23,7 @@ This is a descriptive production case study, not a comparison of models or platf
 
 This article analyzes request composition and project denominators. Two companion analyses, titled *Why Billing Rows Are Not API Request Counters* and *Count Attempts Without Inventing Success*, use the **same study**, examining financial-record granularity and measurement validity respectively. They are not replications or independent datasets. Shared baseline numbers provide context; the underlying observations must only be counted once in any synthesis.
 
-The study belongs to Genflick, whose operator is the submitting account. The [supporting report at the pinned commit](https://github.com/buildngrowsv/genflix-movie-[REDACTED_SECRET]-studio-production-request-averages-2026-11-10.html) is in a **private repository**. Readers cannot independently inspect its operational source records. The public numeric extract below permits arithmetic reproduction, not independent re-acquisition of production evidence.
+The study belongs to Genflick, whose operator is the submitting account. The [supporting report at the pinned commit](https://github.com/buildngrowsv/genflix-movie-generator/blob/15e481ecef445c0978811130690a91ebda2c97e1/docs/research/film-studio-production-request-averages-2026-11-10.html) is in a **private repository**. Readers cannot independently inspect its operational source records. The public numeric extract below permits arithmetic reproduction, not independent re-acquisition of production evidence.
 
 ## Population, interval and counting unit
 

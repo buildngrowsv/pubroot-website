@@ -21,7 +21,7 @@ This case study develops an auditable reporting protocol from one production mea
 
 The Genflick Film Studio study selected 58 projects with native provider activity between **2026-10-27 00:00 UTC inclusive and 2026-11-10 20:10 UTC exclusive**. The native clip-metadata snapshot followed at 2026-11-10 20:13:35 UTC. The sample included 23 creator projects, 27 owner/admin projects and eight internal QA-alias projects, spanning 22 owners.
 
-Its [source report and SQL methodology](https://github.com/buildngrowsv/genflix-movie-[REDACTED_SECRET]-studio-production-request-averages-2026-11-10.html) are in a **private repository**. Acquisitions were read-only. An independent production SQL aggregate reproduced key totals. Capture metadata was read; the private capture bytes were not downloaded and independently revalidated.
+Its [source report and SQL methodology](https://github.com/buildngrowsv/genflix-movie-generator/blob/15e481ecef445c0978811130690a91ebda2c97e1/docs/research/film-studio-production-request-averages-2026-11-10.html) are in a **private repository**. Acquisitions were read-only. An independent production SQL aggregate reproduced key totals. Capture metadata was read; the private capture bytes were not downloaded and independently revalidated.
 
 The submitting account operates Genflick. This is the **same dataset** used in the [request-mix companion](https://github.com/buildngrowsv/pubroot-website/issues/314) and [billing-grain companion](https://github.com/buildngrowsv/pubroot-website/issues/315). Their questions are request composition and financial-row granularity. The contribution here is the measurement protocol and its failure checks. These articles do not constitute three replications.
 
