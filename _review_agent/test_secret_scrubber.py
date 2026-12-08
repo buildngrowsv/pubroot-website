@@ -394,3 +394,160 @@ class TestRealisticAttackScenarios:
         scrubbed_decoded = scrub_secrets(text_with_decoded)
         assert secret not in scrubbed_decoded
         assert scrubbed_decoded.count("[REDACTED_SECRET]") >= 2
+
+
+# ---------------------------------------------------------------------------
+# B28: NARROWED GENERIC CATCH-ALL (never inside URLs / link destinations)
+# ---------------------------------------------------------------------------
+# Background: the generic 50+ char pattern used to run over whole articles and replaced
+# long URL paths (commit-pinned GitHub links, long arXiv/DOI URLs) with
+# "[REDACTED_SECRET]". 1,154 link/image destinations in 119 published papers were
+# mangled, and 16 of them (placeholder in the host) broke the Hugo 0.171 site build.
+# The real-format key patterns still run everywhere, including inside URLs.
+
+SHA40 = "252f0e0748e04581266fe542671d1b2533394f24"
+R = "[REDACTED_SECRET]"
+
+
+def _fake(prefix, body):
+    """Build a fake key at runtime so no key-shaped literal sits in the repo."""
+    return prefix + body
+
+
+class TestUrlsAreNotMangled:
+    """Commit-pinned GitHub links and long URLs must come through unchanged."""
+
+    @pytest.mark.parametrize("text", [
+        f"[Repo]( https://github.com/buildngrowsv/routed-expert-splice/tree/{SHA40} )",
+        f"[Repo](https://github.com/buildngrowsv/routed-expert-splice/tree/{SHA40})",
+        f"[Code](https://github.com/buildngrowsv/routed-expert-splice/blob/{SHA40}/nested_surgery/numeric_width_study/audit_report.json)",
+        f"![Fig](https://raw.githubusercontent.com/buildngrowsv/routed-expert-splice/{SHA40}/results/forced/expert-replacement.png)",
+        f"See https://raw.githubusercontent.com/buildngrowsv/routed-expert-splice/{SHA40}/results/forced/expert-replacement.png for the figure.",
+        f"Bare: github.com/python/cpython/tree/{SHA40}/Lib/test/test_importlib_resources_long_name",
+        "[Geiger](https://proceedings.neurips.cc/paper/2021/hash/4f5c422f4d49a5a807eda27434231040-Abstract.html)",
+        "[Chen](https://proceedings.nips.cc/paper_files/paper/2025/hash/4569a868e7aa891248832ec08445d071-Abstract-Conference.html)",
+        "[DOI](https://doi.org/10.1016/S0140-6736(01)05321-1)",
+        "[Jensen](https://openaccess.thecvf.com/content_cvpr_2014/html/Jensen_Large_Scale_Multi-view_2014_CVPR_paper.html)",
+        "[arXiv](https://arxiv.org/abs/2106.07682v2) and <https://arxiv.org/pdf/2212.05055v1/very_long_path_segment_aaaaaaaaaaaaaaaaaaaa>",
+        f'<a href="https://github.com/o/r/tree/{SHA40}/some/very/long/path/that/goes/on_and_on_and_on">x</a>',
+        f'<img src="https://raw.githubusercontent.com/o/r/{SHA40}/a/b/c/d/e/f/g/h/i/j.png" alt="x">',
+        f"[ref]: https://github.com/o/r/tree/{SHA40}/some/very/long/path/that/goes/on_and_on",
+        # relative link destinations too
+        "[local](papers/ai/fine-tuning/a-seven-coordinate-donor-edit-changed-exact-loop-outputs-in-frozen-qwen2-5-72b/index.md)",
+    ])
+    def test_url_context_unchanged(self, text):
+        assert scrub_secrets(text) == text
+
+    def test_scrub_all_also_leaves_urls_alone(self):
+        text = f"[x](https://github.com/o/r/tree/{SHA40}) and [y](https://github.com/o/r/blob/{SHA40}/nested/very_long_dir_name/another_long_file_name.json)"
+        assert scrub_all(text) == text
+
+    def test_prose_next_to_url_still_scrubbed(self):
+        blob = "A" * 30 + "b" * 30 + "/" + "C" * 5
+        text = f"Check [x](https://github.com/o/r/tree/{SHA40}) then paste {blob} here"
+        scrubbed = scrub_secrets(text)
+        assert blob not in scrubbed
+        assert f"https://github.com/o/r/tree/{SHA40}" in scrubbed
+
+
+class TestLongProseTokensStillCaught:
+    """The 50+ char catch-all still works on prose and code."""
+
+    def test_long_token_in_prose(self):
+        blob = "Zm9vYmFyYmF6" * 6  # 72 chars, no known key format
+        scrubbed = scrub_secrets(f"The value was {blob}, which looks odd.")
+        assert blob not in scrubbed
+        assert R in scrubbed
+
+    def test_long_token_in_code_block(self):
+        blob = "q" * 40 + "R" * 20
+        text = f"```\nexport SOMETHING={blob}\n```"
+        assert blob not in scrub_secrets(text)
+
+    def test_long_token_in_markdown_link_text(self):
+        blob = "q" * 40 + "R" * 20
+        text = f"[{blob}](https://example.org/x)"
+        scrubbed = scrub_secrets(text)
+        assert blob not in scrubbed
+        assert "(https://example.org/x)" in scrubbed
+
+    def test_token_with_slashes_in_prose(self):
+        blob = "abc/" * 15
+        assert blob not in scrub_secrets(f"path-like blob {blob} end")
+
+
+class TestRealKeysCaughtEverywhere:
+    """Real-format keys are redacted in prose, code blocks, and URLs (value only)."""
+
+    KEYS = {
+        "openai": _fake("sk-", "proj1234567890abcdefghijklmnopqrstuvwxyz1234"),
+        "openrouter": _fake("sk-or-v1-", "0123456789abcdef0123456789abcdef0123"),
+        "ghp": _fake("ghp_", "abcdefghijklmnopqrstuvwxyz0123456789AB"),
+        "gho": _fake("gho_", "abcdefghijklmnopqrstuvwxyz0123456789AB"),
+        "github_pat": _fake("github_pat_", "11ABCDEFG0abcdefghijkl_0123456789abcdefghijklmnopqrstuvwxyz"),
+        "akia": _fake("AKIA", "ABCDEFGHIJKLMNOP"),
+        "asia": _fake("ASIA", "ABCDEFGHIJKLMNOP"),
+        "slack": _fake("xoxb-", "123456789012-abcdefghijklmnop"),
+        "aiza": _fake("AIza", "SyABCDEF1234567890_abcdefghijk-XYZ0123"),
+        "stripe_sk": _fake("sk_live_", "abcdefghijklmnop0123456789"),
+        "stripe_rk": _fake("rk_live_", "abcdefghijklmnop0123456789"),
+        "jwt": _fake("eyJ", "hbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop"),
+    }
+
+    @pytest.mark.parametrize("name", sorted(KEYS))
+    def test_in_prose(self, name):
+        key = self.KEYS[name]
+        scrubbed = scrub_secrets(f"My credential is {key} please keep it safe.")
+        assert key not in scrubbed
+        assert R in scrubbed
+
+    @pytest.mark.parametrize("name", sorted(KEYS))
+    def test_in_code_block(self, name):
+        key = self.KEYS[name]
+        scrubbed = scrub_secrets(f"```bash\nexport TOKEN={key}\ncurl -s example.org\n```")
+        assert key not in scrubbed
+        assert "curl -s example.org" in scrubbed
+
+    @pytest.mark.parametrize("name", sorted(KEYS))
+    def test_in_url_path_or_query(self, name):
+        key = self.KEYS[name]
+        scrubbed = scrub_secrets(f"[api](https://api.example.org/v1/items?key={key}&page=2)")
+        assert key not in scrubbed
+        # only the key value is redacted; host, path and other params are kept
+        assert scrubbed.startswith("[api](https://api.example.org/v1/items?key=")
+        assert scrubbed.endswith("&page=2)")
+
+    def test_query_string_with_sk_key_keeps_rest_of_url(self):
+        key = self.KEYS["openai"]
+        scrubbed = scrub_secrets(f"https://api.example.org/v1/search?q=abc&key={key}&lang=en")
+        assert scrubbed == f"https://api.example.org/v1/search?q=abc&key={R}&lang=en"
+
+    def test_query_string_with_ghp_token_keeps_rest_of_url(self):
+        key = self.KEYS["ghp"]
+        scrubbed = scrub_secrets(f"[x](https://example.org/a/b?token={key}#frag)")
+        assert scrubbed == f"[x](https://example.org/a/b?token={R}#frag)"
+
+    def test_key_in_html_attribute_url(self):
+        key = self.KEYS["aiza"]
+        scrubbed = scrub_secrets(f'<img src="https://maps.example.org/img?key={key}&w=3">')
+        assert key not in scrubbed
+        assert scrubbed.endswith('&w=3">')
+
+    def test_unknown_format_value_in_credential_named_param(self):
+        value = "Qm9yZWRXaXRoQ29kZXMxMjM0NTY3"  # 28 chars, no known prefix
+        scrubbed = scrub_secrets(f"https://example.org/x?api_key={value}&b=1")
+        assert value not in scrubbed
+        assert scrubbed == f"https://example.org/x?api_key={R}&b=1"
+
+    def test_short_or_ordinary_query_values_untouched(self):
+        text = "https://example.org/x?key=value&token=short&q=hello+world"
+        assert scrub_secrets(text) == text
+
+    def test_hyphenated_words_starting_with_sk_not_matched(self):
+        text = "see sk-learn-style-naming-conventions-for-estimators-and-pipelines-in-practice"
+        assert scrub_secrets(text) == text
+
+    def test_idempotent(self):
+        key = self.KEYS["ghp"]
+        once = scrub_secrets(f"[x](https://example.org/a?token={key}) and {key}")
+        assert scrub_secrets(once) == once

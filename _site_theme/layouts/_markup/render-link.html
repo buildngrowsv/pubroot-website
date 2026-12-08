@@ -8,9 +8,19 @@
   Go's url.Parse rejects it with "invalid IP-literal", and since Hugo v0.171.0
   made the embedded hooks the default, that error fails the whole site build.
   On a parse failure we fall back to the raw .Destination (safeURL) and skip
-  internal-page resolution, so one bad link can't take the site down.
+  internal-page resolution, so one bad link can't take the site down. The fallback only emits http(s)/mailto/relative
+  destinations; anything else is rendered as plain escaped text (see the allowlist below).
   Parsed destinations render exactly as the embedded hook renders them.
 */ -}}
+{{- /* Scheme allowlist: only http:, https:, mailto: and relative destinations (path, ./, ../, #fragment, ?query)
+       become links/images. Anything else (javascript:, data:, vbscript:, file:, ...) renders as plain escaped text.
+       Matching is case-insensitive, decodes HTML entities (&#106;avascript:) and ignores whitespace/control characters browsers strip inside a scheme
+       (e.g. " JaVa\tScRiPt:"). Applied to the raw destination, so it covers the parsed path and the fallback path. */ -}}
+{{- $probe := replaceRE `[\x00-\x20\x7f]+` "" (lower (htmlUnescape .Destination)) -}}
+{{- $safe := true -}}
+{{- if findRE `^[a-z][a-z0-9+.-]*:` $probe -}}
+{{- $safe = findRE `^(https?|mailto):` $probe | len | lt 0 -}}
+{{- end -}}
 {{- $t := try (urls.Parse .Destination) -}}
 {{- $u := $t.Value -}}
 {{- $href := .Destination | safeURL -}}
@@ -35,5 +45,9 @@
 	{{- end -}}
 {{- end -}}
 {{- end -}}
+{{- if $safe -}}
 <a href="{{ $href }}" {{- with .Title }} title="{{ . }}" {{- end }}>{{ .Text }}</a>
+{{- else -}}
+{{ .PlainText }}
+{{- end -}}
 {{- /**/ -}}
