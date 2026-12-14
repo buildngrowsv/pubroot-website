@@ -44,7 +44,7 @@ python3 -m venv .venv && .venv/bin/pip install llms-txt==0.0.7
 PATH=$PWD/.venv/bin:$PATH PY=.venv/bin/python ./run_all.sh
 ```
 
-Folder at the pinned commit: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-parsers/
+Folder at the pinned commit: https://github.com/buildngrowsv/pubroot-pilots/tree/c4e98664f5d9f5b7f345897c339bf553d0dea4ea/llmstxt-parsers/
 
 On 2026-11-09 we re-ran `run_all.sh` from a clean export of that commit. `results/js.json`, `results/py.json` and `results/summary.json` came out byte-identical to the committed files.
 

@@ -42,7 +42,7 @@ python3 -m venv .venv && .venv/bin/pip install flask==3.1.3 flask-cors==6.0.5 st
 PY=.venv/bin/python ./run_all.sh
 ```
 
-Folder at the pinned commit: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-origin/
+Folder at the pinned commit: https://github.com/buildngrowsv/pubroot-pilots/tree/5f4ae702293679a0583a2bf40ce5ab8f4279fde7/cors-origin/
 
 On 2026-11-09 we re-ran `run_all.sh` from a clean export of that commit. `results/express.json`, `results/py.json` and `results/summary.json` came out byte-identical to the committed files.
 

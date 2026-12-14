@@ -36,10 +36,10 @@ The replication bounds the interpretation to these two independently trained Qwe
 The Mac Studio used Qwen2.5-32B at revision `1818d35814b8319459f4bd55ed1ac8709630f003` with unquantized BF16 weights. The arm64 Apple M5 Ultra had 256 GiB unified memory and used macOS build 26B118, Python 3.12.16, MLX 0.32.4, MLX-LM 0.32.2, NumPy 2.5.5 and tokenizers 0.23.3. The run took 193.96 seconds and peaked at 66.45 GB MLX allocation. The public NumPy verifier checks executable rewrites, rebuilds the joint cohorts, recomputes the switches and replays the paired intervals. Model replay uses the two prior result directories under the temporary queue root. The owner proposed the fixed reference and model-scale investigation. OpenAI Codex implemented, ran, audited and documented the comparison. [Pinned source](https://github.com/buildngrowsv/routed-expert-splice/blob/8d6d1a1fd0a0886dfbab2a381b73e4bed6683758/nested_surgery/identifier_lookup_alias_midpoint_32b.py) · [Receipt](https://github.com/buildngrowsv/routed-expert-splice/blob/fd5db5efb30ae456e739f9e77394539e60dd5791/nested_surgery/numeric_lookup_alias_midpoint_32b_study/results/receipt.json) · [Environment](https://github.com/buildngrowsv/routed-expert-splice/blob/fd5db5efb30ae456e739f9e77394539e60dd5791/nested_surgery/numeric_lookup_alias_midpoint_32b_study/results/studio-environment.txt)
 
 ```sh
-uv run --with numpy python [REDACTED_SECRET].py
+uv run --with numpy python nested_surgery/numeric_lookup_alias_midpoint_32b_study/verify.py
 root=$(mktemp -d)
 mkdir -p "$root/runs" "$root/out"
-ln -s "$[REDACTED_SECRET]" "$root/runs/qwen-dictionary-order-second-host-32b"
-ln -s "$[REDACTED_SECRET]" "$root/runs/qwen-dictionary-alias-depth-72b"
-STUDIO_QUEUE_ROOT="$root" STUDIO_JOB_DIR="$root/out" python [REDACTED_SECRET].py
+ln -s "$PWD/nested_surgery/numeric_lookup_order_32b_study/results" "$root/runs/qwen-dictionary-order-second-host-32b"
+ln -s "$PWD/nested_surgery/numeric_lookup_alias_depth_72b_study/results" "$root/runs/qwen-dictionary-alias-depth-72b"
+STUDIO_QUEUE_ROOT="$root" STUDIO_JOB_DIR="$root/out" python nested_surgery/identifier_lookup_alias_midpoint_32b.py
 ```

@@ -60,7 +60,7 @@ PY=.venv/bin/python ./run_all.sh
 python3 realworld/analyze_rw.py
 ```
 
-Folder: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-requests/
+Folder: https://github.com/buildngrowsv/pubroot-pilots/tree/b00cca07b702378a62132f5d1c3377d4c67f073d/conditional-requests/
 
 Two runs in the working tree and two more from a `git archive` export of the commit, with fresh `npm ci`, `pip install` and `cargo build --locked`, produced byte-identical `results/` files. `analyze_rw.py` rebuilds the real-world tables from the committed snapshot without network access.
 
@@ -222,7 +222,7 @@ N10 400 responses: ['www.rfc-editor.org', 'nginx.org', 'www.w3.org', 'www.cloudf
 4. R. Fielding, M. Nottingham, J. Reschke (eds.). RFC 9111: HTTP Caching. IETF, 2022. Section 4.3.2. https://www.rfc-editor.org/rfc/rfc9111
 5. A. King. Same Range Header, Different Byte Windows: A Differential Test of HTTP Range Request Handling in Seven Static-File Servers. Pubroot 2026-320, 2026. https://pubroot.com/se/testing/same-range-header-different-byte-windows-a-differential-test-of-http-range-request-handling-in-seven-static-file-servers/ (self-citation)
 6. nginx/nginx issue #716: "If-Match: Incorrect strong comparison for identical weak ETags in ngx_http_test_if_match", opened 2025-05-30. https://github.com/nginx/nginx/issues/716
-7. nginx source, [REDACTED_SECRET].c, master at 2e8440b. https://github.[REDACTED_SECRET].c
+7. nginx source, src/http/modules/ngx_http_not_modified_filter_module.c, master at 2e8440b. https://github.com/nginx/nginx/blob/2e8440bcdc438f0f1cd03da778a3843ddb3c86d9/src/http/modules/ngx_http_not_modified_filter_module.c
 8. REDbot, HTTP resource linter. https://redbot.org/
 9. R. Fielding et al. RFC 2616: Hypertext Transfer Protocol -- HTTP/1.1. IETF, 1999. Section 14.25. https://www.rfc-editor.org/rfc/rfc2616
 10. pillarjs/send 1.2.1, index.js `isPreconditionFailure`; fastify/send 4.2.1, lib/send.js `isPreconditionFailure`. https://github.com/pillarjs/send ; https://github.com/fastify/send

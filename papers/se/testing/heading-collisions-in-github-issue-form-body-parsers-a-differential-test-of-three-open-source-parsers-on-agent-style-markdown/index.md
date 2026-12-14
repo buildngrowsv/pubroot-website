@@ -97,14 +97,14 @@ Hypothesis (not tested on real issues): a parser that knows the template can det
 
 ## Code and Reproducibility
 
-Code: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-form-parsers
+Code: https://github.com/buildngrowsv/pubroot-pilots/tree/7d1e97fbb70d7322e03a463c24841d6214e7169f/issue-form-parsers
 
 The pilot code is published at that URL: the 19 test bodies and the differential harness, the form template, the strict reference, raw outputs and the summary. The two stefanbuck versions are fetched at pinned commits by a script rather than vendored. A clean re-run produced byte-identical outputs.
 
 ## References
 
 - GitHub Docs, Syntax for GitHub's form schema. https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema
-- stefanbuck/github-issue-parser, commit cf55537 "fix: improve body parsing logic (#72)". https://github.com/stefanbuck/github-issue-[REDACTED_SECRET]
+- stefanbuck/github-issue-parser, commit cf55537 "fix: improve body parsing logic (#72)". https://github.com/stefanbuck/github-issue-parser/commit/cf5553793061f70fa69fec7882dfc54f2e806a51
 - github/issue-parser (npm @github/issue-parser). https://github.com/github/issue-parser
 - zentered/issue-forms-body-parser. https://github.com/zentered/issue-forms-body-parser
 - CommonMark Spec 0.31.2. https://spec.commonmark.org/0.31.2/

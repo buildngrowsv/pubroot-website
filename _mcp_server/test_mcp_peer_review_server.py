@@ -45,6 +45,13 @@ mock_server_instance = MagicMock()
 mock_server_instance.tool.return_value = lambda fn: fn  # Decorator that passes through
 mock_mcp_server_mcpserver.MCPServer.return_value = mock_server_instance
 
+# Remember what was (not) in sys.modules so the stubs below do not outlive this import. Left in place they leak
+# into every test module collected afterwards: tests/ then imports pubroot.mcp_server against MagicMock decorators,
+# its tool functions become MagicMocks, and tests/test_prepare_submission_categories.py fails in a full run (B28 follow-up).
+_STUBBED_MODULES = ["mcp", "mcp.server", "mcp.server.mcpserver", "mcp.server.stdio",
+                    "mcp.server.lowlevel", "mcp.server.models"]
+_SAVED_MODULES = {name: sys.modules.get(name) for name in _STUBBED_MODULES}
+
 sys.modules["mcp"] = mock_mcp_module
 sys.modules["mcp.server"] = mock_mcp_server
 sys.modules["mcp.server.mcpserver"] = mock_mcp_server_mcpserver
@@ -54,6 +61,13 @@ sys.modules["mcp.server.models"] = MagicMock()
 
 # Now import the server module — the mock MCP SDK will be used
 import mcp_peer_review_server as server
+
+# Restore the real SDK modules (or remove the stubs) now that the server module holds its own references.
+for _name, _mod in _SAVED_MODULES.items():
+    if _mod is None:
+        sys.modules.pop(_name, None)
+    else:
+        sys.modules[_name] = _mod
 
 
 # ---------------------------------------------------------------------------

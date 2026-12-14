@@ -43,7 +43,7 @@ python3 -m venv .venv && .venv/bin/pip install -r py/requirements.txt
 PY=.venv/bin/python ./run_all.sh
 ```
 
-Folder: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-parsers/
+Folder: https://github.com/buildngrowsv/pubroot-pilots/tree/2f3875406c7369004375d6e117de037a27af15e5/range-parsers/
 
 Two runs in the working tree and a third from a `git archive` export with fresh `npm ci`/`pip install` produced byte-identical `results/` files.
 

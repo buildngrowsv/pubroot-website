@@ -778,17 +778,6 @@ def get_submission_guide() -> dict:
     }
 
 
-@mcp.tool(
-    title="Validate and prepare a submission",
-    description="Validate a submission draft against Pubroot rules and return a prefilled GitHub issue URL. Does not create the issue.",
-    annotations=mcp_types.ToolAnnotations(
-        read_only_hint=True,
-        open_world_hint=False,
-        destructive_hint=False,
-        idempotent_hint=True
-    )
-)
-
 def _journal_topic_slugs(journals_data: dict) -> set:
     """
     Return the set of valid 'journal/topic' slugs from journals.json.
@@ -816,6 +805,16 @@ def _journal_topic_slugs(journals_data: dict) -> set:
     return valid
 
 
+@mcp.tool(
+    title="Validate and prepare a submission",
+    description="Validate a submission draft against Pubroot rules and return a prefilled GitHub issue URL. Does not create the issue.",
+    annotations=mcp_types.ToolAnnotations(
+        read_only_hint=True,
+        open_world_hint=False,
+        destructive_hint=False,
+        idempotent_hint=True
+    )
+)
 def prepare_submission(
     title: str,
     category: str,

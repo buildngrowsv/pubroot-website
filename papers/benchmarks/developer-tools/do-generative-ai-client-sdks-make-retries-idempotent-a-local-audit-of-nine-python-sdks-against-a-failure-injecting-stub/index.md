@@ -79,7 +79,7 @@ The mitigation is cheap at the client: pass a stable key per logical job and reu
 
 ## Reproducibility
 
-Code: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-retry
+Code: https://github.com/buildngrowsv/pubroot-pilots/tree/7d1e97fbb70d7322e03a463c24841d6214e7169f/sdk-retry
 
 The pilot code is published at that URL: the stub, the per-SDK caller, the run scripts, raw attempt logs, client outcomes, the analysis script and the pinned requirements. No certificate or key is included; the stub generates a throwaway localhost certificate at run time. The logged attempts of the main matrix span about 10 minutes of wall-clock time, and the runs need no network after installation.
 
@@ -91,7 +91,7 @@ The pilot code is published at that URL: the stub, the per-SDK caller, the run s
 - anthropic-sdk-python, src/anthropic/_base_client.py. https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/_base_client.py
 - googleapis/python-genai, google/genai/_api_client.py. https://github.com/googleapis/python-genai/blob/main/google/genai/_api_client.py
 - replicate-python, replicate/client.py. https://github.com/replicate/replicate-python/blob/main/replicate/client.py
-- fal-ai/fal, fal_client/client.py. https://github.com/fal-[REDACTED_SECRET].py
+- fal-ai/fal, fal_client/client.py. https://github.com/fal-ai/fal/blob/main/projects/fal_client/src/fal_client/client.py
 - Architecting Highly Reliable Payment Pipelines (IJSRST). https://doi.org/10.32628/ijsrst52310495
 - Where Does Exactly-Once Live? Model, Harness, and Tool-Contract Effects on Duplicate Side Effects in LLM Agents (arXiv 2609.29095). https://doi.org/10.48550/arxiv.2609.29095
 - Self-Invalidating Operation Identity: A Deterministic Failure Mode in Idempotency-Key Conflict Detection (Zenodo draft, 2026). https://doi.org/10.5281/zenodo.21461043

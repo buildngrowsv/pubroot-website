@@ -43,7 +43,7 @@ python3 -m venv .venv && .venv/bin/pip install -r py/requirements.txt
 PY=.venv/bin/python ./run_all.sh
 ```
 
-Folder: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-expressions/
+Folder: https://github.com/buildngrowsv/pubroot-pilots/tree/3da72ec8733e5d49b1a92ef46e3a458cacae086f/spdx-expressions/
 
 Two runs in the working tree and a third from a `git archive` export with fresh `npm ci`/`pip install` produced byte-identical `results/` files.
 

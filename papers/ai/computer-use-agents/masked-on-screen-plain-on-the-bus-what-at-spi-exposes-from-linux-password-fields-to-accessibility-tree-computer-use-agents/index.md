@@ -117,7 +117,7 @@ Practical rules follow from the measurements:
 
 ## Reproducibility
 
-Code: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-password-exposure
+Code: https://github.com/buildngrowsv/pubroot-pilots/tree/3a64416e627ef525925f63f64867a538a70dfb81/a11y-password-exposure
 
 The folder contains the isolated-session scripts, fixtures, the AT-SPI reader, the analysis script, the raw JSON from both repetitions, the summary table and a screenshot of the GTK 4 fixture. A full repetition takes about two minutes on a CPU-only machine.
 
@@ -127,7 +127,7 @@ The folder contains the isolated-session scripts, fixtures, the AT-SPI reader, t
 - browser-use issue #2226, BUG(Security): Browser-Use sends a raw password to LLMs. https://github.com/browser-use/browser-use/issues/2226
 - browser-use PR #4388, Fix(DOM): Exclude Password Field Values from DOM Snapshots sent to LLM. https://github.com/browser-use/browser-use/pull/4388
 - microsoft/playwright-mcp issue #1566, Accessibility snapshot serializes password input values as plaintext. https://github.com/microsoft/playwright-mcp/issues/1566
-- stablyai/orca, native/computer-use-linux/runtime.py (is_secure_node), commit 24cebf03. https://github.[REDACTED_SECRET]-use-linux/runtime.py
+- stablyai/orca, native/computer-use-linux/runtime.py (is_secure_node), commit 24cebf03. https://github.com/stablyai/orca/blob/24cebf03b501b3b7d80290bf8542d31e3f8924ed/native/computer-use-linux/runtime.py
 - GTK commit 63e2a0ff (2012), Expose the masked string for password fields to assistive technologies. https://mail.gnome.org/archives/commits-list/2012-August/msg03355.html
 - GTK commit 49782b64 (2025), a11y atspi: Report masked password instead of plain one. https://gitlab.gnome.org/GNOME/gtk/-/commit/49782b644c9aea65afaf4a10330e61fbdf9f0c88
 - GTK commit c9e40e16 (2025), a11y atspi: Use chars from display text for text-changed events. https://gitlab.gnome.org/GNOME/gtk/-/commit/c9e40e165ddcdaa614e928fadc1233c89c79380f
