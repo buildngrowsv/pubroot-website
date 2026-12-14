@@ -338,12 +338,12 @@ For W, the library's value and ssh's value for each deviating key; for R, the li
     pip install -r py/requirements.txt                    # paramiko 5.1.0, asyncssh 2.24.2
     ./run_all.sh                                          # needs OpenSSH, unshare, Go, Node, Rust >= 1.88, a JDK; about 30 s
 
-Pinned tree: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-config
+Pinned tree: https://github.com/buildngrowsv/pubroot-pilots/tree/cb613e14c3a5ea7af6b995de499b83552c62f8e8/ssh-config
 
 ## References
 
 1. OpenBSD manual page ssh_config(5). https://man.openbsd.org/ssh_config
-2. openssh-portable commit ea9e45c, "upstream: Switch ssh_config parsing to use argv_split()". https://github.com/openssh/openssh-[REDACTED_SECRET]
+2. openssh-portable commit ea9e45c, "upstream: Switch ssh_config parsing to use argv_split()". https://github.com/openssh/openssh-portable/commit/ea9e45c89a4822d74a9d97fef8480707d584da4d
 3. paramiko issue #1044, "Support the Include directive in ssh config". https://github.com/paramiko/paramiko/issues/1044
 4. kevinburke/ssh_config v1.6.0, parser.go. https://github.com/kevinburke/ssh_config/blob/v1.6.0/parser.go
 5. ncode/ssh_config. https://github.com/ncode/ssh_config

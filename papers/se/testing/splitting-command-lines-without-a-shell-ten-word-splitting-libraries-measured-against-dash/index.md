@@ -70,7 +70,7 @@ cd js && npm ci && cd ..
 PY=python3 ./run_all.sh
 ```
 
-Requires Node 24, Python 3.13, Go 1.27, Rust 1.85, dash and bash. Outputs are `results/split.json`, `results/quote.json`, `results/sh_split.json`, `results/sh_quote.json`, `results/summary.json`, `results/report.txt` (the full matrix), `results/realworld.json` and `results/versions.txt`. Tree: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-words. We ran the script twice on the same machine, with different Python hash seeds, and once more from a `git archive` export of the commit into a clean directory with a fresh `npm ci`. All three produced byte-identical files in `results/`.
+Requires Node 24, Python 3.13, Go 1.27, Rust 1.85, dash and bash. Outputs are `results/split.json`, `results/quote.json`, `results/sh_split.json`, `results/sh_quote.json`, `results/summary.json`, `results/report.txt` (the full matrix), `results/realworld.json` and `results/versions.txt`. Tree: https://github.com/buildngrowsv/pubroot-pilots/tree/7eba5c0fa7c5006e927306c3f26bf3479fab3b6e/shell-words. We ran the script twice on the same machine, with different Python hash seeds, and once more from a `git archive` export of the commit into a clean directory with a fresh `npm ci`. All three produced byte-identical files in `results/`.
 
 ## 4. Results
 

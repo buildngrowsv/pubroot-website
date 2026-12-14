@@ -275,14 +275,14 @@ The real-world summaries keep only rows where at least one comparator deviates; 
     (cd js && npm ci)
     PY=.venv/bin/python ./run_all.sh                     # about 1 minute
 
-Pinned tree: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-versions
+Pinned tree: https://github.com/buildngrowsv/pubroot-pilots/tree/63ecc32a6cf36665aeb50753b5b24d1077b2b28d/maven-versions
 
 ## References
 
-1. Apache Maven, maven-artifact `ComparableVersion` (API documentation). https://maven.apache.org/ref/3.9.9/maven-[REDACTED_SECRET].html
+1. Apache Maven, maven-artifact `ComparableVersion` (API documentation). https://maven.apache.org/ref/3.9.9/maven-artifact/apidocs/org/apache/maven/artifact/versioning/ComparableVersion.html
 2. Apache Maven, POM Reference, "Version Order Specification". https://maven.apache.org/pom.html#Version_Order_Specification
 3. MNG-7644, "Fix version comparison where .X1 < -X2 for any string qualifier X". https://issues.apache.org/jira/browse/MNG-7644
-4. apache/maven commit 35c81be (MNG-7644). https://github.[REDACTED_SECRET]
+4. apache/maven commit 35c81be (MNG-7644). https://github.com/apache/maven/commit/35c81bedde7290710208a8912170638bac76ee6f
 5. aboutcode-org/univers issue #228, "MavenVersion follows Maven's ordering from before 3.8.6". https://github.com/aboutcode-org/univers/issues/228
 6. renovatebot/renovate pull request #22288, "fix(maven): Implement latest fix of the Maven versions". https://github.com/renovatebot/renovate/pull/22288
 7. W. M. McKeeman. Differential Testing for Software. Digital Technical Journal 10(1), 1998.

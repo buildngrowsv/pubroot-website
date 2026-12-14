@@ -49,7 +49,7 @@ python3 -m venv .venv && .venv/bin/pip install -r py/requirements.txt
 PY=.venv/bin/python ./run_all.sh
 ```
 
-Folder: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-schedules/
+Folder: https://github.com/buildngrowsv/pubroot-pilots/tree/3da72ec8733e5d49b1a92ef46e3a458cacae086f/cron-schedules/
 
 Two runs in the working tree and a third from a `git archive` export with fresh installs produced byte-identical `results/` files.
 
@@ -171,7 +171,7 @@ Cases with differing outputs:
 ## References
 
 1. IEEE Std 1003.1-2024 (POSIX), crontab utility. https://pubs.opengroup.org/onlinepubs/9799919799/utilities/crontab.html
-2. cronie, man/crontab.5 at commit cb49729da91af528805aadf2faa4da27cb36edec. https://github.com/cronie-[REDACTED_SECRET].5
+2. cronie, man/crontab.5 at commit cb49729da91af528805aadf2faa4da27cb36edec. https://github.com/cronie-crond/cronie/blob/cb49729da91af528805aadf2faa4da27cb36edec/man/crontab.5
 3. W. M. McKeeman. Differential Testing for Software. Digital Technical Journal 10(1), 1998.
 4. getsentry/sentry issue 80208, "crons: Migrate to Cronsim library over croniter". https://github.com/getsentry/sentry/issues/80208
 5. S. Sah. port-mortem-cron-parser, FINDINGS.md (cron DST behaviour, cron-parser vs robfig/cron), 2026. https://github.com/sanjaysah101/port-mortem-cron-parser/blob/main/FINDINGS.md

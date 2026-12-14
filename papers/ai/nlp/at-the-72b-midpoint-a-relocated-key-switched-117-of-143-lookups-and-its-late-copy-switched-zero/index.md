@@ -36,10 +36,10 @@ The midpoint result shows a difference in causal sufficiency for these token sit
 The unquantized Qwen2.5-72B source is pinned to `efba10c8e54e91e0d9570ab5f7b51a958474d4cb`. The Apple M5 Ultra ran BF16 inference in MLX 0.32.4 and MLX-LM 0.32.2 with macOS build 26B118, Python 3.12.16, NumPy 2.5.5, tokenizers 0.23.3 and 256 GiB of unified memory. The study took 494.97 seconds and peaked at 146.70 GB MLX allocation. Run the verifier with NumPy from the repository root to recompute the paired differences and recreate the decision. For model replay, link the two earlier archived result directories into a fresh temporary queue root and use the registered runner. The owner proposed the reference and alias research. OpenAI Codex implemented, ran, audited and documented the comparison. [Pinned runner](https://github.com/buildngrowsv/routed-expert-splice/blob/346a3c0401050b0078e2a4a21e346e37dd851a09/nested_surgery/identifier_lookup_alias_depth_72b.py) · [Receipt](https://github.com/buildngrowsv/routed-expert-splice/blob/8cfbda6a33714d1e3158eabe9c274da41b6e6d0c/nested_surgery/numeric_lookup_alias_depth_72b_study/results/receipt.json) · [Environment capture](https://github.com/buildngrowsv/routed-expert-splice/blob/8cfbda6a33714d1e3158eabe9c274da41b6e6d0c/nested_surgery/numeric_lookup_alias_depth_72b_study/results/studio-environment.txt)
 
 ```sh
-uv run --with numpy python [REDACTED_SECRET].py
+uv run --with numpy python nested_surgery/numeric_lookup_alias_depth_72b_study/verify.py
 root=$(mktemp -d)
 mkdir -p "$root/runs" "$root/out"
-ln -s "$[REDACTED_SECRET]" "$root/runs/qwen-dictionary-late-alias-site-72b"
-ln -s "$[REDACTED_SECRET]" "$root/runs/qwen-late-key-donor-fresh-72b"
+ln -s "$PWD/nested_surgery/numeric_lookup_alias_72b_study/results" "$root/runs/qwen-dictionary-late-alias-site-72b"
+ln -s "$PWD/nested_surgery/numeric_lookup_fresh_72b_study/results" "$root/runs/qwen-late-key-donor-fresh-72b"
 STUDIO_QUEUE_ROOT="$root" STUDIO_JOB_DIR="$root/out" python nested_surgery/identifier_lookup_alias_depth_72b.py
 ```

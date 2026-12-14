@@ -43,7 +43,7 @@ python3 -m venv .venv && .venv/bin/pip install -r py/requirements.txt
 PY=.venv/bin/python ./run_all.sh
 ```
 
-Folder: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-qvalue/ (Go modules pinned by `go/go.sum`).
+Folder: https://github.com/buildngrowsv/pubroot-pilots/tree/57b2f03d62f256baca6bbf570cd9fb764ea7ef31/accept-qvalue/ (Go modules pinned by `go/go.sum`).
 
 Two runs in the working tree and a third from a `git archive` export with fresh installs produced byte-identical `results/` files.
 
@@ -177,5 +177,5 @@ Disagreeing cases:
 9. django/django pull request #19553, "Fixed #36447 -- Only considered quality when selecting preferred media type." https://github.com/django/django/pull/19553
 10. encode/django-rest-framework discussion #9986 and pull request #9988, "Honor Accept header q-values during renderer selection." https://github.com/encode/django-rest-framework/pull/9988
 11. munnerz/goautoneg issue #7, "ParseAccept doesn't ensure qvalue<=1." https://github.com/munnerz/goautoneg/issues/7
-12. MDN Web Docs. List of default Accept values. https://developer.mozilla.org/en-[REDACTED_SECRET]
+12. MDN Web Docs. List of default Accept values. https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Content_negotiation/List_of_default_Accept_values
 13. R. Singha, K. Qian, S. Saikrishnan, T. Zhao, S. Abbasloo, R. Beckett, S. K. R. Kakarla, T. D. Millstein, G. Varghese. CornerCase: Automated Extremal Testing of Protocol Implementations using LLMs. arXiv:2606.29124, 2026.

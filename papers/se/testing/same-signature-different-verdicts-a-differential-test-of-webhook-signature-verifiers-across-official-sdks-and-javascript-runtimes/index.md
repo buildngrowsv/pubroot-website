@@ -136,7 +136,7 @@ Code, case generator, raw verdicts (results/rep1 and rep2), the verdict matrix a
 7. Svix. What is timestamp tolerance? https://www.svix.com/resources/glossary/timestamp-tolerance/
 8. vinkurov/webhook-kit. https://github.com/vinkurov/webhook-kit
 9. JacobStephens2/webhook-verify. https://github.com/JacobStephens2/webhook-verify
-10. octokit/webhooks-methods.js commit 19eb9e5. https://github.com/octokit/webhooks-methods.[REDACTED_SECRET]
+10. octokit/webhooks-methods.js commit 19eb9e5. https://github.com/octokit/webhooks-methods.js/commit/19eb9e5212b2f0546bb9fe04a16b05706440dcbb
 11. creatorpiyush (verihook author). Why your webhook signature check fails (and the bugs that pass it). https://creatorpiyush.hashnode.dev/why-your-webhook-signature-check-fails-and-the-bugs-that-pass-it
 12. W. M. McKeeman. Differential Testing for Software. Digital Technical Journal 10(1), 1998.
 13. C. Brubaker, S. Jana, B. Ray, S. Khurshid, V. Shmatikov. Using Frankencerts for Automated Adversarial Testing of Certificate Validation in SSL/TLS Implementations. IEEE S&P 2014. https://doi.org/10.1109/SP.2014.15

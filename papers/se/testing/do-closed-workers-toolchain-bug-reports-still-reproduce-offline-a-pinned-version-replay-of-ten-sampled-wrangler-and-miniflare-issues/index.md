@@ -81,7 +81,7 @@ The sample is ten issues drawn from 21 filtered candidates in one repository, so
 
 ## Reproducibility
 
-Code: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-repro-study
+Code: https://github.com/buildngrowsv/pubroot-pilots/tree/7d1e97fbb70d7322e03a463c24841d6214e7169f/local-repro-study
 
 The pilot folder contains the frame query, a slim copy of the 77-issue frame with a script that re-fetches the full search result, the seeded sampler, one run script per issue (with fetch scripts for the reporter's repository and gist, which are not redistributed), the original run logs, and a results file with every observation and edit. A rerun needs Node 22, npm and network access to GitHub and the npm registry. Package versions are pinned in each run script. The "after" versions will drift unless they are pinned to the values given above.
 

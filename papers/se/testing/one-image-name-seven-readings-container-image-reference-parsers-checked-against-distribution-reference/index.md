@@ -69,7 +69,7 @@ cd js && npm ci && cd ..
 PY=.venv/bin/python ./run_all.sh
 ```
 
-Requires Python 3.13, Node 24, Go 1.27 and Rust 1.85. Tree: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-refs. We ran the script twice and once from a `git archive` export of the commit into a clean directory with a fresh virtual environment and `npm ci`. All three produced byte-identical files in `results/`.
+Requires Python 3.13, Node 24, Go 1.27 and Rust 1.85. Tree: https://github.com/buildngrowsv/pubroot-pilots/tree/b289db88db5d4874fc48df41f4b6f43d8ff4a065/image-refs. We ran the script twice and once from a `git archive` export of the commit into a clean directory with a fresh virtual environment and `npm ci`. All three produced byte-identical files in `results/`.
 
 ## 4. Results
 
@@ -191,7 +191,7 @@ References are written as Python string literals; `H` stands for the 64-characte
 | D04 | `'app@sha256:abc'` | ERR | A | A | L | A | L | A | A |
 | D05 | `'app@sha512:HH'` | `'docker.io library/app - sha512:HH'` | A | A | A | A | A | A | A |
 | D06 | `'app@md5:0123456789abcdef0123456789abcdef'` | ERR | A | A | L | A | L | A | A |
-| D07 | `'app@sha256:[REDACTED_SECRET]'` | ERR | A | A | L | L | L | A | L |
+| D07 | `'app@sha256:0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF'` | ERR | A | A | L | L | L | A | L |
 | D08 | `'app@sha256:Hx'` | ERR | A | A | L | A | L | A | A |
 | D09 | `'localhost:5000/app@sha256:H'` | `'localhost:5000 app - sha256:H'` | A | A | A | A | A | A | A |
 | D10 | `'app@'` | ERR | A | A | L | A | A | A | A |
@@ -260,10 +260,10 @@ Every non-A cell of Appendix A, with the library's normalised reading or its err
 - D04 dpi (L): `'docker.io library/app - sha256:abc'`
 - D06 dpy (L): `'docker.io library/app - md5:0123456789abcdef0123456789abcdef'`
 - D06 dpi (L): `'docker.io library/app - md5:0123456789abcdef0123456789abcdef'`
-- D07 dpy (L): `'docker.io library/app - sha256:[REDACTED_SECRET]'`
-- D07 swl (L): `'docker.io library/app - sha256:[REDACTED_SECRET]'`
-- D07 dpi (L): `'docker.io library/app - sha256:[REDACTED_SECRET]'`
-- D07 oci (L): `'docker.io library/app - sha256:[REDACTED_SECRET]'`
+- D07 dpy (L): `'docker.io library/app - sha256:0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF'`
+- D07 swl (L): `'docker.io library/app - sha256:0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF'`
+- D07 dpi (L): `'docker.io library/app - sha256:0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF'`
+- D07 oci (L): `'docker.io library/app - sha256:0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF'`
 - D08 dpy (L): `'docker.io library/app - sha256:Hx'`
 - D08 dpi (L): `'docker.io library/app - sha256:Hx'`
 - D10 dpy (L): `'docker.io library/app - '`

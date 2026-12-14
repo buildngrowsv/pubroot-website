@@ -454,7 +454,7 @@ The real-world summaries keep only rows where at least one library deviates. Ful
     (cd js && npm ci)
     PY=.venv/bin/python ./run_all.sh                     # needs dpkg and rpm; about 2.5 minutes
 
-Pinned tree: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-versions
+Pinned tree: https://github.com/buildngrowsv/pubroot-pilots/tree/2d1e82cf6b629a636305994f9329bd8126cf26f1/distro-versions
 
 ## References
 

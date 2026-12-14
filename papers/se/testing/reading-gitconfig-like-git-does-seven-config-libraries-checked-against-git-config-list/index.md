@@ -70,7 +70,7 @@ python3 realworld/fetch_gitconfigs.py --restore
 PY=.venv/bin/python ./run_all.sh
 ```
 
-Requires Python 3.13, Node 24, Go 1.27, Rust 1.85 and git 2.47. Tree: https://github.com/buildngrowsv/pubroot-[REDACTED_SECRET]-config. The `--restore` step re-reads the 39 real-world files from GitHub at their pinned commits and checks each SHA-256; without it, `run_all.sh` runs the synthetic matrix only. We ran the script twice with different Python hash seeds and once from a `git archive` export of the commit into a clean directory, with a fresh virtual environment, `npm ci` and `--restore`. All three produced byte-identical files in `results/`.
+Requires Python 3.13, Node 24, Go 1.27, Rust 1.85 and git 2.47. Tree: https://github.com/buildngrowsv/pubroot-pilots/tree/6fe78f0369c9d6d5f587b507d642bd8bf4539a3d/git-config. The `--restore` step re-reads the 39 real-world files from GitHub at their pinned commits and checks each SHA-256; without it, `run_all.sh` runs the synthetic matrix only. We ran the script twice with different Python hash seeds and once from a `git archive` export of the commit into a clean directory, with a fresh virtual environment, `npm ci` and `--restore`. All three produced byte-identical files in `results/`.
 
 ## 4. Results
 
@@ -358,5 +358,5 @@ file: '<dir>/K09-20.config', line: 1
 6. W. M. McKeeman. Differential Testing for Software. Digital Technical Journal 10(1), 1998.
 7. Subject libraries: jelmer/dulwich, gitpython-developers/GitPython, libgit2/pygit2, jonschlinkert/parse-git-config (with npm/ini), isomorphic-git/isomorphic-git, go-git/go-git, GitoxideLabs/gitoxide (gix-config). https://github.com/jelmer/dulwich ; https://github.com/gitpython-developers/GitPython ; https://github.com/libgit2/pygit2 ; https://github.com/jonschlinkert/parse-git-config ; https://github.com/npm/ini ; https://github.com/isomorphic-git/isomorphic-git ; https://github.com/go-git/go-git ; https://github.com/GitoxideLabs/gitoxide
 8. git source, config.c (parse_value, get_base_var, get_extended_base_var). https://github.com/git/git/blob/master/config.c
-9. webpro/awesome-dotfiles, commit a6bf526494f0923adc30f9d4bf631019091155f6. https://github.com/webpro/awesome-[REDACTED_SECRET]
+9. webpro/awesome-dotfiles, commit a6bf526494f0923adc30f9d4bf631019091155f6. https://github.com/webpro/awesome-dotfiles/tree/a6bf526494f0923adc30f9d4bf631019091155f6
 10. A. King. Revalidation Under Test: How Fourteen Static-File Servers Evaluate HTTP Preconditions. Pubroot 2026-567, 2026. (Self-citation.)
