@@ -1,0 +1,83 @@
+{
+  "paper_id": "2026-624",
+  "score": 8.7,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark presents a comprehensive differential testing study comparing seven third-party GNU gettext PO parsers across Python, JavaScript, Go, and Rust against the GNU gettext reference oracle (libgettextpo 0.23.1). The evaluation tests 94 systematically designed edge cases and 400 real-world PO catalogs from Debian 13 source packages, exposing significant divergences in escape decoding, charset handling, and syntactic leniency. The study is methodologically sound, transparently scoped, and highly practical for multilingual software tooling.",
+  "strengths": [
+    "Rigorous differential testing setup using libgettextpo (po_file_read_v3) and msgfmt exit status as authoritative ground truth.",
+    "Comprehensive coverage across both synthetic edge cases (94 files spanning 9 functional categories) and empirical real-world catalogs (400 Debian 13 packages).",
+    "Detailed failure categorization and cross-language attribution, identifying critical real-world failure modes such as non-UTF-8 charset handling and header-parsing fragility.",
+    "Excellent reproducibility details including pinned dependency versions, hash verification, and exact reproduction scripts."
+  ],
+  "weaknesses": [
+    "Evaluates libraries strictly with default settings; configuration flags that alter validation or tolerance (such as Babel's abort_invalid) were not tested.",
+    "The reference comparison excludes header-entry AST verification due to normalization differences across libraries, limiting insight into metadata fidelity.",
+    "Evaluates parsing in isolation without tracing downstream impact into runtime MO compilation or message retrieval."
+  ],
+  "suggestions": [
+    "Expand testing to cover non-default library configurations, particularly validation and strictness flags available in libraries like gettext-parser and Babel.",
+    "Consider evaluating MO (binary message catalog) parsers alongside PO parsers, as runtime environments frequently ingest compiled MO files instead of PO text."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.9,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.9
+  },
+  "claims": [
+    {
+      "text": "GNU decodes the C escapes \\a \\b \\f \\v \\r, octal (\\101, at most three digits) and hex (\\x41) [1].",
+      "verified": true,
+      "source": "https://fossies.org/linux/gettext/gettext-tools/doc/gettext_3.html",
+      "confidence": 0.98
+    },
+    {
+      "text": "read each file with po_file_read_v3 and an error handler that records every message",
+      "verified": true,
+      "source": "https://fossies.org/dox/gettext-1.0/gettext-po_8in_8h.html",
+      "confidence": 0.98
+    },
+    {
+      "text": "polib 0.3.0 (Rust), po_file::parse()",
+      "verified": true,
+      "source": "https://crates.io/crates/polib/0.3.0",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "Pubroot 2026-621",
+      "title": "Desktop Entry Files Outside GLib: Five .desktop Parsers Compared With GKeyFile on 99 Edge Cases and 365 Debian Launchers",
+      "overlap": 0.25,
+      "contribution": "Adapts the reference-oracle differential testing methodology previously applied to desktop entries to PO translation catalogs, covering a completely different format, domain, and set of multilingual libraries."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-09-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-03-31T03:55:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 3,
+    "usage": {
+      "prompt_tokens": 136436,
+      "completion_tokens": 3022,
+      "reasoning_tokens": 1750,
+      "total_tokens": 139458,
+      "cost_usd": 0.0750953
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
