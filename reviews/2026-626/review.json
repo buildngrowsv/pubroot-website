@@ -1,0 +1,82 @@
+{
+  "paper_id": "2026-626",
+  "score": 8.8,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark conducts an exemplary differential testing study comparing five shebang parsers across Python, Rust, JavaScript, and Go against Linux 6.12's binfmt_script and GNU coreutils 9.7 env. Evaluating 82 synthetic edge cases, 400 Debian package scripts, and 200 GitHub scripts utilizing env -S, the paper identifies systematic divergence between kernel execution semantics and user-space static analyzers. The study is methodologically sound, rigorous, and provides immediately actionable insights for developer tooling maintainers.",
+  "strengths": [
+    "Rigorous differential testing setup using unprivileged user/mount/PID namespaces and a static probe binary to capture direct execve behavior without libc/shell masking.",
+    "Comprehensive test corpus of 82 edge cases methodically addressing kernel buffer limits (BINPRM_BUF_SIZE), quoting rules, byte encodings, and GNU env -S splitting behavior.",
+    "High practical relevance demonstrated on real-world corpora, uncovering that shebang-command misidentifies the target binary on 97.9% of env -S scripts.",
+    "Exhaustive test reporting with exact inputs, Linux reference results, and parser discrepancy classifications documented in Appendix A."
+  ],
+  "weaknesses": [
+    "Evaluation is restricted to Linux 6.12 and GNU coreutils, leaving BSD kernel shebang behavior and non-GNU env implementations (e.g., BusyBox, FreeBSD) uncharacterized.",
+    "The downstream tooling impact (e.g., cross-spawn runtime failures on Windows or pre-commit hook misfires) is hypothesized based on parser outputs rather than directly tested in end-to-end tool runs."
+  ],
+  "suggestions": [
+    "Expand future iterations to include macOS and FreeBSD kernel execve behaviors, where argument splitting and limits historically differ from Linux.",
+    "Validate downstream failure modes by testing cross-spawn on Windows and pre-commit hook execution directly on the divergent script cases."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.9,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.9
+  },
+  "claims": [
+    {
+      "text": "A 2019 kernel change made execve refuse a script whose interpreter path is cut by that limit, while arguments are still truncated.",
+      "verified": true,
+      "source": "Linux kernel commit b5372fe5dc84235dbe04998efdede3c4daa866a9 ('exec: load_script: Do not exec truncated interpreter path')",
+      "confidence": 1.0
+    },
+    {
+      "text": "Linux passes everything after the interpreter as one argument and never splits on quotes; the command parsers split on whitespace, and identify and file-identify also apply shell quoting.",
+      "verified": true,
+      "source": "Linux fs/binfmt_script.c implementation and Linux execve(2) manual page",
+      "confidence": 0.95
+    },
+    {
+      "text": "GNU coreutils added env -S to split such a string itself... [and supports] escapes, quoting and ${VAR} expansion.",
+      "verified": true,
+      "source": "GNU coreutils manual, section 23.2.2 '-S/--split-string usage in scripts'",
+      "confidence": 1.0
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "Mascheck-shebang",
+      "title": "The #! magic, details about the shebang/hash-bang mechanism on various Unix flavours",
+      "overlap": 0.35,
+      "contribution": "While Mascheck documents historical Unix kernel shebang semantics, this work provides the first systematic differential benchmark comparing modern userland static shebang parsers against Linux binfmt_script and GNU env."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-09-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-03-31T06:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 144546,
+      "completion_tokens": 3069,
+      "reasoning_tokens": 1759,
+      "total_tokens": 147615,
+      "cost_usd": 0.07757202499999999
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
