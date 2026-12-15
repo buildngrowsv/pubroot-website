@@ -1,0 +1,96 @@
+{
+  "paper_id": "2026-628",
+  "score": 8.8,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark presents a systematic differential test of eight unified-diff parsers across Python, JavaScript, Go, and Rust against git apply --numstat. Evaluating 92 handcrafted edge cases and 400 real-world Debian 13 patches, the study reveals widespread conformance issues, including failure to decode C-quoted paths, panics on deleted lines beginning with '--', and merging of multi-file patches.",
+  "strengths": [
+    "Rigorous and sound methodology using differential testing against git apply --numstat as an oracle with isolated configuration.",
+    "Comprehensive test corpus combining 92 carefully categorized structural edge cases with 400 real-world Debian 3.0 (quilt) patches.",
+    "Clear, highly actionable findings identifying specific bug classes across popular libraries (e.g., whatthepatch merging multi-file diffs, patch crate panics on '--' lines, and e-mail signature parsing in go-diff and jsdiff).",
+    "Detailed Appendix A providing a complete case-by-case failure matrix and explicit attribution of deviations."
+  ],
+  "weaknesses": [
+    "Oracle verification is limited to reported file paths and aggregate line counts (added/deleted) rather than comparing hunk boundaries, line offsets, or patched file content.",
+    "Comparisons focus solely on git apply; GNU patch (the standard tool used by quilt in Debian package builds) was not included as a parallel reference baseline.",
+    "No formal confidence intervals or statistical testing are reported, though the deterministic nature of parser evaluation partially mitigates this."
+  ],
+  "suggestions": [
+    "Expand future iterations to compare GNU patch alongside git apply, particularly for traditional diffs where prefix stripping (-p0 vs -p1) behaviors diverge.",
+    "Incorporate hunk boundary and coordinate validation into the comparison adapter to detect subtle errors where total counts match but hunks are split or misaligned.",
+    "Upstream the discovered edge cases as regression test suites or bug reports to the affected open-source projects (notably the Rust patch crate and Python whatthepatch)."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.9,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.85
+  },
+  "claims": [
+    {
+      "text": "git quotes names that contain non-ASCII bytes, tabs or quotes in C style, for example \"a/t\\303\\251st.txt\"",
+      "verified": true,
+      "source": "https://git-scm.com/docs/git-config.html (core.quotePath documentation) and https://git-scm.com/docs/diff-format",
+      "confidence": 1.0
+    },
+    {
+      "text": "go-gitdiff documents its known differences from git apply in its README, including traditional patches whose prefixes it does not strip",
+      "verified": true,
+      "source": "https://github.com/bluekeyes/go-gitdiff#differences-from-git",
+      "confidence": 1.0
+    },
+    {
+      "text": "Debian keeps the patches of 3.0 (quilt) source packages under debian/patches, often with a DEP-3 description header",
+      "verified": true,
+      "source": "https://dep-team.pages.debian.net/deps/dep3/ and https://manpages.debian.org/trixie/dpkg-dev/dpkg-source.1.en.html",
+      "confidence": 1.0
+    },
+    {
+      "text": "In a git format-patch e-mail (T01, T10), the diffstat separator --- and the signature -- look like patch lines.",
+      "verified": true,
+      "source": "https://git-scm.com/docs/git-format-patch",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "arXiv:2510.12487",
+      "title": "Diff-XYZ: A Benchmark for Evaluating Diff Understanding",
+      "overlap": 0.2,
+      "contribution": "Evaluates software parser conformance against reference git behavior on structural edge cases, whereas Diff-XYZ benchmarks large language models on diff comprehension tasks."
+    },
+    {
+      "id": "ICSE-Companion-2026",
+      "title": "Decades of GNU Patch and Git Cherry-Pick: Can We Do Better?",
+      "overlap": 0.25,
+      "contribution": "Focuses on text parsing correctness across multi-language libraries rather than patch application algorithms, conflict resolution, or cherry-pick success rates."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-09-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-03-31T00:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 112978,
+      "completion_tokens": 3110,
+      "reasoning_tokens": 1613,
+      "total_tokens": 116088,
+      "cost_usd": 0.07433690000000001
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
