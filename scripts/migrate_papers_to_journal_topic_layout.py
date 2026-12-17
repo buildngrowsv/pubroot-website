@@ -21,6 +21,7 @@ from pathlib import Path
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO_ROOT / "_review_agent"))
 
+from index_builder import split_front_matter  # noqa: E402
 from pubroot_site_paths import (  # noqa: E402
     legacy_hugo_aliases,
     parse_journal_topic,
@@ -35,18 +36,15 @@ _PAPER_DIR_RE = re.compile(r"^2026-\d{3}$")
 
 def _inject_aliases_into_frontmatter(text: str, paper_id: str) -> str:
     """Append Hugo aliases for old /{paper_id}/article/ URLs before the closing ---."""
-    if not text.lstrip().startswith("---"):
+    delim, middle, rest = split_front_matter(text)
+    if delim is None:
         return text
-    parts = text.split("---", 2)
-    if len(parts) < 3:
-        return text
-    middle = parts[1]
     if "aliases:" in middle:
         return text
     aliases = legacy_hugo_aliases(paper_id)
     block = "\naliases:\n" + "\n".join(f"  - {json.dumps(a)}" for a in aliases) + "\n"
     new_middle = middle.rstrip() + block
-    return f"---{new_middle}---{parts[2]}"
+    return f"{delim}\n{new_middle.lstrip(chr(10))}\n{delim}\n{rest}"
 
 
 def _parse_title_and_category(middle: str) -> tuple[str, str]:
@@ -87,13 +85,10 @@ def main() -> int:
             continue
 
         raw = old_article.read_text(encoding="utf-8")
-        if not raw.lstrip().startswith("---"):
+        _delim, middle, _rest = split_front_matter(raw)
+        if middle is None:
             print(f"SKIP (no FM): {old_article}")
             continue
-        parts = raw.split("---", 2)
-        if len(parts) < 3:
-            continue
-        middle = parts[1]
         title, category = _parse_title_and_category(middle)
         title = normalize_title_for_slug(title)
         journal, topic = parse_journal_topic(category)

@@ -44,16 +44,61 @@ def _fm_and_body(path: Path) -> tuple[dict | None, str]:
         tuple of (frontmatter_dict, body_text). frontmatter_dict is None if parsing failed.
     """
     text = path.read_text(encoding="utf-8")
-    if not text.lstrip().startswith("---"):
-        return None, text
-    parts = text.split("---", 2)
-    if len(parts) < 3:
+    return parse_front_matter(text)
+
+
+_FRONT_MATTER_DELIMITERS = ("---", "+++")
+
+
+def split_front_matter(text: str) -> tuple[str | None, str | None, str]:
+    """
+    Split markdown text into (delimiter, front_matter_text, body).
+
+    Rules (fixed 17 Dec 2026, paper 2026-628):
+    - The front matter opens only when the FIRST line is exactly "---" (YAML)
+      or "+++" (TOML), ignoring trailing whitespace.
+    - It closes only at the first later line that is exactly the SAME
+      delimiter, ignoring trailing whitespace.
+    - Delimiter characters inside a value (for example a quoted abstract that
+      mentions the text "---" or "+++") never end the block. The old code used
+      text.split("---", 2), which cut the front matter at the first "---"
+      anywhere in the text.
+
+    Returns (None, None, text) if there is no front matter or it is not closed.
+    """
+    lines = text.splitlines(keepends=True)
+    if not lines:
+        return None, None, text
+    first = lines[0].lstrip("﻿").rstrip()
+    if first not in _FRONT_MATTER_DELIMITERS:
+        return None, None, text
+    for i in range(1, len(lines)):
+        if lines[i].rstrip() == first:
+            return first, "".join(lines[1:i]), "".join(lines[i + 1:])
+    return None, None, text
+
+
+def parse_front_matter(text: str) -> tuple[dict | None, str]:
+    """
+    Parse YAML/TOML front matter from markdown text.
+
+    Returns (frontmatter_dict, body_text). If the front matter is missing,
+    unclosed, malformed, or not a mapping, returns (None, full_text).
+    """
+    delim, fm_text, body = split_front_matter(text)
+    if delim is None:
         return None, text
     try:
-        fm = yaml.safe_load(parts[1]) or {}
-    except yaml.YAMLError:
+        if delim == "+++":
+            import tomllib
+            fm = tomllib.loads(fm_text) or {}
+        else:
+            fm = yaml.safe_load(fm_text) or {}
+    except Exception:
         return None, text
-    return fm, parts[2]
+    if not isinstance(fm, dict):
+        return None, text
+    return fm, body
 
 
 def _normalize_date_to_second_precision(date_str: str) -> str:
