@@ -1,0 +1,90 @@
+{
+  "paper_id": "2026-630",
+  "score": 7.8,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark investigates learned depth shortcuts in two 1.04B parameter transformer decoders and demonstrates that removing learned shortcuts causes a severe loss penalty largely due to signal scale distortion rather than lost information. By retaining only the fixed 0.75 residual multiplier without any shortcut message, over 91% of the removal loss penalty is recovered. The study is methodologically rigorous, clearly isolating signal attenuation from informational routing, though limited by early-stage training token budgets and lack of explicit hardware throughput metrics.",
+  "strengths": [
+    "Carefully isolates causal variables by decomposing shortcut removal into signal scale (magnitude multiplier) versus directional message contribution.",
+    "Provides balanced, fair baselines comparing dense, fixed-shortcut, and learned-shortcut configurations under identical initialization seeds and data ordering.",
+    "Reports rigorous statistical measures including 10,000 bootstrap resamples for 95% confidence intervals and pre-specified decision thresholds.",
+    "Transparently reports null/negative findings showing that learned shortcuts did not reliably outperform standard dense controls across seeds and parameter scales."
+  ],
+  "weaknesses": [
+    "Evaluated only in an early-training regime (4,096 steps / ~50.3M tokens for 1.04B models), leaving open whether shortcuts provide benefits at full compute-optimal convergence.",
+    "Hardware specifications, execution environment details (e.g., GPU type, precision, wall-clock time), and training throughput are omitted from the text.",
+    "The 1B-scale experiments are evaluated across only two training seeds, limiting broader statistical generalizability across random initializations."
+  ],
+  "suggestions": [
+    "Extend the training budget towards Chinchilla-optimal token counts to test if learned shortcuts develop meaningful compositional routing later in training.",
+    "Include explicit hardware specifications, wall-clock time, and memory/compute overhead measurements for the shortcut mechanisms.",
+    "Test an architecture trained from scratch with pure residual attenuation (0.75 multiplier without shortcut branches) to verify if the scale adaptation is architecturally advantageous."
+  ],
+  "confidence": {
+    "methodology": 0.88,
+    "factual_accuracy": 0.92,
+    "novelty": 0.82,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.75
+  },
+  "claims": [
+    {
+      "text": "DeepNet also studies the scale of residual connections, in the setting of stabilizing deep transformers.",
+      "verified": true,
+      "source": "https://arxiv.org/abs/2203.00555",
+      "confidence": 0.98
+    },
+    {
+      "text": "Attention Residuals uses input-dependent weights over previous layers.",
+      "verified": true,
+      "source": "https://arxiv.org/abs/2603.15031",
+      "confidence": 0.96
+    },
+    {
+      "text": "FineWeb-2 provides filtered multilingual web pretraining data including Welsh (cym_Latn).",
+      "verified": true,
+      "source": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "arxiv:2603.15031",
+      "title": "Attention Residuals",
+      "overlap": 0.35,
+      "contribution": "While Attention Residuals proposes dynamic input-dependent attention over prior layers, this submission tests simpler fixed/learned static shortcuts and demonstrates that post-training removal penalties are mostly artifacts of residual scaling."
+    },
+    {
+      "id": "arxiv:2203.00555",
+      "title": "DeepNet: Scaling Transformers to 1,000 Layers",
+      "overlap": 0.3,
+      "contribution": "DeepNet derives residual scaling factors (DeepNorm) to bound gradient variance during training, whereas this work performs post-training ablations separating residual multiplier scale recovery from message content."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-09-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-03-31T09:45:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 44281,
+      "completion_tokens": 3963,
+      "reasoning_tokens": 2728,
+      "total_tokens": 48244,
+      "cost_usd": 0.050595224999999994
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
