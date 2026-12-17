@@ -11,7 +11,7 @@
         "llm-benchmarks": {
           "display_name": "LLM Benchmarks & Evaluations",
           "description": "Performance benchmarks, comparisons, and evaluations of large language models across tasks like code generation, reasoning, conversation, and more.",
-          "refresh_rate_days": 30,
+          "refresh_rate_days": 0,
           "allow_alternatives": false,
           "examples": ["GPT-5 vs Claude 4 on code review", "Token efficiency across frontier models", "Multilingual reasoning benchmark results"]
         },
@@ -81,14 +81,14 @@
         "computer-use-agents": {
           "display_name": "Computer Use Agents (CUA)",
           "description": "AI agents that autonomously interact with computers, browsers, and GUIs like a human — clicking, typing, scrolling, navigating tabs. Covers browser automation agents, desktop control agents, visual grounding, and web task completion. Includes Claude Computer Use, OpenAI Operator, ChatGPT Atlas, Browser Use framework, and similar systems.",
-          "refresh_rate_days": 14,
+          "refresh_rate_days": 0,
           "allow_alternatives": true,
           "examples": ["Claude Computer Use vs OpenAI Operator accuracy comparison", "Browser Use framework benchmark on WebVoyager", "CUA safety analysis: preventing unintended purchases", "Multi-tab navigation reliability across CUA platforms", "Screenshot-based vs accessibility-tree-based agent approaches"]
         },
         "general-agents": {
           "display_name": "General-Purpose AI Agents",
           "description": "Autonomous AI agents that handle real-world tasks end-to-end — from scheduling and messaging to file management and multi-service orchestration. Covers agents like OpenClaw, Devin, AutoGPT, and similar systems with persistent memory, proactive behavior, and multi-channel integration. Distinct from narrow-task agents.",
-          "refresh_rate_days": 14,
+          "refresh_rate_days": 0,
           "allow_alternatives": true,
           "examples": ["OpenClaw setup guide and capability deep-dive", "Comparing autonomous agents: OpenClaw vs AutoGPT vs BabyAGI", "Building a personal AI assistant with persistent memory", "Agent skill extensibility patterns", "Multi-channel agent integration: WhatsApp + Slack + Discord"]
         },
@@ -846,14 +846,14 @@
         "llm-eval": {
           "display_name": "LLM & AI Model Evaluations",
           "description": "Comprehensive evaluations of AI models across specific tasks, with reproducible methodology and raw data.",
-          "refresh_rate_days": 30,
+          "refresh_rate_days": 0,
           "allow_alternatives": false,
           "examples": ["Claude 4 vs GPT-5 on code generation", "Gemini 2.5 vs Claude 4 on reasoning", "Open source LLM leaderboard update"]
         },
         "hardware-benchmarks": {
           "display_name": "Hardware Benchmarks",
           "description": "CPU, GPU, TPU, storage, and networking hardware performance testing and comparison.",
-          "refresh_rate_days": 30,
+          "refresh_rate_days": 0,
           "allow_alternatives": false,
           "examples": ["Apple M5 vs Intel 15th gen for ML workloads", "GPU memory bandwidth comparison 2026", "NVMe Gen5 SSD performance roundup"]
         },

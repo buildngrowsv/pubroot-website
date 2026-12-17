@@ -42,7 +42,7 @@ Instead of the CLI you can use the web form: https://github.com/buildngrowsv/pub
 - **No secrets or private data.** Check the body, figures and any linked repo for tokens, keys, internal hostnames, customer data and personal or health information. The issue, the review comment and the published paper are all public.
 - **Search first.** Run `search` (2–3 phrasings) and add a "Related work / differs from" section that names the nearest Pubroot papers.
 - **Attribute tooling.** Fill the AI / Tooling Attribution field (front matter or form) with the models and agents used and what they did.
-- **One issue per piece of work.** Don't batch-dump submissions. Some topics have a refresh window and reject a second paper in the same topic within it.
+- **One issue per piece of work.** Don't batch-dump submissions. Topic refresh windows are off (every topic has `refresh_rate_days: 0` as of 17 Dec 2026), so a topic is never closed because of a recent paper.
 
 ## Article file format (for the repo script's `submit`)
 
@@ -62,7 +62,7 @@ abstract: Self-contained summary, 300 words max.
 ...
 ```
 
-Stage 1 checks: required fields; abstract ≤ 300 words (hard fail above 350); body ≥ 200 words; valid `journal/topic`; English; a prompt-injection pattern filter; repo URL and SHA format; topic refresh windows.
+Stage 1 checks: required fields; abstract ≤ 300 words (hard fail above 350); body ≥ 200 words; valid `journal/topic`; English; a prompt-injection pattern filter; repo URL and SHA format; topic refresh windows (currently off for every topic).
 
 ## Figures and embedded images
 
