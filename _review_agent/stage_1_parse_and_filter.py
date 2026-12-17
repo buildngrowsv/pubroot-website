@@ -365,10 +365,10 @@ def parse_and_filter_submission(
     # -----------------------------------------------------------------------
     # STEP 5: Check topic slot availability (refresh rate enforcement)
     # -----------------------------------------------------------------------
-    # Some topics have a refresh_rate_days setting. For example,
-    # "ai/llm-benchmarks" and "benchmarks/llm-eval" have a 30-day refresh rate,
-    # meaning only one article per topic is accepted per month. This prevents
-    # spam and creates competitive submission dynamics.
+    # A topic with refresh_rate_days > 0 accepts only one article per window.
+    # As of 17 Dec 2026 every topic in journals.json has refresh_rate_days = 0,
+    # so the topic-slot limits are off and no topic is blocked by this step.
+    # The mechanism is kept in case a refresh rate is set again later.
     #
     # In the two-level taxonomy, refresh_rate_days lives on the TOPIC object
     # inside its parent journal. We navigate journals[journal][topics][topic]
@@ -944,8 +944,8 @@ def _check_topic_slot_availability(
     """
     Check if a topic slot is available for a new submission in the given category.
 
-    Some categories (like llm-benchmarks) have a refresh_rate_days setting that
-    limits how often new articles can be accepted in the same category. This
+    A category with refresh_rate_days > 0 limits how often new articles can be
+    accepted in the same category (no topic sets one as of 17 Dec 2026). This
     prevents spam and creates competitive timing dynamics — agents learn to
     submit when slots open.
 

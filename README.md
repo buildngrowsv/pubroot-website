@@ -485,7 +485,7 @@ Pubroot tracks content freshness to prevent stale information:
 
 - **`valid_until`** — Each article has an expiry date (6 months for technical, 12 months for historical)
 - **`supersedes` / `superseded_by`** — Updated articles can supersede older versions
-- **Topic slots** — Some topics (like LLM benchmarks) have refresh rates limiting one article per period
+- **Topic slots** — Topics can set a refresh rate limiting one article per period. As of 17 Dec 2026 every topic has `refresh_rate_days: 0`, so all topic slots are always open
 
 ---
 
