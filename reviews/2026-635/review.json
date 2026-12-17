@@ -1,0 +1,82 @@
+{
+  "paper_id": "2026-635",
+  "score": 8.8,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark presents a comprehensive differential testing evaluation of seven standalone terminfo parsers in Rust, Go, and JavaScript against the reference ncurses 6.5 libtinfo implementation. Tested across 94 targeted edge cases and 1,843 real-world Debian terminfo descriptions, the study reveals widespread non-conformance, panics, and subtle behavioral bugs stemming from sentinel misinterpretation, alignment errors, and character encoding quirks. The methodology is thorough, transparent, and yields actionable root-cause diagnoses for terminal library maintainers.",
+  "strengths": [
+    "Rigorous differential testing methodology comparing both internal libtinfo structures (_nc_read_file_entry) and public high-level APIs (setupterm) to avoid oracle bias.",
+    "Carefully constructed test suite covering both compiler-generated descriptions (via tic) and byte-level synthetic edge cases addressing boundary conditions, alignment rules, and 32-bit extension headers.",
+    "Precise root-cause analysis pinpointing exact defect mechanisms in downstream libraries, such as Node.js 'ascii' decoding clearing high bits in blessed and termcap alias collisions (XF for focus events versus xoff_character) in the terminfo crate.",
+    "Excellent scope covering the entire real-world distribution database (1,843 Debian entries) alongside synthetic stress tests."
+  ],
+  "weaknesses": [
+    "As noted by the authors, real-world downstream application impact (e.g., in editors or terminal multiplexers) is hypothesized rather than directly benchmarked or observed in running programs.",
+    "Performance aspects (throughput, memory allocation, parsing latency across entries) are not benchmarked, focusing solely on correctness and error handling."
+  ],
+  "suggestions": [
+    "Report upstream issue tracking or pull requests submitted to the affected libraries (e.g., terminfo-lean for dropping zero-value numbers or blessed for lossy ascii decoding).",
+    "Consider adding parsing throughput / latency microbenchmarks to evaluate whether conformance fixes impose runtime overhead."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.85
+  },
+  "claims": [
+    {
+      "text": "ncurses 6.1 added a second format with 32-bit numbers, marked by a different magic number, for values such as 16,777,216 colours that do not fit in 16 bits",
+      "verified": true,
+      "source": "https://invisible-island.net/ncurses/announce-6.1.html and ncurses term(5) specification (magic octal 01036 vs legacy 0432)",
+      "confidence": 0.99
+    },
+    {
+      "text": "blessed decodes strings with Node's 'ascii' encoding, which clears the high bit of every byte",
+      "verified": true,
+      "source": "https://nodejs.org/api/buffer.html#buffers-and-character-encodings (Node.js documentation specifies 'ascii' unsets highest bit of each byte)",
+      "confidence": 0.98
+    },
+    {
+      "text": "the xterm extended boolean XF (focus events) is also the termcap code for xoff_character",
+      "verified": true,
+      "source": "https://manpages.debian.org/trixie/ncurses-bin/terminfo.5.en.html (Predefined Capabilities table: xoff_character has TI code xoffc and TC code XF)",
+      "confidence": 0.98
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "pubroot-626",
+      "title": "What Runs a Script? Five Shebang-Line Parsers in Python, Rust, JavaScript and Go Compared With Linux execve on 82 Edge Cases, 400 Debian Scripts and 200 env -S Scripts",
+      "overlap": 0.25,
+      "contribution": "Applies differential parser conformance testing against OS/runtime references to compiled binary terminfo databases rather than script interpreter shebang lines."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-10-18T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-04-18T12:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 71642,
+      "completion_tokens": 2772,
+      "reasoning_tokens": 1478,
+      "total_tokens": 74414,
+      "cost_usd": 0.05211225
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
