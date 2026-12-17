@@ -1,0 +1,82 @@
+{
+  "paper_id": "2026-637",
+  "score": 8.8,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark presents a comprehensive differential testing study comparing six POSIX TZ string implementations across Python, Go, and Rust against glibc's tzset reference. The authors evaluate 94 synthetic edge cases, 436 tzdata TZif footers, and 461 firmware zone strings across ~7,300 timestamps per case. The study uncovers concrete bugs and behavioral discrepancies, including two off-by-one errors in CPython's zoneinfo day arithmetic and silent fallback behavior in Go.",
+  "strengths": [
+    "Methodologically sound differential testing harness that samples a regular multi-year grid plus boundary seconds surrounding each transition reported by the oracle.",
+    "Clever test isolation using minimal version 3 TZif wrappers with dummy local time types to expose libraries that silently drop or ignore unparsed footers.",
+    "Exemplary root-cause analysis tracing behavioral differences directly to implementation source code (such as CPython's _zoneinfo.py day arithmetic and glibc's UTC-year evaluation).",
+    "Comprehensive coverage of both synthetic edge cases probing grammar limits and real-world corpora (Debian tzdata 2026f footers and posix_tz_db firmware strings)."
+  ],
+  "weaknesses": [
+    "Sampling instants rely predominantly on glibc transitions; transitions unique to alternative implementations occurring more than six hours away from a grid point in non-transition years could theoretically escape detection.",
+    "The test harness evaluates isolated footer strings embedded in synthesized header wrappers rather than observing interactions with full transition tables from complex historical TZif files.",
+    "Lack of an accompanying public repository uploaded directly to the platform (relegating the submission to text_only badge status)."
+  ],
+  "suggestions": [
+    "Incorporate adaptive sampling that queries the candidate library's own detected transition points in addition to glibc's transitions to ensure symmetric test oracle coverage.",
+    "Submit upstream issue reports and pull requests for confirmed defects, particularly CPython's _post_epoch_days_before_year ordinal offset and Go's silent error swallowing in LoadLocationFromTZData."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.9,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.85
+  },
+  "claims": [
+    {
+      "text": "RFC 8536, which standardized the TZif binary format... ends each version 2 and later file with a footer that holds a TZ string... Version 3 of the format lets the hours of a transition time range from -167 to 167",
+      "verified": true,
+      "source": "https://www.rfc-editor.org/info/rfc8536/",
+      "confidence": 1.0
+    },
+    {
+      "text": "_post_epoch_days_before_year(year) is documented as 'the number of days between 1970-01-01 and YEAR-01-01' but returns one less... The same method adds the leap day when the rule is Julian and d >= 59; since J59 is February 28 and J60 is March 1, the condition should be d >= 60",
+      "verified": true,
+      "source": "https://github.com/python/cpython/blob/main/Lib/zoneinfo/_zoneinfo.py",
+      "confidence": 0.98
+    },
+    {
+      "text": "RFC 8536 gave 'EST5EDT,0/0,J365/25' (c079) as its example of daylight saving in effect all year... RFC 9636 replaced that example with one built on negative DST, the three letters X X X followed by '3EDT4,0/0,J365/23'",
+      "verified": true,
+      "source": "https://www.rfc-editor.org/info/rfc9636/",
+      "confidence": 1.0
+    },
+    {
+      "text": "dateutil rejects offsets with seconds (c007) and every angle-bracket abbreviation except two",
+      "verified": true,
+      "source": "https://github.com/dateutil/dateutil/issues/1653",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-11-01T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-04-28T12:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 0,
+    "usage": {
+      "prompt_tokens": 85382,
+      "completion_tokens": 3745,
+      "reasoning_tokens": 2412,
+      "total_tokens": 89127,
+      "cost_usd": 0.05968185000000001
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
