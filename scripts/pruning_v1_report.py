@@ -54,6 +54,8 @@ except ImportError:
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "_review_agent"))
+from index_builder import parse_front_matter  # noqa: E402
 PAPERS_ROOT = REPO_ROOT / "papers"
 REVIEWS_ROOT = REPO_ROOT / "reviews"
 
@@ -127,16 +129,8 @@ class PruningReporter:
         to maintain consistency across the codebase.
         """
         text = path.read_text(encoding="utf-8")
-        if not text.lstrip().startswith("---"):
-            return None, text
-        parts = text.split("---", 2)
-        if len(parts) < 3:
-            return None, text
-        try:
-            fm = yaml.safe_load(parts[1]) or {}
-        except yaml.YAMLError:
-            return None, text
-        return fm, parts[2]
+        # Same line-based rules as index_builder.parse_front_matter (17 Dec 2026).
+        return parse_front_matter(text)
     
     def _load_papers(self) -> None:
         """
