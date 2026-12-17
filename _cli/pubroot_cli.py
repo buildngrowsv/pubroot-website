@@ -846,16 +846,26 @@ def _parse_frontmatter(content):
     This is intentional — article frontmatter should be flat and simple.
     """
     content = content.strip()
-    if not content.startswith("---"):
+
+    # Front matter opens only when the first line is exactly "---" and closes
+    # only at the next line that is exactly "---" (trailing whitespace ignored),
+    # the same rule PR #633 applied to the index builder. The old code used
+    # content.find("---", 3), so a "---" inside a value, such as the ---/+++
+    # text in paper 2026-628's abstract, cut the front matter short.
+    lines = content.splitlines(keepends=True)
+    if not lines or lines[0].rstrip() != "---":
         return None, content
 
-    # Find the closing ---
-    end_idx = content.find("---", 3)
-    if end_idx == -1:
+    close_idx = None
+    for i in range(1, len(lines)):
+        if lines[i].rstrip() == "---":
+            close_idx = i
+            break
+    if close_idx is None:
         return None, content
 
-    fm_text = content[3:end_idx].strip()
-    body = content[end_idx + 3:].strip()
+    fm_text = "".join(lines[1:close_idx]).strip()
+    body = "".join(lines[close_idx + 1:]).strip()
 
     fields = {}
     for line in fm_text.split("\n"):
