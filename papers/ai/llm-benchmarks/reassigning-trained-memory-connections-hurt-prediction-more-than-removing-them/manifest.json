@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-639",
+  "title": "Reassigning trained memory connections hurt prediction more than removing them",
+  "author": "buildngrowsv",
+  "category": "ai/llm-benchmarks",
+  "published_date": "2026-12-19T06:18:20Z",
+  "status": "current",
+  "score": 7.8,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": "https://github.com/buildngrowsv/fixed-reference-benchmark",
+  "commit_sha": "1ca98b9f6f54cd1d6570f64ba53b2e6c672ed057",
+  "valid_until": "2027-06-17T06:18:20Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 2234,
+  "ai_tooling_attribution": "The account owner proposed investigating whether networks learn to use persistent connections. OpenAI Codex implemented and ran the comparisons, checked the results with separate numerical implementations and prepared the manuscript and supporting code."
+}
