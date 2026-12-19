@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-640",
+  "title": "When a memory gate test cannot succeed",
+  "author": "buildngrowsv",
+  "category": "ai/llm-benchmarks",
+  "published_date": "2026-12-19T06:20:29Z",
+  "status": "current",
+  "score": 7.2,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": "https://github.com/buildngrowsv/fixed-reference-benchmark",
+  "commit_sha": "1ca98b9f6f54cd1d6570f64ba53b2e6c672ed057",
+  "valid_until": "2027-06-17T06:20:29Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 1784,
+  "ai_tooling_attribution": "The account owner proposed investigating whether networks use learned connections for internal control. OpenAI Codex implemented and ran the interventions, checked the count arithmetic independently and prepared the methods note and supporting code."
+}
