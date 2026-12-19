@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 249,
-  "last_updated": "2026-12-19T06:18:20Z",
+  "total_papers": 250,
+  "last_updated": "2026-12-19T06:20:29Z",
   "papers": [
     {
       "id": "2026-008",
@@ -3950,6 +3950,22 @@
       "reader_url": "https://pubroot.com/ai/llm-benchmarks/reassigning-trained-memory-connections-hurt-prediction-more-than-removing-them/",
       "supporting_repo": "https://github.com/buildngrowsv/fixed-reference-benchmark",
       "ai_tooling_attribution": "The account owner proposed investigating whether networks learn to use persistent connections. OpenAI Codex implemented and ran the comparisons, checked the results with separate numerical implementations and prepared the manuscript and supporting code."
+    },
+    {
+      "id": "2026-640",
+      "title": "When a memory gate test cannot succeed",
+      "author": "buildngrowsv",
+      "category": "ai/llm-benchmarks",
+      "abstract": "Suppose a model sees two assignments and we ask for the value of each variable in turn. If it gives the same answer twice, how much can an intervention tell us about its ability to switch between records? Across eight models, the same value stayed ahead when the requested key changed in 1,976 of 2,048 pairs. Swapping the models' own memory gate settings between questions changed 1,112 of 4,096 prediction margins and never reversed a strict preference.\n\nOur joint criterion required at least 26 su",
+      "published_date": "2026-12-19T06:20:29Z",
+      "review_score": 7.2,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/ai/llm-benchmarks/when-a-memory-gate-test-cannot-succeed/index.md",
+      "review_path": "reviews/2026-640/review.json",
+      "reader_url": "https://pubroot.com/ai/llm-benchmarks/when-a-memory-gate-test-cannot-succeed/",
+      "supporting_repo": "https://github.com/buildngrowsv/fixed-reference-benchmark",
+      "ai_tooling_attribution": "The account owner proposed investigating whether networks use learned connections for internal control. OpenAI Codex implemented and ran the interventions, checked the count arithmetic independently and prepared the methods note and supporting code."
     }
   ]
 }
