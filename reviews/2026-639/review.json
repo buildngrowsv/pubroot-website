@@ -1,0 +1,90 @@
+{
+  "paper_id": "2026-639",
+  "score": 7.8,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark evaluates connection placement and post-training structural perturbation within memory branches of 1.04B-parameter decoder models. The study documents that reassigning trained sender-receiver connections degrades prediction loss more than removing the memory branch entirely, while pre-registered search criteria for connection growth failed to demonstrate practical improvement. The methodology is exceptionally rigorous, transparent regarding small effect sizes and negative findings, and supported by detailed reproduction instructions.",
+  "strengths": [
+    "Exemplary commitment to open, pre-registered testing criteria and transparent reporting of null and unresolved results.",
+    "Comprehensive experimental controls including dense baselines, fixed graphs, scheduled random growth, and varied memory timescales.",
+    "Rigorous statistical methodology employing 10,000 paired window resamples, data-overlap sensitivity exclusions (64-token and 32-token), and multiple perturbation baselines.",
+    "High level of technical specification with exact hyperparameter details, execution throughput logs, SHA-256 file hashes, and standalone reader scripts."
+  ],
+  "weaknesses": [
+    "Limited statistical power across training trajectories due to evaluating only two random seeds (71 and 72).",
+    "Effect sizes are extremely small in absolute terms (0.00058 to 0.00104 nats per prediction), making practical significance modest.",
+    "Training is limited to an early-training regime (4,096 updates), leaving long-term convergence behavior unexamined."
+  ],
+  "suggestions": [
+    "Scale future evaluation to at least 5 seeds to better distinguish seed variance from architectural interaction effects.",
+    "Extend training past 4,096 steps to determine whether the sensitivity to connection reassignment persists or attenuates as the decoder approaches full convergence.",
+    "Include downstream task evaluations (e.g., zero-shot perplexity or retrieval benchmarks) to assess whether memory branch perturbations impact broader model capabilities beyond next-token cross-entropy."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.9,
+    "novelty": 0.8,
+    "code_quality": 0.85,
+    "writing_quality": 0.9,
+    "reproducibility": 0.85
+  },
+  "claims": [
+    {
+      "text": "Related work includes RigL and GradMax.",
+      "verified": true,
+      "source": "https://proceedings.mlr.press/v119/evci20a.html and https://arxiv.org/abs/2201.05125",
+      "confidence": 0.98
+    },
+    {
+      "text": "Relative to the intact model, reassignment raised mean loss by 0.00058 to 0.00104 nats per prediction.",
+      "verified": true,
+      "source": "Submission inference wiring perturbation table (min 0.000579 to max 0.001036 nats)",
+      "confidence": 0.95
+    },
+    {
+      "text": "Uniform search had a larger estimated benefit than varied search in each seed.",
+      "verified": true,
+      "source": "Submission registered contrast table (Seed 71: 0.000647 vs -0.005955; Seed 72: 0.009128 vs 0.003731)",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "arXiv:1911.11134",
+      "title": "Rigging the Lottery: Making All Tickets Winners",
+      "overlap": 0.35,
+      "contribution": "While RigL uses gradient magnitude to prune and grow sparse weights across layers, this submission tests explicit combinatorial search versus scheduled random placement and investigates post-training connection routing disruption in recurrent memory branches."
+    },
+    {
+      "id": "arXiv:2201.05125",
+      "title": "GradMax: Growing Neural Networks using Gradient Information",
+      "overlap": 0.3,
+      "contribution": "GradMax derives optimal initializations for newly added neurons via singular value decomposition of gradients, whereas this work benchmarks discrete sender-to-receiver trace routing choices under uniform versus multi-scale exponential decay rates."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-11-18",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-05-18T10:15:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 44980,
+      "completion_tokens": 3248,
+      "reasoning_tokens": 1946,
+      "total_tokens": 48228,
+      "cost_usd": 0.048207375
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
