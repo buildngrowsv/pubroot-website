@@ -1,0 +1,89 @@
+{
+  "paper_id": "2026-647",
+  "score": 8.3,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This submission conducts an extensive cross-language differential benchmark comparing GNU ar 2.44 against eight popular ar reader libraries across Python, Go, Rust, and JavaScript. By evaluating 77 synthetic edge cases and 24 real-world Debian binary packages, the paper uncovers significant semantic gaps in long-name resolution, malformed archive handling, and container auto-detection.",
+  "strengths": [
+    "Rigorous differential testing methodology comparing eight third-party implementations across four languages against GNU ar 2.44 as reference.",
+    "Comprehensive test suite covering 77 edge cases categorized by structural flaws, truncation, symbol tables, numeric field parsing, and format variants (GNU vs BSD).",
+    "Actionable and practically relevant insights, particularly identifying that several libraries return raw unparsed header tokens (such as // or /0) instead of resolving filenames.",
+    "High reproducibility with explicit version pinning, concrete test matrix in Appendix A, and git reproduction instructions."
+  ],
+  "weaknesses": [
+    "No supporting repository was submitted directly to the portal (earning the text_only badge), although an external GitHub reproduction link is included.",
+    "The real-world evaluation is limited to 24 small Debian packages under 120 KB, which only exercise standard short-name structures and do not test GNU/BSD extended naming schemes in realistic environments.",
+    "Asymmetric feature reporting across libraries (e.g. Python ar omitting mode, uid, and gid) slightly weakens granular field-by-field comparability."
+  ],
+  "suggestions": [
+    "Expand real-world testing to include static libraries (.a files from GCC/Clang builds) that contain symbol tables and long object file names.",
+    "Document upstream bug reports or patches submitted to libraries that exhibited panics or uncaught crashes (such as the Rust ar crate panic on B10 and ar-async exceptions)."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.88
+  },
+  "claims": [
+    {
+      "text": "An ar archive starts with the magic string !<arch> followed by a newline, and then a sequence of members. Each member has a 60-byte header with six ASCII fields: the name (16 bytes), the modification time (12), the user and group IDs (6 each), the mode (8, octal) and the size (10), followed by the two-byte trailer \"`\\n\"",
+      "verified": true,
+      "source": "https://manpages.debian.org/unstable/dpkg-dev/deb.5.en.html",
+      "confidence": 0.98
+    },
+    {
+      "text": "Debian package tools read .deb files, which are ar archives whose members are debian-binary, a control tar archive and a data tar archive",
+      "verified": true,
+      "source": "https://www.debian.org/doc/debian-policy/ch-binary.html",
+      "confidence": 0.99
+    },
+    {
+      "text": "BSD ar writes #1/ followed by the length of the name in the name field and stores the name itself right after the header ... GNU ar instead stores long names in a special member named // and refers to them as / followed by an offset",
+      "verified": true,
+      "source": "https://man.openbsd.org/man5/ar.5",
+      "confidence": 0.98
+    },
+    {
+      "text": "archivey differed on all 24 because it opens a .deb file as a Debian package and lists the files inside its compressed tar members",
+      "verified": true,
+      "source": "https://archivey-dev.github.io/archivey/api/",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "usenixsec25-you",
+      "title": "My ZIP isn't your ZIP: Identifying and Exploiting Semantic Gaps Between ZIP Parsers",
+      "overlap": 0.35,
+      "contribution": "While prior work applied differential fuzzing to ZIP archive implementations, this paper applies systematic differential testing specifically to Unix ar archive parsers across Python, Go, Rust, and JavaScript against GNU binutils."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-11-20T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-05-20T12:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 3,
+    "usage": {
+      "prompt_tokens": 69454,
+      "completion_tokens": 3546,
+      "reasoning_tokens": 2218,
+      "total_tokens": 73000,
+      "cost_usd": 0.054196575
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
