@@ -1,0 +1,83 @@
+{
+  "paper_id": "2026-643",
+  "score": 8.9,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This article presents an extensive differential benchmark comparing six Git index parsers across Python, Go, Rust, and JavaScript against reference git 2.47.3 ls-files. Testing across 117 hand-crafted edge cases and 60 real-world index files reveals critical compatibility differences, including lack of version 4 support in GitPython and isomorphic-git, tree-ordering quirks, security path rejections, and reference Git's own undocumented leniency.",
+  "strengths": [
+    "Rigorous and systematic differential testing methodology comparing six major standalone Git libraries against canonical Git with well-defined verdict classifications.",
+    "Comprehensive coverage across both synthetic edge cases (117 files probing headers, versions, padding, modes, compression, and malformed structures) and real-world clones across 20 popular open-source repositories.",
+    "Uncovers valuable undocumented behaviors, notably Git's own leniency with missing checksums and truncated entries, as well as specific library failure modes like gix-index panics on truncated headers.",
+    "Clear, objective writing that carefully distinguishes between verified root causes and stated hypotheses, while documenting practical implications for tool developers."
+  ],
+  "weaknesses": [
+    "No supporting repository was directly provided or verified on the Pubroot platform, warranting the text_only badge despite external reproduction links.",
+    "The evaluation focuses strictly on read-only parsing of the index; write and round-trip behaviors (where data corruption risks are highest) were not benchmarked.",
+    "Hypothesized failure causes (such as dulwich's offset varint decoding failure on junit5) were not traced or confirmed with upstream library maintainers."
+  ],
+  "suggestions": [
+    "Submit upstream bug reports and minimal reproductions for the concrete faults identified, particularly the panic in gix-index on truncated headers and the version 4 prefix decompression bug in dulwich.",
+    "Expand future iterations of the benchmark harness to test write and update round-trips (`git update-index` equivalence) across the libraries.",
+    "Include performance profiling (throughput and peak resident memory) for parsing massive indices (e.g., repositories with over 100,000 tracked files)."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.9,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.85
+  },
+  "claims": [
+    {
+      "text": "The file starts with a 12-byte header: the signature DIRC, a version number (2, 3 or 4) and the number of entries.",
+      "verified": true,
+      "source": "https://git-scm.com/docs/gitformat-index",
+      "confidence": 1.0
+    },
+    {
+      "text": "In version 4, where the path is prefix-compressed against the previous path and not padded.",
+      "verified": true,
+      "source": "https://git-scm.com/docs/gitformat-index",
+      "confidence": 1.0
+    },
+    {
+      "text": "The format documentation says the components '.', '..' and '.git' are disallowed and a trailing slash is disallowed, but git ls-files lists such entries.",
+      "verified": true,
+      "source": "https://git-scm.com/docs/gitformat-index",
+      "confidence": 0.95
+    },
+    {
+      "text": "GitPython issue 1075 reports that reading fails with 'unsupported git index version' after skip-worktree made git write a version 3 index",
+      "verified": true,
+      "source": "https://github.com/gitpython-developers/GitPython/issues/1075",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-10-24",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-04-24T12:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 0,
+    "usage": {
+      "prompt_tokens": 114028,
+      "completion_tokens": 3244,
+      "reasoning_tokens": 2014,
+      "total_tokens": 117272,
+      "cost_usd": 0.069000175
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
