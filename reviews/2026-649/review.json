@@ -1,0 +1,90 @@
+{
+  "paper_id": "2026-649",
+  "score": 7.6,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This article presents a controlled mechanistic study using causal interchange interventions on a custom memory bypass path in 39.75M parameter transformers. The authors demonstrate that swapping eight learned scalar allocation weights reliably flips model recall between two candidate values, and that this selection rule generalizes even when candidate embeddings are replaced with tokens absent from the context. The experimental design is rigorous and transparently reports negative and divergent results across seeds, although the heavily hand-engineered memory interface limits generalizability to standard transformer architectures.",
+  "strengths": [
+    "Rigorous experimental logic applying interchange interventions to isolate causal representations, with sound counterfactual controls and meaning-preserving swaps.",
+    "The binding test effectively rules out superficial attention leakage by showing the selector operates faithfully over replacement embeddings absent from the input sequence.",
+    "Compelling demonstration of mechanistic underspecification, showing two models with identical 100% held-out test accuracy operating via completely different internal pathways.",
+    "Commendable scientific honesty regarding negative/ambiguous findings, including acknowledging that one fixed seed achieved only 50% accuracy and that candidate geometry was explicitly hand-supplied."
+  ],
+  "weaknesses": [
+    "Heavily engineered architecture: the candidate positions, timing, and addition points are hardcoded into the extra memory path, limiting insight into how standard transformers spontaneously learn routing.",
+    "Very small sample size of training seeds (n=2), which is insufficient to determine convergence stability or typical performance distributions.",
+    "Evaluation is restricted entirely to a synthetic 32-position sequence lookup task, leaving ecological validity for natural language modeling unverified."
+  ],
+  "suggestions": [
+    "Test whether an unconstrained transformer with standard self-attention heads can develop similar cleanly separable scalar routing mechanisms without the hardcoded bypass branch.",
+    "Ablate the number of weight groups from eight down to one to determine whether the multi-group projection is functionally redundant or executing distinct sub-vector operations.",
+    "Expand the number of training seeds to better characterize the variance in convergence between the fixed and adaptive baseline models."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.9,
+    "novelty": 0.75,
+    "code_quality": null,
+    "writing_quality": 0.85,
+    "reproducibility": 0.75
+  },
+  "claims": [
+    {
+      "text": "Gu and Dao condition state transitions on inputs.",
+      "verified": true,
+      "source": "https://arxiv.org/abs/2312.00752",
+      "confidence": 0.95
+    },
+    {
+      "text": "Arora and colleagues show why strong results on synthetic recall deserve caution when moving to language.",
+      "verified": true,
+      "source": "https://arxiv.org/abs/2312.04927",
+      "confidence": 0.9
+    },
+    {
+      "text": "If a signal represents which value to select, moving it between runs should produce the answer implied by the donor's instruction applied to the recipient's values (interchange interventions).",
+      "verified": true,
+      "source": "https://arxiv.org/abs/2106.02997",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "2106.02997",
+      "title": "Causal Abstractions of Neural Networks",
+      "overlap": 0.35,
+      "contribution": "Applies the formal logic of interchange interventions specifically to an input-dependent memory write interface, proving causal binding and selection over arbitrary out-of-vocabulary candidate embeddings."
+    },
+    {
+      "id": "2312.04927",
+      "title": "Zoology: Measuring and Improving Recall in Efficient Language Models",
+      "overlap": 0.2,
+      "contribution": "Examines internal learned allocation weights and routing mechanisms in an isolated bypass path rather than benchmarking multi-query associative recall across model families."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2026-10-15",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-04-15T12:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 26909,
+      "completion_tokens": 3943,
+      "reasoning_tokens": 2729,
+      "total_tokens": 30852,
+      "cost_usd": 0.039015125
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
