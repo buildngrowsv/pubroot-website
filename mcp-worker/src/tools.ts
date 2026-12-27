@@ -11,6 +11,7 @@
  */
 
 import {
+  DEFAULT_DATA_BASE_URL,
   DEFAULT_GITHUB_REPO,
   type Env,
   type Paper,
@@ -338,13 +339,24 @@ interface ResearchReceipt {
   authors?: string[];
 }
 
-function researchPath(env: Env, path: string): string {
-  return new URL(baseUrl(env)).hostname === "raw.githubusercontent.com"
-    ? "_site_theme/static/" + path : path;
+// Public research must follow the deployed directory. The default repository's
+// branch can contain unserved pages while a Pages build is queued or failed.
+function loadResearch<T>(env: Env, path: string): Promise<T> {
+  const base = baseUrl(env);
+  if (base === DEFAULT_DATA_BASE_URL) {
+    const ttl = Number(env.CACHE_TTL_SECONDS);
+    return loadJson<T>({
+      ...env,
+      DATA_BASE_URL: "https://pubroot.com",
+      CACHE_TTL_SECONDS: String(Number.isFinite(ttl) && ttl >= 0 ? Math.min(ttl, 60) : 60),
+    }, path);
+  }
+  const prefix = new URL(base).hostname === "raw.githubusercontent.com" ? "_site_theme/static/" : "";
+  return loadJson<T>(env, prefix + path);
 }
 
 async function researchItems(env: Env): Promise<ResearchRecord[]> {
-  const data = await loadJson<{ version: number; items: ResearchRecord[] }>(env, researchPath(env, "research-index.json"));
+  const data = await loadResearch<{ version: number; items: ResearchRecord[] }>(env, "research-index.json");
   if (data.version !== 1 || !Array.isArray(data.items)) throw new Error("Invalid research index");
   return data.items;
 }
@@ -396,7 +408,7 @@ async function searchExternalResearch(env: Env, args: Args) {
 async function researchReceipt(env: Env, check: ResearchCheck, item?: ResearchRecord) {
   if (check.status !== "pubroot_checked" || !check.receipt_url ||
       !/^\/research-proof\/[a-z0-9-]+\.json$/.test(check.receipt_url)) throw new Error("Invalid receipt");
-  const receipt = await loadJson<ResearchReceipt>(env, researchPath(env, check.receipt_url.slice(1)));
+  const receipt = await loadResearch<ResearchReceipt>(env, check.receipt_url.slice(1));
   const declaration = receipt.declarations[0];
   if (receipt.schema_version !== 1 || receipt.status !== "verified" ||
       receipt.source_sha256 !== check.source_sha256 || receipt.lean_version !== check.lean_version ||

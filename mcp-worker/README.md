@@ -5,8 +5,14 @@ This directory holds the hosted, **read-only** Pubroot MCP server for
 `remotes` (streamable-http, no auth). Decision D-23 (9 Nov 2026): build it on the
 Cloudflare **Workers Free** plan with no spend.
 
-**Status: not deployed.** Nothing in this repo deploys it. CI only typechecks and
-tests it. Adam deploys it by hand with the steps below.
+The hosted service runs at [mcp.pubroot.com](https://mcp.pubroot.com/healthz).
+CI typechecks and tests it. Deployment uses the manual steps below.
+
+The hosted tools `search_external_research` and `get_research_evidence` read
+the published directory and proof receipts from pubroot.com. The Worker caches
+these files for up to one minute under normal operation. During upstream errors
+the existing stale response policy applies. Journal tools retain their GitHub
+data source and separate cache duration.
 
 - Transport: MCP Streamable HTTP, stateless, JSON responses (`POST /mcp`).
   `GET /mcp` returns `405` because this server has no standalone SSE stream,

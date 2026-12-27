@@ -39,15 +39,18 @@ const ORIGIN = "https://mcp.pubroot.com";
 let fetchMock: ReturnType<typeof vi.fn>;
 let upstreamDown = false;
 
-/** Serve fixture files for raw.githubusercontent.com URLs; never touch the network. */
+/** Serve fixture files for GitHub and the published directory; never touch the network. */
 function installFetchMock() {
   fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-    if (!url.startsWith(`${DEFAULT_DATA_BASE_URL}/`)) {
+    const published = url.startsWith("https://pubroot.com/research-");
+    if (!published && !url.startsWith(`${DEFAULT_DATA_BASE_URL}/`)) {
       throw new Error(`Unexpected fetch in test: ${url}`);
     }
     if (upstreamDown) return new Response("oops", { status: 503 });
-    const rel = url.slice(DEFAULT_DATA_BASE_URL.length + 1);
+    const rel = published
+      ? "_site_theme/static/" + url.slice("https://pubroot.com/".length)
+      : url.slice(DEFAULT_DATA_BASE_URL.length + 1);
     if (!Object.prototype.hasOwnProperty.call(FIXTURES, rel)) {
       return new Response("404: Not Found", { status: 404 });
     }
@@ -216,6 +219,15 @@ describe("MCP protocol", () => {
   it("unknown tool is a JSON-RPC invalid params error", async () => {
     const out = await rpc("tools/call", { name: "delete_everything", arguments: {} });
     expect(out.error?.code).toBe(-32602);
+  });
+
+  it("serves the deployed research index and evidence with a one-minute freshness window", async () => {
+    await call("get_research_evidence", { slug: "lean-coprime-cancellation" });
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "https://pubroot.com/research-index.json",
+      "https://pubroot.com/research-proof/lean-coprime-cancellation.json",
+    ]);
+    for (const [, options] of fetchMock.mock.calls) expect(options.cf.cacheTtl).toBe(60);
   });
 
   it("paginates research and reports only the selected check scope", async () => {
