@@ -512,6 +512,162 @@
         "evidence_url": "/research-proof/star-battle-neighbor-counterexample.lean",
         "receipt_url": "/research-proof/star-battle-neighbor-counterexample.json"
       }
+    },
+    {
+      "slug": "g3-cut-admissibility",
+      "title": "Cut admissibility in an intuitionistic sequent calculus",
+      "summary": "A proof of A from assumptions Γ and a proof of C from Γ together with A give a proof of C from Γ alone. The calculus has no primitive cut rule.",
+      "authors": [
+        "James Beck"
+      ],
+      "organization": "The Unpingable Project",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Intuitionistic sequent calculus",
+      "source_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/README.md#L48",
+      "proof_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L525",
+      "proof_path": "LeanProofs/ProofTheory/MembershipG3/Specimen.lean",
+      "revision": "0306ca4d96254ed9a30edaf4b07b77775a0a55d0",
+      "published": "2026-09-25",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "b03b3c3deb33b2907d2c7372a608d3a210574c2a41e600c1634c669b2b239fcf",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L525",
+        "scope": "Lean checked LeanProofs.ProofTheory.MembershipG3.cut_admissible in the original intuitionistic proof theory project. A proof of A from assumptions Γ and a proof of C from Γ together with A give a proof of C from Γ alone. The calculus has no primitive cut rule.",
+        "dependency_count": 2,
+        "dependency_manifest_url": "/research-proof/g3-logic-manifest.json",
+        "dependency_manifest_sha256": "760c37e5dcedccc0799376e53aa8bf8b22849faebb6352d6c4534b7c862fa717",
+        "source_archive_url": "/research-proof/g3-logic-source.zip",
+        "source_archive_sha256": "7770d7fcebe92bce179334f93afcddb76d3b35dc02b0cfb9a236ea517eec6ed5",
+        "license_url": "/research-proof/g3-logic-LICENSE.txt",
+        "status": "pubroot_checked",
+        "declaration": "LeanProofs.ProofTheory.MembershipG3.cut_admissible",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "source_path": "research/external-lean/sources/g3-cut-admissibility.lean",
+        "evidence_url": "/research-proof/g3-cut-admissibility.lean",
+        "receipt_url": "/research-proof/g3-cut-admissibility.json"
+      }
+    },
+    {
+      "slug": "g3-consistency",
+      "title": "Consistency of the membership-based G3 calculus",
+      "summary": "In this intuitionistic propositional calculus, no derivation from an empty list of assumptions proves falsity.",
+      "authors": [
+        "James Beck"
+      ],
+      "organization": "The Unpingable Project",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Intuitionistic sequent calculus",
+      "source_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/README.md#L50",
+      "proof_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L535",
+      "proof_path": "LeanProofs/ProofTheory/MembershipG3/Specimen.lean",
+      "revision": "0306ca4d96254ed9a30edaf4b07b77775a0a55d0",
+      "published": "2026-09-25",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "b03b3c3deb33b2907d2c7372a608d3a210574c2a41e600c1634c669b2b239fcf",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L535",
+        "scope": "Lean checked LeanProofs.ProofTheory.MembershipG3.consistency in the original intuitionistic proof theory project. In this intuitionistic propositional calculus, no derivation from an empty list of assumptions proves falsity.",
+        "dependency_count": 2,
+        "dependency_manifest_url": "/research-proof/g3-logic-manifest.json",
+        "dependency_manifest_sha256": "760c37e5dcedccc0799376e53aa8bf8b22849faebb6352d6c4534b7c862fa717",
+        "source_archive_url": "/research-proof/g3-logic-source.zip",
+        "source_archive_sha256": "7770d7fcebe92bce179334f93afcddb76d3b35dc02b0cfb9a236ea517eec6ed5",
+        "license_url": "/research-proof/g3-logic-LICENSE.txt",
+        "status": "pubroot_checked",
+        "declaration": "LeanProofs.ProofTheory.MembershipG3.consistency",
+        "axioms": [],
+        "source_path": "research/external-lean/sources/g3-consistency.lean",
+        "evidence_url": "/research-proof/g3-consistency.lean",
+        "receipt_url": "/research-proof/g3-consistency.json"
+      }
+    },
+    {
+      "slug": "g3-disjunction-property",
+      "title": "The disjunction property for closed intuitionistic proofs",
+      "summary": "If a proof from no assumptions establishes A or B, then there is a proof from no assumptions of A or a proof from no assumptions of B.",
+      "authors": [
+        "James Beck"
+      ],
+      "organization": "The Unpingable Project",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Intuitionistic sequent calculus",
+      "source_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/README.md#L51",
+      "proof_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L546",
+      "proof_path": "LeanProofs/ProofTheory/MembershipG3/Specimen.lean",
+      "revision": "0306ca4d96254ed9a30edaf4b07b77775a0a55d0",
+      "published": "2026-09-25",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "b03b3c3deb33b2907d2c7372a608d3a210574c2a41e600c1634c669b2b239fcf",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L546",
+        "scope": "Lean checked LeanProofs.ProofTheory.MembershipG3.disjunction_property in the original intuitionistic proof theory project. If a proof from no assumptions establishes A or B, then there is a proof from no assumptions of A or a proof from no assumptions of B.",
+        "dependency_count": 2,
+        "dependency_manifest_url": "/research-proof/g3-logic-manifest.json",
+        "dependency_manifest_sha256": "760c37e5dcedccc0799376e53aa8bf8b22849faebb6352d6c4534b7c862fa717",
+        "source_archive_url": "/research-proof/g3-logic-source.zip",
+        "source_archive_sha256": "7770d7fcebe92bce179334f93afcddb76d3b35dc02b0cfb9a236ea517eec6ed5",
+        "license_url": "/research-proof/g3-logic-LICENSE.txt",
+        "status": "pubroot_checked",
+        "declaration": "LeanProofs.ProofTheory.MembershipG3.disjunction_property",
+        "axioms": [],
+        "source_path": "research/external-lean/sources/g3-disjunction-property.lean",
+        "evidence_url": "/research-proof/g3-disjunction-property.lean",
+        "receipt_url": "/research-proof/g3-disjunction-property.json"
+      }
+    },
+    {
+      "slug": "g3-derivability-equivalence",
+      "title": "Equivalent derivability in two intuitionistic calculi",
+      "summary": "The membership-based calculus and a textbook-style G3ip calculus that tracks repetitions derive exactly the same sequents. This holds for every finite list of assumptions and every formula in the formalized language.",
+      "authors": [
+        "James Beck"
+      ],
+      "organization": "The Unpingable Project",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Intuitionistic sequent calculus",
+      "source_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/README.md#L72",
+      "proof_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean#L673",
+      "proof_path": "LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean",
+      "revision": "0306ca4d96254ed9a30edaf4b07b77775a0a55d0",
+      "published": "2026-09-25",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "d39c4a42094e3cb858bf2f5b414d89581a9141be71eed7af427bea6bbfeb0ad1",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean#L673",
+        "scope": "Lean checked LeanProofs.ProofTheory.MembershipG3.textbook_iff_membership in the original intuitionistic proof theory project. The membership-based calculus and a textbook-style G3ip calculus that tracks repetitions derive exactly the same sequents. This holds for every finite list of assumptions and every formula in the formalized language.",
+        "dependency_count": 2,
+        "dependency_manifest_url": "/research-proof/g3-logic-manifest.json",
+        "dependency_manifest_sha256": "760c37e5dcedccc0799376e53aa8bf8b22849faebb6352d6c4534b7c862fa717",
+        "source_archive_url": "/research-proof/g3-logic-source.zip",
+        "source_archive_sha256": "7770d7fcebe92bce179334f93afcddb76d3b35dc02b0cfb9a236ea517eec6ed5",
+        "license_url": "/research-proof/g3-logic-LICENSE.txt",
+        "status": "pubroot_checked",
+        "declaration": "LeanProofs.ProofTheory.MembershipG3.textbook_iff_membership",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "source_path": "research/external-lean/sources/g3-derivability-equivalence.lean",
+        "evidence_url": "/research-proof/g3-derivability-equivalence.lean",
+        "receipt_url": "/research-proof/g3-derivability-equivalence.json"
+      }
     }
   ]
 }
