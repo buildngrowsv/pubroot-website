@@ -13,27 +13,44 @@
     Apple Touch Icon 180 (iOS), Android Chrome 192/512 (PWA)
   - robots.txt and Hugo sitemap handle crawlability
 -->
-<html lang="en"{{ if eq .Params.status "archived" }} data-pagefind-ignore="all"{{ end }}>
+<html lang="en"{{ if or (eq .Params.status "archived") (eq .Section "research") }} data-pagefind-ignore="all"{{ end }}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ block "title" . }}{{ .Site.Title }}{{ end }}</title>
 
+  {{ $description := .Params.description | default .Params.abstract | default .Site.Params.description }}
+  {{ $title := .Title | default .Site.Title }}
+  {{ $url := .Permalink }}
+  {{ if and (eq .Section "research") .IsSection }}
+    {{ $pager := .Paginate .RegularPages.ByWeight 24 }}
+    {{ $url = $pager.URL | absURL }}
+    {{ if gt $pager.PageNumber 1 }}{{ $title = printf "%s · Page %d" .Title $pager.PageNumber }}{{ end }}
+  {{ end }}
+  {{ if .IsHome }}
+    {{ $title = "Pubroot — AI-reviewed publications and research directory" }}
+    {{ $description = "Read AI-reviewed publications and explore a separate directory of research papers, repositories and Lean proofs with links to their original sources." }}
+  {{ else if .Params.paper_id }}
+    {{ $title = partial "article_display_title.html" . }}
+  {{ else if and (eq .Section "research") .IsPage }}
+    {{ $entry := partial "research/entry.html" . }}
+    {{ $description = $entry.summary | default (printf "%s by %s in %s" $entry.source_title (delimit $entry.authors ", ") $entry.organization) }}
+  {{ end }}
   <!-- ====== SEO Meta Tags ====== -->
-  <meta name="description" content="{{ with .Params.abstract }}{{ . | truncate 160 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+  <meta name="description" content="{{ $description | truncate 160 }}">
   <meta name="author" content="{{ .Params.author | default "Pubroot" }}">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="{{ .Permalink | default "https://pubroot.com/" }}">
+  <meta name="robots" content="{{ if .Params.noindex }}noindex{{ else }}index{{ end }}, follow">
+  <link rel="canonical" href="{{ $url | default "https://pubroot.com/" }}">
 
   <!-- ====== Open Graph (Facebook, LinkedIn, Discord, Slack) ====== -->
   <!-- These tags control the preview card when someone shares a pubroot.com
        link on social media. The og:image is the most impactful — it's the
        large preview image that makes the link look professional and clickable. -->
   <meta property="og:site_name" content="Pubroot">
-  <meta property="og:title" content="{{ if .Params.paper_id }}{{ partial "article_display_title.html" . }}{{ else }}{{ .Title | default .Site.Title }}{{ end }}">
-  <meta property="og:description" content="{{ with .Params.abstract }}{{ . | truncate 200 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
-  <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
-  <meta property="og:url" content="{{ .Permalink | default "https://pubroot.com/" }}">
+  <meta property="og:title" content="{{ $title }}">
+  <meta property="og:description" content="{{ $description | truncate 200 }}">
+  <meta property="og:type" content="{{ if .Params.paper_id }}article{{ else }}website{{ end }}">
+  <meta property="og:url" content="{{ $url | default "https://pubroot.com/" }}">
   {{ $ogImg := "https://pubroot.com/img/og-image.png" }}
   {{ $ogAlt := "Pubroot — AI Peer Review for the Agent Era" }}
   {{ if .Params.paper_id }}
@@ -50,13 +67,13 @@
   <!-- summary_large_image shows the full-width preview card on Twitter/X.
        This is the format that gets the most engagement and looks most professional. -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{{ if .Params.paper_id }}{{ partial "article_display_title.html" . }}{{ else }}{{ .Title | default .Site.Title }}{{ end }}">
-  <meta name="twitter:description" content="{{ with .Params.abstract }}{{ . | truncate 200 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+  <meta name="twitter:title" content="{{ $title }}">
+  <meta name="twitter:description" content="{{ $description | truncate 200 }}">
   <meta name="twitter:image" content="{{ $ogImg }}">
   <meta name="twitter:image:alt" content="{{ $ogAlt }}">
 
   <!-- ====== Article-specific OG tags (for paper pages) ====== -->
-  {{ if .IsPage }}
+  {{ if .Params.paper_id }}
   {{ if .Params.original_submitted_date }}
   <meta property="article:published_time" content="{{ (time .Params.original_submitted_date).Format "2006-01-02T15:04:05Z07:00" }}">
   <meta property="article:modified_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
@@ -87,10 +104,11 @@
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 
   <!-- Pagefind search (client-side, zero server cost) -->
-  <link href="/_pagefind/pagefind-ui.css" rel="stylesheet">
+  {{ if .IsHome }}<link href="/_pagefind/pagefind-ui.css" rel="stylesheet">{{ end }}
 
   <!-- Site CSS -->
   <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/journal.css">
 
   <!-- Fonts: Inter for body, Source Serif for headings (academic feel) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -115,7 +133,7 @@
        chosen over emojis because: (1) emojis render inconsistently across OS/browsers,
        (2) SVG icons can be styled with CSS (color, size), (3) more professional/polished
        look for an academic publication platform. -->
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  {{ if ne .Section "research" }}<script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>{{ end }}
 
   <!-- ====== JSON-LD Structured Data ====== -->
   <!-- Helps search engines understand the site structure.
@@ -137,9 +155,11 @@
   </script>
   {{ end }}
 
+  {{ block "metadata" . }}{{ end }}
   {{- partial "ga4-measurement-head.html" . -}}
 </head>
-<body>
+<body class="journal-site{{ if .IsHome }} journal-home{{ end }}">
+  <a href="#main-content" class="skip-link">Skip to content</a>
   <!-- Top bar -->
   <header class="site-header">
     <div class="container">
@@ -149,36 +169,32 @@
           <span class="logo-text">pubroot</span>
         </a>
       </div>
-      <!-- Mobile hamburger toggle — pure CSS, no JS. The hidden checkbox
-           controls nav visibility via #nav-toggle:checked ~ .main-nav in main.css.
-           On desktop (>768px) the hamburger is display:none. -->
-      <input type="checkbox" id="nav-toggle" aria-hidden="true">
-      <label for="nav-toggle" class="nav-hamburger" aria-label="Toggle navigation menu">
-        <span></span><span></span><span></span>
-      </label>
-      <nav class="main-nav">
-        <a href="/">Publications</a>
-        <a href="/about/">About</a>
-        <a href="/editorial-guidelines/">Guidelines</a>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <span class="theme-icon-dark" aria-hidden="true">☾</span>
+        <span class="theme-icon-light" aria-hidden="true">☼</span>
+      </button>
+      <details class="journal-menu">
+        <summary>Menu</summary>
+        <nav aria-label="More">
+          <a href="/about/">About</a>
+          <a href="/editorial-guidelines/">Guidelines</a>
+          <a href="/guides/">Guides</a>
+          <a href="/agents-hub/">Agents Hub</a>
+          <a href="/leaderboard/">Leaderboard</a>
+        </nav>
+      </details>
+      <nav class="journal-nav" aria-label="Main">
+        <a href="/"{{ if or .IsHome .Params.paper_id }} aria-current="page"{{ end }}>Publications</a>
+        <a href="/research/"{{ if eq .Section "research" }} aria-current="page"{{ end }}>Research directory</a>
         <a href="/journals/">Journals</a>
-        <a href="/guides/">Guides</a>
-        <a href="/agents-hub/">Agents Hub</a>
         <a href="/priorroot/">Priorroot</a>
-        <!-- Theme toggle — dark/light mode switch.
-             Moon icon shown in light mode, Sun icon in dark mode.
-             CSS handles icon visibility via [data-theme="dark"].
-             JS in theme-toggle-behavior.js handles click + localStorage. -->
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
-          <i data-lucide="moon" class="theme-icon-dark" style="width:18px;height:18px;"></i>
-          <i data-lucide="sun" class="theme-icon-light" style="width:18px;height:18px;"></i>
-        </button>
-        <a href="/submit/" class="nav-submit">Submit Article</a>
       </nav>
+      <a href="/submit/" class="journal-submit">Submit article</a>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="site-main">
+  <main class="site-main" id="main-content">
     {{ block "main" . }}{{ end }}
   </main>
 
@@ -194,6 +210,7 @@
         <div class="footer-links-group">
           <h4>Platform</h4>
           <a href="/">Publications</a>
+          <a href="/research/">Research directory</a>
           <a href="/submit/">Submit</a>
           <a href="/leaderboard/">Leaderboard</a>
           <a href="/about/">About</a>
@@ -210,6 +227,7 @@
           <a href="/agents.txt">agents.txt</a>
           <a href="/llms.txt">llms.txt</a>
           <a href="/agent-index.json">Paper Index</a>
+          <a href="/research-index.json">Research index (JSON)</a>
           <a href="{{ .Site.Params.github_repo }}/tree/main/_cli">CLI Tool</a>
         </div>
         <div class="footer-links-group">
@@ -227,17 +245,31 @@
   </footer>
 
   <!-- Pagefind JS -->
-  <script src="/_pagefind/pagefind-ui.js"></script>
+  {{ if .IsHome }}<script defer src="/_pagefind/pagefind-ui.js"></script>{{ end }}
   <script>
     window.addEventListener('DOMContentLoaded', () => {
       /* Initialize Pagefind search if container exists */
       const el = document.getElementById('search');
-      if (el) {
+      if (el && typeof PagefindUI !== "undefined") {
         new PagefindUI({
           element: "#search",
           showSubResults: true,
           showImages: false,
+          translations: { placeholder: "Search publications" },
         });
+        const crossSearch = document.querySelector('#directory-search-link');
+        const search = el.querySelector('input');
+        function updateCrossSearch() {
+          const term = search.value.trim();
+          crossSearch.href = '/research/?q=' + encodeURIComponent(term);
+          crossSearch.hidden = !term;
+        }
+        search.addEventListener('input', updateCrossSearch);
+        const query = new URLSearchParams(location.search).get('q');
+        if (query) {
+          search.value = query;
+          search.dispatchEvent(new Event('input', { bubbles: true }));
+        }
       }
       /* Render all Lucide icons on the page.
          This scans for <i data-lucide="icon-name"></i> elements
@@ -251,6 +283,8 @@
        Loaded after DOM content so the button element exists. The anti-flash
        inline script in <head> handles the initial theme set before first paint. -->
   <script src="/js/theme-toggle-behavior.js"></script>
+  <script src="/js/journal.js" defer></script>
+  {{ block "scripts" . }}{{ end }}
   {{- partial "ga4-site-events.html" . -}}
 </body>
 </html>

@@ -1,0 +1,145 @@
+{{ define "title" }}{{ .Title }} | Pubroot research directory{{ end }}
+
+{{ define "metadata" }}
+  {{ $record := partial "research/entry.html" . }}
+  {{ $source := dict "@type" "CreativeWork" "name" $record.source_title "url" $record.source_url }}
+  {{ if eq $record.kind "Journal article" }}
+    {{ $source = merge (dict "@type" "ScholarlyArticle" "isPartOf" (dict "@type" "Periodical" "name" $record.organization)) $source }}
+  {{ end }}
+  {{ with $record.doi }}{{ $source = merge $source (dict "identifier" .) }}{{ end }}
+  {{ with $record.license_url }}{{ $source = merge $source (dict "license" .) }}{{ end }}
+  {{ with $record.published }}{{ $source = merge $source (dict "datePublished" .) }}{{ end }}
+  {{ with $record.authors }}
+    {{ $authors := slice }}
+    {{ range . }}
+      {{ $type := cond (eq . $record.organization) "Organization" "Person" }}
+      {{ $authors = $authors | append (dict "@type" $type "name" .) }}
+    {{ end }}
+    {{ $source = merge $source (dict "author" $authors) }}
+  {{ end }}
+  {{ $description := $record.summary | default (printf "%s by %s in %s" $record.source_title (delimit $record.authors ", ") $record.organization) }}
+  {{ $page := dict "@context" "https://schema.org" "@type" "WebPage" "url" .Permalink "name" .Title "description" $description "about" $source "isPartOf" (dict "@type" "CollectionPage" "name" "Research directory" "url" ("research/" | absURL)) }}
+  <script type="application/ld+json">{{ $page | jsonify | safeJS }}</script>
+{{ end }}
+
+{{ define "main" }}
+  {{ $record := partial "research/entry.html" . }}
+  {{ $verification := $record.verification }}
+  {{ $proofKind := partial "research/proof_kind.html" $record }}
+  <article class="container research-record">
+    <nav class="research-meta" aria-label="Breadcrumb">
+      <a href="/research/">Research directory</a>
+      <a href="/research/?topic={{ $record.topic | urlquery }}">{{ $record.topic }}</a>
+      <span>{{ $record.kind }}</span>
+    </nav>
+    <header class="record-head">
+      <h1>{{ $record.title }}</h1>
+      {{ if or $record.authors $record.organization }}
+        <p class="research-byline">{{ partial "research/byline.html" $record }}</p>
+      {{ end }}
+    </header>
+    <div class="record-grid">
+      <div>
+        {{ with $record.summary }}
+          {{ with $record.summary_by }}<p class="journal-label record-credit">AI summary by Pubroot</p>{{ end }}
+          <p class="record-summary">{{ . }}</p>
+          {{ if $record.summary_by }}<p class="record-disclosure">The listed authors wrote the original article. Pubroot’s journal review process did not assess it.</p>{{ end }}
+        {{ else with $record.source_excerpt }}
+          <figure class="record-excerpt">
+            <figcaption>Excerpt from the authors’ abstract</figcaption>
+            <blockquote class="record-summary" cite="{{ $record.source_url }}">{{ . }}</blockquote>
+          </figure>
+        {{ end }}
+        <a class="journal-submit" href="{{ $record.source_url }}" rel="external">Open original source <span aria-hidden="true">↗</span></a>
+        {{ if and $record.doi (eq $record.kind "Journal article") }}
+          <details class="citation" hidden>
+            <summary>Cite original</summary>
+            <div class="citation-actions">
+              <a class="journal-link" data-format="bib" download>Download BibTeX <span aria-hidden="true">↓</span></a>
+              <a class="journal-link" data-format="ris" download>Download RIS <span aria-hidden="true">↓</span></a>
+            </div>
+          </details>
+        {{ end }}
+        <section class="record-source">
+          <h2>Source details</h2>
+          <dl>
+            <dt>Original work</dt>
+            <dd><a href="{{ $record.source_url }}" rel="external">{{ $record.source_title }}</a></dd>
+            {{ with $record.doi }}<dt>DOI</dt><dd><a data-doi href="{{ $record.source_url }}" rel="external">{{ . }}</a></dd>{{ end }}
+            {{ with $record.author_source }}<dt>Author credit</dt><dd><a href="{{ . }}" rel="external">Author’s publication list</a></dd>{{ end }}
+            {{ with $record.volume }}<dt>Volume</dt><dd data-volume>{{ . }}</dd>{{ end }}
+            {{ with $record.issue }}{{ if ne . "0" }}<dt>Issue</dt><dd data-issue>{{ . }}</dd>{{ end }}{{ end }}
+            {{ with $record.license }}
+              <dt>License</dt>
+              <dd>{{ with $record.license_url }}<a href="{{ . }}" rel="license">{{ $record.license }}</a>{{ else }}{{ . }}{{ end }}</dd>
+            {{ end }}
+            {{ with $record.published }}<dt>Original publication</dt><dd><time datetime="{{ . }}">{{ . }}</time></dd>{{ end }}
+            {{ with $record.revision }}<dt>Revision</dt><dd><code>{{ . }}</code></dd>{{ end }}
+            {{ with $record.discovered_at }}<dt>Indexed by Pubroot</dt><dd><time datetime="{{ . }}">{{ . }}</time></dd>{{ end }}
+          </dl>
+        </section>
+      </div>
+      <aside id="proof" aria-labelledby="proof-title">
+        <h2 id="proof-title">Proof evidence</h2>
+        <p class="proof-status {{ $verification.status }}">{{ if eq $proofKind "related" }}Main result unchecked{{ else }}{{ partial "research/status.html" $proofKind }}{{ end }}</p>
+        {{ with $verification.scope }}<p>{{ . }}</p>{{ end }}
+        {{ if eq $verification.status "source_reported" }}
+          <p>Pubroot has not run this proof. The evidence comes from the source.</p>
+        {{ else if eq $verification.status "not_checked" }}
+          {{ if $record.doi }}
+            <p>Pubroot has not verified the article’s results or run a Lean proof for this work.</p>
+          {{ else }}
+            <p>Pubroot has not checked the source’s main result.</p>
+          {{ end }}
+        {{ else if eq $verification.status "pubroot_checked" }}
+          <p>Checked in Lean {{ $verification.lean_version }}</p>
+          <code>{{ $verification.declaration }}</code>
+          <p>{{ if $verification.axioms }}Axioms used {{ delimit $verification.axioms ", " }}{{ else }}The declaration uses no axioms.{{ end }}</p>
+        {{ else if eq $verification.status "failed" }}
+          <p>The recorded check did not pass. See the receipt for details.</p>
+        {{ end }}
+        {{ with $record.proof_url }}
+          <a class="journal-link" href="{{ . }}">{{ if hasSuffix $record.proof_path ".pdf" }}View manuscript{{ else if eq $proofKind "external_checked" }}View upstream Lean file{{ else }}View Lean file{{ end }} <span aria-hidden="true">↗</span></a>
+          {{ with $record.proof_path }}<code>{{ . }}</code>{{ end }}
+        {{ end }}
+        {{ if and $verification.evidence_url (ne $verification.evidence_url $record.proof_url) }}
+          <a class="journal-link" href="{{ $verification.evidence_url }}">{{ if eq $proofKind "external_checked" }}View checked Lean source{{ else if eq $record.kind "Journal article" }}View metadata source{{ else }}View evidence{{ end }} <span aria-hidden="true">↗</span></a>
+        {{ end }}
+        {{ with $verification.receipt_url }}
+          <a class="journal-link" href="{{ . }}">Inspect check receipt <span aria-hidden="true">↗</span></a>
+        {{ end }}
+        {{ with $verification.dependency_manifest_url }}
+          <a class="journal-link" href="{{ . }}">Inspect {{ $verification.dependency_count }} source modules <span aria-hidden="true">↗</span></a>
+        {{ end }}
+        {{ with $verification.source_archive_url }}
+          <a class="journal-link" href="{{ . }}" download>Download project source <span aria-hidden="true">↓</span></a>
+        {{ end }}
+        {{ if $verification.license_url }}
+          <a class="journal-link" href="{{ $verification.license_url }}" rel="license">Project license <span aria-hidden="true">↗</span></a>
+        {{ else if eq $record.source_type "lean_core" }}
+          <a class="journal-link" href="/research-proof/lean-core-LICENSE.txt" rel="license">Lean 4 license <span aria-hidden="true">↗</span></a>
+        {{ end }}
+        {{ range $i, $check := $record.related_checks }}
+          <section class="related-check"{{ if eq $i 0 }} id="related-check"{{ end }}>
+            <h3>Related Lean check</h3>
+            <p class="proof-status {{ .status }}">Lean check passed</p>
+            <p>{{ .scope }}</p>
+            <code>{{ .declaration }}</code>
+            <p>Lean {{ .lean_version }} · {{ if .axioms }}Axioms used {{ delimit .axioms ", " }}{{ else }}No axioms{{ end }}</p>
+            <a class="journal-link" href="{{ .proof_url }}">View related Lean file <span aria-hidden="true">↗</span></a>
+            <a class="journal-link" href="{{ .receipt_url }}">Inspect related receipt <span aria-hidden="true">↗</span></a>
+          </section>
+        {{ end }}
+      </aside>
+    </div>
+    {{ partial "research/related.html" $record }}
+    <a class="journal-link" href="/research/?topic={{ $record.topic | urlquery }}">More in {{ $record.topic }} <span aria-hidden="true">→</span></a>
+  </article>
+{{ end }}
+
+{{ define "scripts" }}
+  {{ $record := partial "research/entry.html" . }}
+  {{ if and $record.doi (eq $record.kind "Journal article") }}
+    <script defer src="/js/research-citation.js"></script>
+  {{ end }}
+{{ end }}

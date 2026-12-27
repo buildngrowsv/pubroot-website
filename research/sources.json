@@ -1,0 +1,156 @@
+{
+  "leanprover-community/sphere-eversion": {
+    "directory": "SphereEversion",
+    "organization": "Lean community",
+    "items": [
+      {
+        "slug": "sphere-eversion",
+        "title": "Turning a sphere inside out",
+        "summary": "A smooth family of immersions carries the unit sphere from its usual position to the antipodal map. The surface can cross itself during the motion, while each point keeps a well-defined tangent plane.",
+        "authors": ["Patrick Massot", "Floris van Doorn", "Oliver Nash"],
+        "topic": "Topology",
+        "published": "2022-11-12",
+        "source_title": "The sphere eversion project",
+        "source": "README.md",
+        "proof": "SphereEversion/Main.lean",
+        "declaration": "Smale",
+        "report": "proof of the main theorem was completed",
+        "scope": "The project reports completing its main theorem in 2022. The Lean 4 port states the sphere eversion corollary as Smale."
+      }
+    ]
+  },
+  "google-deepmind/formal-papers-2024": {
+    "directory": "arxiv/2407.14091/Papers/arxiv_2407_14091",
+    "organization": "Google DeepMind",
+    "items": [
+      {
+        "slug": "erdos-ko-rado-minimum-degree",
+        "title": "A minimum-degree bound for intersecting families",
+        "summary": "In a family of equally sized sets that intersect pairwise, some d-element subset occurs in relatively few members. Huang and Zhang bound that minimum when the ground set is large enough and d is at least two and smaller than the member size.",
+        "authors": ["Hao Huang", "Yi Zhang"],
+        "topic": "Combinatorics",
+        "published": "2024-07-19",
+        "source_title": "On a d-degree Erdős-Ko-Rado Theorem",
+        "paper": "2407.14091v1",
+        "source": "arxiv/2407.14091/README.md",
+        "proof": "arxiv/2407.14091/Papers/arxiv_2407_14091/MainTheorem.lean",
+        "declaration": "minDegreeAt_le_choose_of_sized_intersecting",
+        "evidence": "arxiv/2407.14091/formalization.yaml",
+        "report": "sorry_count: 0",
+        "scope": "Google DeepMind reports zero placeholders and three standard Lean axioms for its translation of version 1. The linked declaration addresses Theorem 1.1."
+      }
+    ]
+  },
+  "teorth/pfr": {
+    "directory": "PFR",
+    "organization": "PFR formalization project",
+    "items": [
+      {
+        "slug": "marton-characteristic-two",
+        "title": "Marton’s conjecture in characteristic two",
+        "summary": "When adding a finite set to itself grows its size by a factor of at most K, the set fits inside fewer than 2K¹² translates of a subspace no larger than the original set. The argument works over the two-element field.",
+        "authors": ["W. T. Gowers", "Ben Green", "Freddie Manners", "Terence Tao"],
+        "topic": "Combinatorics",
+        "published": "2023-11-09",
+        "source_title": "On a conjecture of Marton",
+        "paper": "2311.05762",
+        "source": "README.md",
+        "proof": "PFR/Main.lean",
+        "declaration": "PFR_conjecture",
+        "report": "the primary purpose of the project was completed",
+        "scope": "The project reports completing the Lean formalization. The linked declaration covers the original exponent 12 in characteristic two."
+      }
+    ]
+  },
+  "openai/math": {
+    "directory": "lean/OAI/Combinatorics",
+    "catalog": "CONTENTS.md",
+    "title_terms": ["Ramsey", "sphere packing", "circle packing", "triangular lattice", "cylinder cover", "planar graph", "convex bodies", "intersecting families"],
+    "organization": "OpenAI",
+    "items": [
+      {
+        "slug": "planar-graph-metrics",
+        "title": "Embedding planar graph distances in L₁",
+        "summary": "OpenAI reports a single distortion bound for placing weighted planar graph metrics in L₁. The bound applies to finite connected graphs with positive edge lengths, regardless of the graph size or the range of weights.",
+        "authors": ["OpenAI"],
+        "topic": "Graph theory",
+        "published": "2026-09-23",
+        "source_title": "Planar Graph Metrics Embed into L₁ with Constant Distortion",
+        "source": "preprints/Planar-Graph-Metrics-Embed-into-L1-with-Constant-Distortion-September-23-2026/README.md",
+        "proof": "lean/OAI/Combinatorics/PlanarL1/Embedding.lean",
+        "declaration": "planar_graph_metrics_embed_L1",
+        "evidence": "lean/formalization.yaml",
+        "report": "declaration: OAI.PlanarL1.planar_graph_metrics_embed_L1",
+        "scope": "OpenAI lists a Lean declaration for the planar result. Its catalog marks review as unchecked. The linked proof concerns the planar case only."
+      },
+      {
+        "slug": "euclidean-ramsey-configurations",
+        "title": "When does a point pattern force a single color?",
+        "summary": "OpenAI proposes a test for whether every finite coloring of a sufficiently high-dimensional Euclidean space contains a one-color copy of a given point pattern. The copy must preserve every distance in the original pattern.",
+        "authors": ["OpenAI"],
+        "topic": "Geometry",
+        "published": "2026-09-23",
+        "source_title": "A classification of finite Euclidean Ramsey configurations",
+        "source": "preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026/README.md",
+        "proof": "lean/OAI/Combinatorics/EuclideanRamsey/Main.lean",
+        "declaration": "classification",
+        "evidence": "lean/formalization.yaml",
+        "report": "declaration: OAI.EuclideanRamsey.classification",
+        "scope": "OpenAI lists a Lean declaration for configurations with at least two distinct points spanning their space. Its catalog marks review as unchecked."
+      },
+      {
+        "slug": "hypercube-ramsey-number",
+        "title": "Two-color Ramsey numbers for hypercubes",
+        "summary": "OpenAI claims that a complete graph with a constant multiple of the cube’s vertex count always contains a monochromatic copy of that cube under any red and blue edge coloring. The same constant would work in every dimension.",
+        "authors": ["OpenAI"],
+        "topic": "Graph theory",
+        "published": "2026-09-23",
+        "source_title": "The hypercube Ramsey number has linear order",
+        "source": "preprints/The-hypercube-Ramsey-number-has-linear-order-September-23-2026/README.md",
+        "proof": "preprints/The-hypercube-Ramsey-number-has-linear-order-September-23-2026/paper.pdf",
+        "evidence": "CONTENTS.md",
+        "related_checks": [
+          {
+            "source": "HypercubeSquare.lean",
+            "receipt": "hypercube-square.json",
+            "declaration": "Pubroot.cubeSquareWitness",
+            "scope": "For the two-dimensional cube, Pubroot checked one coloring of the complete graph on five vertices. Coloring a pentagon red and its diagonals blue gives no monochromatic square among the 15 possible cycles. This supplies a lower bound of six vertices for this case only."
+          }
+        ],
+        "scope": "The manuscript presents the argument. The source catalog describes the claim and links the preprint."
+      }
+    ]
+  },
+  "leanprover-community/mathlib4": {
+    "directory": "Mathlib/Combinatorics/SimpleGraph/Extremal",
+    "organization": "Lean community",
+    "items": [
+      {
+        "slug": "turan-extremal-graphs",
+        "title": "The extremal graphs in Turán’s theorem",
+        "summary": "To maximize the number of edges while avoiding a clique of size r + 1, split the vertices into r groups as evenly as possible and join all pairs in different groups. The formalization characterizes the maximizing graph up to isomorphism.",
+        "authors": ["Jeremy Tan"],
+        "topic": "Graph theory",
+        "published": "",
+        "source_title": "Turán’s theorem in Mathlib",
+        "source": "Mathlib/Combinatorics/SimpleGraph/Extremal/Turan.lean",
+        "proof": "Mathlib/Combinatorics/SimpleGraph/Extremal/Turan.lean",
+        "declaration": "isTuranMaximal_iff_nonempty_iso_turanGraph",
+        "scope": "The linked Mathlib theorem identifies the extremal graph for positive r."
+      },
+      {
+        "slug": "erdos-stone-minimum-degree",
+        "title": "A minimum-degree condition for complete multipartite graphs",
+        "summary": "For a sufficiently large graph, pushing every vertex’s degree above the Turán threshold by a fixed fraction of the graph size forces a complete multipartite subgraph. Its number of parts and their common size are fixed in advance.",
+        "authors": ["Mitchell Horner"],
+        "topic": "Graph theory",
+        "published": "",
+        "source_title": "The Erdős–Stone–Simonovits theorem in Mathlib",
+        "source": "Mathlib/Combinatorics/SimpleGraph/Extremal/ErdosStoneSimonovits.lean",
+        "proof": "Mathlib/Combinatorics/SimpleGraph/Extremal/ErdosStoneSimonovits.lean",
+        "declaration": "eventually_completeEquipartiteGraph_isContained_of_minDegree",
+        "scope": "The linked Mathlib declaration covers the minimum-degree version of Erdős–Stone."
+      }
+    ]
+  }
+}

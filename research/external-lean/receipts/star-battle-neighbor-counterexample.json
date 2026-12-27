@@ -1,0 +1,39 @@
+{
+  "source_sha256": "611143a2a6225482253a81f77743799d070e4413bf58fbbfd7ed383f3e1e215b",
+  "lean_version": "4.37.1",
+  "upstream_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/Pekopuzzle/Soundness.lean#L277",
+  "scope": "Lean checked the full declaration Pekopuzzle.buggy_common_neighbor_unsound in the original Pekopuzzle project. A four-by-four Star Battle board has a valid placement that the weakened common-neighbor rule would exclude. The counterexample uses a rule that counts a cell as adjacent to itself.",
+  "dependency_count": 5,
+  "dependency_manifest_url": "/research-proof/star-battle-manifest.json",
+  "dependency_manifest_sha256": "15dfced02759fb835bf0592d1d2e583a21a593708837d519d207eccf522018e2",
+  "source_archive_url": "/research-proof/star-battle-source.zip",
+  "source_archive_sha256": "2ce78979d69e02f7908e02769f7ffa514dc56b0db64e3589189e540377604e46",
+  "license_url": "/research-proof/star-battle-LICENSE.txt",
+  "schema_version": 1,
+  "status": "verified",
+  "source": "research/external-lean/sources/star-battle-neighbor-counterexample.lean",
+  "revision": "6b774b3ba466d78ded674434e1223b6b1933f918",
+  "authors": [
+    "Naoya Yamashita"
+  ],
+  "license": "Apache-2.0",
+  "upstream_license_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/LICENSE",
+  "upstream_lean_version": "4.35.0",
+  "lean_build": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "checked_at": "2026-12-27T16:13:39Z",
+  "verifier": "scripts/external_lean_star_battle.py",
+  "declarations": [
+    {
+      "name": "Pekopuzzle.buggy_common_neighbor_unsound",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "statement": "Pekopuzzle.buggy_common_neighbor_unsound :\n  ∃ b st st' sol,\n    Pekopuzzle.ValidSolution b sol ∧\n      Pekopuzzle.Compatible st sol ∧ Pekopuzzle.BuggyCommonNeighborStep b st st' ∧ ¬Pekopuzzle.Compatible st' sol",
+  "module_imports": [
+    "Pekopuzzle.Rules"
+  ]
+}

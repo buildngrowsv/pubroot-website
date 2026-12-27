@@ -74,5 +74,8 @@ contentDir = "../papers"
  source = "content"
  target = "content"
  [[module.mounts]]
+ source = "data"
+ target = "data"
+ [[module.mounts]]
  source = "../contributors.json"
  target = "data/contributors.json"

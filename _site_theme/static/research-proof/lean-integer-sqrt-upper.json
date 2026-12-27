@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "status": "verified",
+  "source": "research/external-lean/sources/lean-integer-sqrt-upper.lean",
+  "source_sha256": "e0527b1ac296129fc01678ef43aef51a170e31f728f1d5747cdb8092a3b6ecdb",
+  "upstream_url": "https://github.com/leanprover/lean4/blob/6be762c4573d467cf3159beda61a8e74cc269a36/src/Init/Data/Nat/Sqrt/Lemmas.lean#L99",
+  "revision": "6be762c4573d467cf3159beda61a8e74cc269a36",
+  "authors": [
+    "Leonardo de Moura",
+    "Jeremy Avigad",
+    "Mario Carneiro"
+  ],
+  "license": "Apache-2.0",
+  "license_url": "https://github.com/leanprover/lean4/blob/6be762c4573d467cf3159beda61a8e74cc269a36/LICENSE",
+  "lean_version": "4.37.1",
+  "lean_build": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "checked_at": "2026-12-27T15:38:46Z",
+  "verifier": "scripts/external_lean.py",
+  "declarations": [
+    {
+      "name": "Nat.lt_succ_sqrt",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "statement": "Nat.lt_succ_sqrt (n : Nat) : n < n.sqrt.succ * n.sqrt.succ",
+  "scope": "Lean checked the full declaration Nat.lt_succ_sqrt from the upstream Lean 4 core module. For every natural number n, the square of one plus Lean’s integer square root is strictly greater than n. This is the upper inequality in the integer square root specification.",
+  "module_imports": [
+    "Init.Data.Nat.Sqrt.Basic",
+    "all Init.Data.Nat.Sqrt.Basic",
+    "Init.TacticsExtra",
+    "Init.Data.Nat.Lemmas",
+    "Init.Data.Nat.Mod",
+    "Init.Omega"
+  ]
+}

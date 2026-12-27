@@ -1,0 +1,8 @@
+{{- range $index, $author := .authors -}}
+  {{- if $index }}, {{ end -}}
+  <a data-author href="/research/?author={{ $author | urlquery }}">{{ $author }}</a>
+{{- end -}}
+{{- if and .organization (not (in .authors .organization)) -}}
+  {{- if $.authors }}<span aria-hidden="true"> · </span>{{ end -}}
+  <a data-organization href="/research/?owner={{ .organization | urlquery }}">{{ .organization }}</a>
+{{- end -}}

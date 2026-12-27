@@ -1,0 +1,41 @@
+{
+  "source_sha256": "139794ab5efd9fd831c8f6bc4ccb27c704294db56f65208b9ad1ee43bc25f588",
+  "lean_version": "4.37.1",
+  "upstream_url": "https://github.com/anaxia-research/Breakthrough-problems-2/blob/463b65c26bb5c91ba341e7ff4ae1711001d0a556/lean/BookRamsey/Value.lean#L71",
+  "scope": "Lean checked BookRamsey.book_ramsey_58, including both bounds and minimality. A book with k pages consists of k triangles sharing an edge. Every graph on 231 vertices contains a book with 57 pages, or its complement contains a book with 58 pages. The construction on 230 vertices shows that 231 is minimal.",
+  "dependency_count": 41,
+  "dependency_manifest_url": "/research-proof/book-ramsey-manifest.json",
+  "dependency_manifest_sha256": "25f5d1030170bd75af01d4bedbda68ffb88cc31fc2f8539fbc1365c827f01a39",
+  "source_archive_url": "/research-proof/book-ramsey-source.zip",
+  "source_archive_sha256": "dd8922cd1da626355c942927ebd43150f22ad8a4fd3a273b111e1984496d6139",
+  "license_url": "/research-proof/book-ramsey-LICENSE.txt",
+  "schema_version": 1,
+  "status": "verified",
+  "source": "research/external-lean/sources/book-ramsey-58.lean",
+  "revision": "463b65c26bb5c91ba341e7ff4ae1711001d0a556",
+  "authors": [
+    "Deep Bhattacharjee"
+  ],
+  "license": "MIT",
+  "upstream_license_url": "https://github.com/anaxia-research/Breakthrough-problems-2/blob/463b65c26bb5c91ba341e7ff4ae1711001d0a556/LICENSE",
+  "upstream_lean_version": "4.35.0",
+  "lean_build": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "checked_at": "2026-12-27T15:59:09Z",
+  "verifier": "scripts/external_lean_book.py",
+  "declarations": [
+    {
+      "name": "BookRamsey.book_ramsey_58",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "statement": "BookRamsey.book_ramsey_58 : BookRamsey.IsBookRamsey 57 58 231",
+  "module_imports": [
+    "BookRamsey.Upper",
+    "BookRamsey.N67.Main",
+    "BookRamsey.N58.Main"
+  ]
+}

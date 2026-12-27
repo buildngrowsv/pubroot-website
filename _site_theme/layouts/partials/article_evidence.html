@@ -1,0 +1,24 @@
+{{- $index := index hugo.Data "claim-index" -}}
+{{- with $index -}}
+  {{- with index (where .items "id" $.Params.paper_id) 0 -}}
+    <section class="article-evidence" aria-labelledby="evidence-title">
+      <h2 id="evidence-title">Evidence for one result</h2>
+      <p class="evidence-result">{{ .result }}</p>
+      <p>{{ .check }}. {{ .limits }}</p>
+      <a href="{{ .evidence }}" rel="external">View the pinned file <span aria-hidden="true">↗</span></a>
+      <details>
+        <summary>Source and calculation</summary>
+        <dl>
+          <dt>File</dt>
+          <dd><code>{{ .path }}</code></dd>
+          <dt>Field or calculation</dt>
+          <dd><code>{{ .field }}</code></dd>
+          <dt>Git revision</dt>
+          <dd><code>{{ .revision }}</code></dd>
+          <dt>File SHA-256</dt>
+          <dd><code>{{ .sha256 }}</code></dd>
+        </dl>
+      </details>
+    </section>
+  {{- end -}}
+{{- end -}}

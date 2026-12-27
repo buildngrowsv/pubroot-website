@@ -1,0 +1,7 @@
+{
+  "Pekopuzzle/Model.lean": "bb90bd256bc4c52594d0b99e457ceb9b042caeeb53b870248fc0095da952ee4d",
+  "Pekopuzzle/State.lean": "80f3f79b1b4121b6fe359c8f84d980391b38a6622c2c37462d5df1cfa25a36e4",
+  "Pekopuzzle/Rules.lean": "eab6484181fa4919019a0b4bd3469d7539e86b166daa0ea54ce396c394bf443c",
+  "Pekopuzzle/Soundness.lean": "611143a2a6225482253a81f77743799d070e4413bf58fbbfd7ed383f3e1e215b",
+  "Pekopuzzle/Solver.lean": "b8fb392cbe0559b165683424cfcc94149043091d71b5f73128ba8701db4bf8e8"
+}

@@ -1,0 +1,14 @@
+{{ with index hugo.Data.research_related .slug }}
+  <section class="research-reading" aria-labelledby="reading-title">
+    <h2 id="reading-title">Related reading</h2>
+    <p>Matched by terms in the titles and summaries.</p>
+    <ul>
+      {{ range . }}
+        <li>
+          <span>{{ .organization }}</span>
+          <a href="/research/{{ .slug }}/">{{ .title }}</a>
+        </li>
+      {{ end }}
+    </ul>
+  </section>
+{{ end }}

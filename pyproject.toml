@@ -69,3 +69,7 @@ Issues = "https://github.com/buildngrowsv/pubroot-website/issues"
 # pubroot — the CLI (existing functionality, now includes 'mcp' subcommand)
 [project.scripts]
 pubroot = "pubroot.cli:main"
+
+[tool.hatch.build.targets.wheel.force-include]
+"_site_theme/static/research-index.json" = "pubroot/research-index.json"
+"_site_theme/static/research-proof" = "pubroot/research-proof"

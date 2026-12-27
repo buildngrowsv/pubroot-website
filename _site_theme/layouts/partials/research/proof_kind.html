@@ -1,0 +1,7 @@
+{{- $kind := .verification.status -}}
+{{- if eq $kind "pubroot_checked" -}}
+  {{- $kind = cond (eq .source_type "pubroot") "demonstration" "external_checked" -}}
+{{- else if .related_checks -}}
+  {{- $kind = "related" -}}
+{{- end -}}
+{{- return $kind -}}

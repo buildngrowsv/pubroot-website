@@ -1,0 +1,24 @@
+{{ $kind := partial "research/proof_kind.html" . }}
+<article class="research-row">
+  <div class="research-meta">
+    <a href="/research/?topic={{ .topic | urlquery }}">{{ .topic }}</a>
+    <span>{{ if .summary_by }}AI summary{{ else }}{{ .kind }}{{ end }}</span>
+    {{ with .published }}<time datetime="{{ . }}">{{ . }}</time>{{ end }}
+  </div>
+  <h2><a href="/research/{{ .slug }}/">{{ .title }}</a></h2>
+  <p class="research-byline">{{ partial "research/byline.html" . }}</p>
+  {{ with .summary }}
+    <p class="research-summary">{{ . | truncate 260 }}</p>
+  {{ else with .source_excerpt }}
+    <p class="research-summary"><strong>Abstract excerpt</strong> {{ . }}</p>
+  {{ else with .doi }}
+    <p class="research-summary">DOI {{ . }}</p>
+  {{ end }}
+  <div class="research-actions">
+    <a class="proof-status {{ $kind }}" href="/research/{{ .slug }}/#proof">{{ if eq $kind "related" }}Main result unchecked{{ else }}{{ partial "research/status.html" $kind }}{{ end }}</a>
+    {{ if .related_checks }}
+      <a class="journal-link" href="/research/{{ .slug }}/#related-check">Related Lean check <span aria-hidden="true">→</span></a>
+    {{ end }}
+    <a href="{{ .source_url }}" rel="external" class="journal-link">Original source <span aria-hidden="true">↗</span></a>
+  </div>
+</article>

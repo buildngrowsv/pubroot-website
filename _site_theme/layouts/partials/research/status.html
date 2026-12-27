@@ -1,0 +1,9 @@
+{{- $labels := dict
+  "external_checked" "External declaration checked"
+  "demonstration" "Pubroot demonstration checked"
+  "related" "Related case checked"
+  "source_reported" "Source reports a proof"
+  "not_checked" "No Pubroot check"
+  "failed" "Lean check failed"
+-}}
+{{- return (index $labels . | default "Status unavailable") -}}

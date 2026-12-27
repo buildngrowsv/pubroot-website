@@ -17,6 +17,8 @@ import {
   loadAgentIndex,
   loadContributors,
   loadJournals,
+  loadJson,
+  baseUrl,
   loadPriorrootIndex,
   loadReview,
 } from "./data.js";
@@ -95,7 +97,41 @@ const READ_ONLY = {
   openWorldHint: false,
 } as const;
 
+const RESEARCH_SCOPE = "For journal briefs, authors and publication dates describe the original article. Pubroot AI wrote the summary. No Pubroot journal review applies. Verification covers only the stated scope."
+const RESEARCH_READ_ONLY = { ...READ_ONLY, openWorldHint: true } as const;
+
 export const TOOL_DEFINITIONS = [
+  {
+    name: "search_external_research",
+    title: "Search external research",
+    description: "Search public sources, named Lean declarations and Pubroot demonstrations. Journal briefs credit original authors separately from AI summaries. Each result includes attribution and proof scope. Use next_offset for the next page, and get_research_evidence for a full receipt.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", maxLength: LIMITS.query, description: "Match every term across title, summary, authors, source and topics." },
+        topic: { type: "string", maxLength: LIMITS.short },
+        author: { type: "string", maxLength: LIMITS.short },
+        organization: { type: "string", maxLength: LIMITS.short },
+        kind: { type: "string", maxLength: LIMITS.short },
+        verification: { type: "string", description: "Primary status: source_reported, not_checked, pubroot_checked or failed." },
+        proof_scope: { type: "string", description: "external_checked, demonstration, related, source_reported, not_checked or failed. Related checks leave the main result unchecked." },
+        offset: { type: "integer", minimum: 0, default: 0 },
+        limit: { type: "integer", minimum: 1, maximum: 50, default: 10 },
+      },
+    },
+    annotations: RESEARCH_READ_ONLY,
+  },
+  {
+    name: "get_research_evidence",
+    title: "Get research evidence",
+    description: "Read attribution, source revision and exact scope by directory slug. Returns the full matching receipt for a checked declaration or a separately scoped related case. No external code is run.",
+    inputSchema: {
+      type: "object",
+      properties: { slug: { type: "string", maxLength: LIMITS.short, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" } },
+      required: ["slug"],
+    },
+    annotations: RESEARCH_READ_ONLY,
+  },
   {
     name: "search_papers",
     title: "Search Pubroot papers",
@@ -238,6 +274,178 @@ export const TOOL_NAMES = new Set<string>(TOOL_DEFINITIONS.map((t) => t.name));
 
 /** Max review files fetched by one verify_claim call (Workers Free: 50 subrequests/request). */
 export const MAX_REVIEW_FETCHES = 20;
+
+interface ResearchCheck {
+  source_archive_url?: string;
+  source_archive_sha256?: string;
+  license_url?: string;
+  dependency_manifest_url?: string;
+  dependency_manifest_sha256?: string;
+  dependency_count?: number;
+  status: string;
+  scope: string;
+  declaration?: string;
+  axioms?: string[];
+  lean_version?: string;
+  source_sha256?: string;
+  source_path?: string;
+  upstream_url?: string;
+  evidence_url?: string;
+  proof_url?: string;
+  receipt_url?: string;
+}
+
+interface ResearchRecord {
+  slug: string;
+  title: string;
+  summary: string;
+  source_excerpt?: string;
+  summary_by?: string;
+  pubroot_journal_review?: boolean;
+  authors: string[];
+  topic: string;
+  organization: string;
+  kind: string;
+  source_type: string;
+  source_title: string;
+  source_url: string;
+  proof_path: string;
+  proof_url: string;
+  doi?: string;
+  keywords?: string[];
+  revision: string;
+  verification: ResearchCheck;
+  related_checks?: ResearchCheck[];
+}
+
+interface ResearchReceipt {
+  source_archive_url?: string;
+  source_archive_sha256?: string;
+  license_url?: string;
+  scope?: string;
+  dependency_manifest_url?: string;
+  dependency_manifest_sha256?: string;
+  dependency_count?: number;
+  schema_version: number;
+  status: string;
+  source: string;
+  source_sha256: string;
+  lean_version: string;
+  declarations: { name: string; axioms: string[] }[];
+  revision?: string;
+  upstream_url?: string;
+  license?: string;
+  authors?: string[];
+}
+
+function researchPath(env: Env, path: string): string {
+  return new URL(baseUrl(env)).hostname === "raw.githubusercontent.com"
+    ? "_site_theme/static/" + path : path;
+}
+
+async function researchItems(env: Env): Promise<ResearchRecord[]> {
+  const data = await loadJson<{ version: number; items: ResearchRecord[] }>(env, researchPath(env, "research-index.json"));
+  if (data.version !== 1 || !Array.isArray(data.items)) throw new Error("Invalid research index");
+  return data.items;
+}
+
+const normalizeResearch = (text: string) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+
+function proofScope(item: ResearchRecord): string {
+  if (item.verification.status === "pubroot_checked") {
+    return item.source_type === "pubroot" ? "demonstration" : "external_checked";
+  }
+  return item.related_checks?.length ? "related" : item.verification.status;
+}
+
+async function searchExternalResearch(env: Env, args: Args) {
+  const filter = (name: string) => normalizeResearch(str(args, name, "", LIMITS.short).trim());
+  const query = filter("query").split(/\s+/).filter(Boolean);
+  const doi = query.length === 1 ? query[0].match(/^(?:https?:\/\/doi\.org\/)?(10\.\d{4,9}\/\S+)$/)?.[1] : undefined;
+  const author = filter("author"), topic = filter("topic"), organization = filter("organization");
+  const kind = filter("kind"), status = filter("verification"), scope = filter("proof_scope");
+  const limit = Math.min(50, Math.max(1, Math.trunc(num(args, "limit", 10))));
+  const offset = Math.max(0, Math.trunc(num(args, "offset", 0)));
+  try {
+    const results = (await researchItems(env)).filter(item => {
+      if (topic && normalizeResearch(item.topic) !== topic) return false;
+      if (organization && normalizeResearch(item.organization) !== organization) return false;
+      if (kind && normalizeResearch(item.kind) !== kind) return false;
+      if (status && item.verification.status !== status) return false;
+      if (scope && proofScope(item) !== scope) return false;
+      if (author && !item.authors.some(name => normalizeResearch(name).includes(author))) return false;
+      if (!query.length) return true;
+      if (doi) return item.doi === doi;
+      const text = normalizeResearch([
+        item.title, item.summary, item.source_excerpt, item.organization, item.topic, item.kind, item.slug,
+        item.source_title, item.source_url, item.proof_path, item.verification.declaration,
+        item.doi, ...(item.keywords ?? []), ...item.authors,
+      ].join(" "));
+      return query.every(term => text.includes(term));
+    });
+    const end = offset + limit;
+    return {
+      scope: RESEARCH_SCOPE, total: results.length, offset,
+      next_offset: end < results.length ? end : null, results: results.slice(offset, end),
+    };
+  } catch {
+    return { error: "Research directory unavailable or invalid." };
+  }
+}
+
+async function researchReceipt(env: Env, check: ResearchCheck, item?: ResearchRecord) {
+  if (check.status !== "pubroot_checked" || !check.receipt_url ||
+      !/^\/research-proof\/[a-z0-9-]+\.json$/.test(check.receipt_url)) throw new Error("Invalid receipt");
+  const receipt = await loadJson<ResearchReceipt>(env, researchPath(env, check.receipt_url.slice(1)));
+  const declaration = receipt.declarations[0];
+  if (receipt.schema_version !== 1 || receipt.status !== "verified" ||
+      receipt.source_sha256 !== check.source_sha256 || receipt.lean_version !== check.lean_version ||
+      receipt.declarations.length !== 1 || declaration.name !== check.declaration ||
+      JSON.stringify(declaration.axioms) !== JSON.stringify(check.axioms ?? [])) {
+    throw new Error("Receipt mismatch");
+  }
+  if (item && item.source_type !== "pubroot") {
+    if (receipt.source !== check.source_path || receipt.revision !== item.revision ||
+        receipt.upstream_url !== item.proof_url || check.upstream_url !== item.proof_url ||
+        !receipt.license || receipt.scope !== check.scope ||
+        JSON.stringify(receipt.authors) !== JSON.stringify(item.authors) ||
+        receipt.source_archive_url !== check.source_archive_url ||
+        receipt.source_archive_sha256 !== check.source_archive_sha256 ||
+        receipt.dependency_manifest_url !== check.dependency_manifest_url ||
+        receipt.dependency_manifest_sha256 !== check.dependency_manifest_sha256 ||
+        receipt.dependency_count !== check.dependency_count ||
+        !/^research\/external-lean\/sources\/[A-Za-z0-9_-]+\.lean$/.test(receipt.source) ||
+        check.evidence_url !== "/research-proof/" + receipt.source.split("/").pop()) {
+      throw new Error("External provenance mismatch");
+    }
+  } else {
+    const path = item?.proof_path ?? check.proof_url?.split("/").pop();
+    if (receipt.source !== "research/lean/" + path || declaration.axioms.length ||
+        (item && item.revision !== check.source_sha256)) throw new Error("Local proof mismatch");
+  }
+  return receipt;
+}
+
+async function getResearchEvidence(env: Env, args: Args) {
+  const slug = str(args, "slug", "", LIMITS.short);
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new ToolInputError("Expected a research slug.");
+  try {
+    const record = (await researchItems(env)).find(item => item.slug === slug);
+    if (!record) return { error: "Unknown research slug." };
+    const result: Record<string, unknown> = { scope: RESEARCH_SCOPE, record };
+    if (record.verification.status === "pubroot_checked") {
+      result.receipt = await researchReceipt(env, record.verification, record);
+    }
+    if (record.related_checks?.length) {
+      result.related_evidence = await Promise.all(record.related_checks.map(async check => ({
+        scope: check.scope, receipt: await researchReceipt(env, check),
+      })));
+    }
+    return result;
+  } catch {
+    return { error: "Research directory unavailable or invalid." };
+  }
+}
 
 async function searchPapers(env: Env, args: Args) {
   const query = str(args, "query", "", LIMITS.query);
@@ -775,6 +983,10 @@ export async function callTool(env: Env, name: string, rawArgs: unknown): Promis
   }
   const args = (rawArgs ?? {}) as Args;
   switch (name as ToolName) {
+    case "search_external_research":
+      return searchExternalResearch(env, args);
+    case "get_research_evidence":
+      return getResearchEvidence(env, args);
     case "search_papers":
       return searchPapers(env, args);
     case "verify_claim":

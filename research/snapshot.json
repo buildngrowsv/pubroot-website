@@ -1,0 +1,319 @@
+{
+  "records": {
+    "sphere-eversion": {
+      "repo": "leanprover-community/sphere-eversion",
+      "revision": "33ab3d626854a0f0f04ed5772e3102d652e96475",
+      "discovered_at": "2026-12-27",
+      "line": 27,
+      "hashes": {
+        "README.md": "ddc93643d7ed690ff0206356e3a4b70ac6b95ada48b35a2a75a35923b2ba12ec",
+        "SphereEversion/Main.lean": "8eca6c8e5a6c00bf98e820a5fbda09e94dc9c5f88506a43385c5cbfab5e23c9d"
+      }
+    },
+    "erdos-ko-rado-minimum-degree": {
+      "repo": "google-deepmind/formal-papers-2024",
+      "revision": "386f845dce130a8604f86e8df99303918c544a9f",
+      "discovered_at": "2026-12-27",
+      "line": 782,
+      "hashes": {
+        "arxiv/2407.14091/Papers/arxiv_2407_14091/MainTheorem.lean": "7685025b3bf0508d7d3cba30d221ae7b5251b604533d6398c7d92318821e5bef",
+        "arxiv/2407.14091/README.md": "26b4314813e5e9bd5b6861e55da458e3bc0d4afa55e20322bbb43a7a68bc6e7b",
+        "arxiv/2407.14091/formalization.yaml": "2adb11bf2932fe74585b032906356578547455600a570dd6abcee318c9930a78"
+      }
+    },
+    "marton-characteristic-two": {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "discovered_at": "2026-12-27",
+      "line": 261,
+      "hashes": {
+        "PFR/Main.lean": "4d0b32eaba55693d79648ca3200fbb1e1510800e768e29477acd8e6c20710977",
+        "README.md": "5ee3cedcb1c39339486f1005bd9d373e170c26c0e61f2122211c4d569264242e"
+      }
+    },
+    "planar-graph-metrics": {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "discovered_at": "2026-12-27",
+      "line": 96,
+      "hashes": {
+        "lean/OAI/Combinatorics/PlanarL1/Embedding.lean": "a381374bfac8f35fca2f6f8e1ceba38507475c7c513c401cba1ea672b458b2ae",
+        "lean/formalization.yaml": "d0f68f3aecf285bce867038fcbd819b1b90434958c16ad3227885676ec50f35d",
+        "preprints/Planar-Graph-Metrics-Embed-into-L1-with-Constant-Distortion-September-23-2026/README.md": "d10a817704b43961f43c14862d63089ef0d28c0190618eea6e89dedb81fd7a3d",
+        "preprints/Planar-Graph-Metrics-Embed-into-L1-with-Constant-Distortion-September-23-2026/paper.pdf": "11b3a102e7333bf836a1317d774647394e580a5078027d1b9153a0b7fbc9e0e5"
+      }
+    },
+    "euclidean-ramsey-configurations": {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "discovered_at": "2026-12-27",
+      "line": 69,
+      "hashes": {
+        "lean/OAI/Combinatorics/EuclideanRamsey/Main.lean": "ef5469b2619bccdd0dfd386e0c9e45be29321e8fcb117b1de8be6db3517658a5",
+        "lean/formalization.yaml": "d0f68f3aecf285bce867038fcbd819b1b90434958c16ad3227885676ec50f35d",
+        "preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026/README.md": "530493f4f4ee69ce023b577afdbfdff7fb6ad1a3a24447487e3ca2be9acca8cb",
+        "preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026/paper.pdf": "0900061bb0c703ae6d96506a7861a78089ddd83bf2496fd969fe9a5379283daa"
+      }
+    },
+    "hypercube-ramsey-number": {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "discovered_at": "2026-12-27",
+      "line": null,
+      "hashes": {
+        "CONTENTS.md": "3f1bd0532238a6732ef78dde671d10ceca8688c3948df4cbb7c1c7c1e7311581",
+        "preprints/The-hypercube-Ramsey-number-has-linear-order-September-23-2026/README.md": "1f55b3d5eae40d0ae66eb9fd8462640f0caae1cf708df029903a4d2bd56f0fcf",
+        "preprints/The-hypercube-Ramsey-number-has-linear-order-September-23-2026/paper.pdf": "7d4b26e897038267bcc6b7a409d803c33fbd8b3d4310d30ebe6bda6a883b1226"
+      }
+    },
+    "turan-extremal-graphs": {
+      "repo": "leanprover-community/mathlib4",
+      "revision": "4d6159699a7cdd40c1a007c7d612ed5ddd164847",
+      "discovered_at": "2026-12-27",
+      "line": 292,
+      "hashes": {
+        "Mathlib/Combinatorics/SimpleGraph/Extremal/Turan.lean": "ebd7eb3d5dc1f0cf4064c1330c7e9a972ab9645b3adab01355cddc9ba38b625d"
+      }
+    },
+    "erdos-stone-minimum-degree": {
+      "repo": "leanprover-community/mathlib4",
+      "revision": "4d6159699a7cdd40c1a007c7d612ed5ddd164847",
+      "discovered_at": "2026-12-27",
+      "line": 190,
+      "hashes": {
+        "Mathlib/Combinatorics/SimpleGraph/Extremal/ErdosStoneSimonovits.lean": "2c95ec1223c58b19c2a74b741fbc7dd5c0f4d56f3723682b9bd01309a58f51e3"
+      }
+    }
+  },
+  "candidates": [
+    {
+      "repo": "google-deepmind/formal-papers-2024",
+      "revision": "386f845dce130a8604f86e8df99303918c544a9f",
+      "path": "arxiv/2407.14091/Papers/arxiv_2407_14091/SpectralInequalities.lean"
+    },
+    {
+      "repo": "google-deepmind/formal-papers-2024",
+      "revision": "386f845dce130a8604f86e8df99303918c544a9f",
+      "path": "arxiv/2407.14091/Papers/arxiv_2407_14091/TechnicalInequality.lean"
+    },
+    {
+      "repo": "google-deepmind/formal-papers-2024",
+      "revision": "386f845dce130a8604f86e8df99303918c544a9f",
+      "path": "arxiv/2407.14091/Papers/arxiv_2407_14091/Witnesses.lean"
+    },
+    {
+      "repo": "leanprover-community/mathlib4",
+      "revision": "4d6159699a7cdd40c1a007c7d612ed5ddd164847",
+      "path": "Mathlib/Combinatorics/SimpleGraph/Extremal/Basic.lean"
+    },
+    {
+      "repo": "leanprover-community/mathlib4",
+      "revision": "4d6159699a7cdd40c1a007c7d612ed5ddd164847",
+      "path": "Mathlib/Combinatorics/SimpleGraph/Extremal/TuranDensity.lean"
+    },
+    {
+      "repo": "leanprover-community/mathlib4",
+      "revision": "4d6159699a7cdd40c1a007c7d612ed5ddd164847",
+      "path": "Mathlib/Combinatorics/SimpleGraph/Extremal/Zarankiewicz.lean"
+    },
+    {
+      "repo": "leanprover-community/sphere-eversion",
+      "revision": "33ab3d626854a0f0f04ed5772e3102d652e96475",
+      "path": "SphereEversion/Indexing.lean"
+    },
+    {
+      "repo": "leanprover-community/sphere-eversion",
+      "revision": "33ab3d626854a0f0f04ed5772e3102d652e96475",
+      "path": "SphereEversion/InductiveConstructions.lean"
+    },
+    {
+      "repo": "leanprover-community/sphere-eversion",
+      "revision": "33ab3d626854a0f0f04ed5772e3102d652e96475",
+      "path": "SphereEversion/Notations.lean"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "lean/OAI/Combinatorics/DirectedWalk.lean"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "lean/OAI/Combinatorics/HoneycombChords.lean"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "lean/OAI/Combinatorics/LowSpaceSubsetSum.lean"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "lean/OAI/Combinatorics/NoncrossingMatching.lean"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "lean/OAI/Combinatorics/ProgressionColoring.lean"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "lean/OAI/Combinatorics/SphericalRamsey.lean"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "lean/OAI/Combinatorics/VariableWL.lean"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "lean/OAI/Combinatorics/WeakComposition.lean"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "preprints/A-sharp-Fourier-certificate-for-planar-circle-packing-September-23-2026/paper.pdf",
+      "title": "A sharp Fourier certificate for planar circle packing"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "preprints/Cycle-clique-Ramsey-numbers-September-25-2026/Cycle-clique-Ramsey-numbers-September-25-2026.pdf",
+      "title": "Cycle--clique Ramsey numbers"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "preprints/Finite-angular-cylinder-covers-below-the-half-area-bound-September-27-2026/main.pdf",
+      "title": "Finite angular cylinder covers below the half-area bound"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "preprints/Paired-states-and-Hamiltonian-cycles-in-cubic-bipartite-planar-graphs-September-24-2026/paper.pdf",
+      "title": "Paired states and Hamiltonian cycles in cubic bipartite planar graphs"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "preprints/Sharp-Logarithmic-Exponents-for-Fixed-Off-Diagonal-Ramsey-Numbers-September-24-2026/paper.pdf",
+      "title": "Sharp logarithmic exponents for fixed off-diagonal Ramsey numbers"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "preprints/Slope-field-perturbations-of-the-two-cylinder-covering-September-27-2026/main.pdf",
+      "title": "Slope-field perturbations of the two-cylinder covering"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "preprints/The-Mahler-Conjecture-for-General-Convex-Bodies-September-22-2026/paper.pdf",
+      "title": "The Mahler Conjecture for General Convex Bodies"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "preprints/Uniform-real-Lipschitz-surfaces-on-the-triangular-lattice-October-6-2026/paper.pdf",
+      "title": "Uniform real Lipschitz surfaces on the triangular lattice"
+    },
+    {
+      "repo": "openai/math",
+      "revision": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "path": "preprints/Universal-optimality-of-the-triangular-lattice-September-23-2026/paper.pdf",
+      "title": "Universal optimality of the triangular lattice"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/ApproxHomPFR.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/BoundingMutual.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/Endgame.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/EntropyPFR.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/Examples.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/Fibring.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/FirstEstimate.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/HomPFR.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/HundredPercent.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/ImprovedPFR.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/Kullback.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/MoreRuzsaDist.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/MultiTauFunctional.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/RhoFunctional.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/SecondEstimate.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/TauFunctional.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/TorsionEndgame.lean"
+    },
+    {
+      "repo": "teorth/pfr",
+      "revision": "79bcbdfb44809fefe22a9f9487793d5e588838ba",
+      "path": "PFR/WeakPFR.lean"
+    }
+  ]
+}

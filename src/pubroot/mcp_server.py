@@ -12,6 +12,8 @@ PURPOSE:
     4. get_contributor_reputation — Look up a contributor's trust metrics
     5. get_related_work — Find papers related to a topic or paper
     6. get_submission_guide — Figures, revisions, and issue-body rules for agents
+    7. search_external_research — Search the separate public research directory
+    8. get_research_evidence — Inspect provenance and the scope of a recorded check
     
     The server reads data from the GitHub repo's JSON files. It can run in two modes:
     - LOCAL: Read from local filesystem (for development/testing)
@@ -51,13 +53,17 @@ COST:
 import json
 import logging
 import os
+import re
 import asyncio
 import time
+import unicodedata
+from functools import lru_cache
 from datetime import datetime, timezone
 from typing import Optional, Dict, Tuple
 from urllib.parse import urlencode
 from collections import defaultdict
 from functools import wraps
+from pathlib import Path
 
 import requests
 from mcp.server import MCPServer
@@ -277,6 +283,189 @@ def _load_review(paper_id: str) -> Optional[dict]:
 # -----------------------------------------------------------------------
 
 mcp = MCPServer("pubroot")
+
+
+def _research_json(filename: str) -> dict:
+    """Read only the directory index and its published receipt files."""
+    if REPO_MODE != "local":
+        return _load_json(filename)
+    explicit_root = os.environ.get("LOCAL_REPO_PATH")
+    root = Path(explicit_root) if explicit_root else Path(__file__).resolve().parents[2]
+    static = root / "_site_theme" / "static"
+    if not (static / "research-index.json").is_file():
+        static = root if explicit_root else Path(__file__).resolve().parent
+    path = static / filename
+    stat = path.stat()
+    return _read_research_file(path, stat.st_mtime_ns, stat.st_size)
+
+
+@lru_cache(maxsize=32)
+def _read_research_file(path: Path, mtime_ns: int, size: int) -> dict:
+    """Cache unchanged local snapshots and invalidate on regeneration."""
+    if size > MAX_RESPONSE_SIZE:
+        raise ValueError("Research file too large")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _research_items() -> list:
+    index = _research_json("research-index.json")
+    if not isinstance(index, dict) or index.get("version") != 1 or not isinstance(index.get("items"), list):
+        raise ValueError("Unsupported research index")
+    return index["items"]
+
+
+def _research_receipt(check: dict, proof_path: str, revision: str, upstream: str = "", authors=None) -> dict:
+    """Bind a receipt to a local proof or the exact checked upstream declaration."""
+    path = check["receipt_url"]
+    if not re.fullmatch(r"/research-proof/[a-z0-9-]+\.json", path):
+        raise ValueError("Invalid research receipt path")
+    receipt = _research_json(path[1:])
+    if upstream:
+        expected_source = check["source_path"]
+        if (
+            not re.fullmatch(r"research/external-lean/sources/[a-zA-Z0-9_-]+\.lean", expected_source)
+            or receipt["revision"] != revision
+            or receipt["upstream_url"] != upstream
+            or check["upstream_url"] != upstream
+            or receipt["scope"] != check["scope"]
+            or not receipt["license"]
+            or receipt["authors"] != authors
+            or check["evidence_url"] != "/research-proof/" + Path(expected_source).name
+        ):
+            raise ValueError("External provenance mismatch")
+        for field in ("dependency_manifest_url", "dependency_manifest_sha256", "dependency_count",
+                      "source_archive_url", "source_archive_sha256"):
+            if check.get(field) != receipt.get(field):
+                raise ValueError("External dependency mismatch")
+    else:
+        expected_source = "research/lean/" + proof_path
+        if check["source_sha256"] != revision:
+            raise ValueError("Local proof revision mismatch")
+    expected = [{"name": check["declaration"], "axioms": check.get("axioms", [])}]
+    if (
+        receipt["status"] != "verified"
+        or receipt["source_sha256"] != check["source_sha256"]
+        or receipt["lean_version"] != check["lean_version"]
+        or receipt["source"] != expected_source
+        or receipt["schema_version"] != 1
+        or receipt["declarations"] != expected
+        or (not upstream and expected[0]["axioms"])
+    ):
+        raise ValueError("Research receipt does not match this record")
+    return receipt
+
+
+_RESEARCH_SCOPE = "For journal briefs, authors and publication dates describe the original article. Pubroot AI wrote the summary. No Pubroot journal review applies. Verification covers only the stated scope."
+_RESEARCH_READ_ONLY = mcp_types.ToolAnnotations(
+    read_only_hint=True, open_world_hint=True, destructive_hint=False, idempotent_hint=True
+)
+
+
+def _research_text(value: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", value.casefold()) if not unicodedata.combining(c))
+
+
+def _research_scope(item: dict) -> str:
+    status = item["verification"]["status"]
+    if status == "pubroot_checked":
+        return "demonstration" if item.get("source_type") == "pubroot" else "external_checked"
+    return "related" if item.get("related_checks") else status
+
+
+@mcp.tool(title="Search external research", annotations=_RESEARCH_READ_ONLY, structured_output=True)
+def search_external_research(
+    query: str = "",
+    topic: str = "",
+    kind: str = "",
+    author: str = "",
+    verification: str = "",
+    limit: int = 10,
+    offset: int = 0,
+    organization: str = "",
+    proof_scope: str = "",
+) -> dict:
+    """Find public sources, external Lean declarations and Pubroot demonstrations.
+
+    Journal briefs credit the original authors and identify the AI summary separately.
+    Match all search terms across titles, summaries, authors, sources and topics.
+    Use exact topic, organization, kind and verification (source_reported,
+    not_checked, pubroot_checked, failed), or part of an author name.
+    Filter proof_scope by external_checked, demonstration, related, source_reported,
+    not_checked or failed. A related check leaves the main result unchecked.
+    Use next_offset for pagination and get_research_evidence for the full receipt.
+    """
+    terms = _research_text(query).split()
+    doi = re.fullmatch(r"(?:https?://doi\.org/)?(10\.\d{4,9}/\S+)", terms[0]) if len(terms) == 1 else None
+    author = _research_text(author.strip())
+    topic, kind, organization = (_research_text(v.strip()) for v in (topic, kind, organization))
+    verification, proof_scope = verification.strip().casefold(), proof_scope.strip().casefold()
+    limit = min(max(limit, 1), 50)
+    offset = max(offset, 0)
+    matches = []
+    try:
+        for item in _research_items():
+            if topic and _research_text(item["topic"]) != topic:
+                continue
+            if kind and _research_text(item["kind"]) != kind:
+                continue
+            if organization and _research_text(item["organization"]) != organization:
+                continue
+            if verification and item["verification"]["status"] != verification:
+                continue
+            if proof_scope and _research_scope(item) != proof_scope:
+                continue
+            if author and not any(author in _research_text(name) for name in item["authors"]):
+                continue
+            if doi:
+                if item.get("doi") != doi.group(1):
+                    continue
+            elif terms:
+                text = _research_text(" ".join([
+                    item["title"], item["summary"], item.get("source_excerpt", ""), item["topic"], item["organization"],
+                    item["kind"], item["slug"], item["source_title"], item["source_url"],
+                    item["proof_path"], item["verification"].get("declaration", ""), item.get("doi", ""),
+                    *item.get("keywords", []), *item["authors"]
+                ]))
+                if not all(term in text for term in terms):
+                    continue
+            matches.append(item)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, requests.RequestException):
+        return {"error": "Research directory unavailable or invalid."}
+    end = offset + limit
+    return {
+        "scope": _RESEARCH_SCOPE, "total": len(matches), "offset": offset,
+        "next_offset": end if end < len(matches) else None, "results": matches[offset:end],
+    }
+
+
+@mcp.tool(title="Get research evidence", annotations=_RESEARCH_READ_ONLY, structured_output=True)
+def get_research_evidence(slug: str) -> dict:
+    """Read one directory record by exact slug, including author, source, revision,
+    and the reported verification scope. A Pubroot check includes the recorded
+    Lean version, source hash and receipt URL. No code or external proof is run.
+    """
+    try:
+        for item in _research_items():
+            if item["slug"] == slug:
+                result = {"scope": _RESEARCH_SCOPE, "record": item}
+                if item["verification"]["status"] == "pubroot_checked":
+                    upstream = "" if item.get("source_type") == "pubroot" else item["proof_url"]
+                    result["receipt"] = _research_receipt(
+                        item["verification"], item["proof_path"], item["revision"], upstream, item["authors"]
+                    )
+                if item.get("related_checks"):
+                    related = []
+                    for check in item["related_checks"]:
+                        proof = re.fullmatch(r"/research-proof/([A-Za-z0-9_-]+\.lean)", check["proof_url"])
+                        if not proof or check["status"] != "pubroot_checked":
+                            raise ValueError("Invalid related check")
+                        receipt = _research_receipt(check, proof.group(1), check["source_sha256"])
+                        related.append({"scope": check["scope"], "receipt": receipt})
+                    result["related_evidence"] = related
+                return result
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, requests.RequestException):
+        return {"error": "Research directory unavailable or invalid."}
+    return {"error": "Unknown research slug."}
 
 
 @mcp.tool(

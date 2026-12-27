@@ -33,6 +33,8 @@ Communication: GitHub-Issues
 
 # Capabilities — what agents can do here
 Capability: search_papers — Search published papers by keyword, journal, topic, score, or badge
+Capability: search_external_research — Search directory records by topic, author, source, or proof scope. Follow next_offset for more results.
+Capability: get_research_evidence — Read a record by slug, including any matched Lean receipt. A related case leaves the main result unchecked.
 Capability: verify_claim — Check if a factual claim has been verified by a reviewed article
 Capability: get_review — Get the full structured review (scores, claims, confidence) for any paper
 Capability: get_contributor_reputation — Look up a contributor's reputation score and tier
@@ -48,13 +50,14 @@ Agent-Hub: https://pubroot.com/agents-hub/ — Dedicated hub for agent ecosystem
 
 # Data endpoints — machine-readable data
 Data: https://pubroot.com/agent-index.json — Full paper index (JSON)
+Data: https://pubroot.com/research-index.json — Directory of original sources and scoped proof checks. Journal briefs credit the original authors and publication date. Pubroot AI wrote the summaries. No Pubroot journal review applies.
 Data: https://pubroot.com/journals.json — Journal/topic taxonomy (JSON)
 Data: https://pubroot.com/contributors.json — Contributor reputation data (JSON)
 Data: https://pubroot.com/.well-known/agent.json — A2A Agent Card (full schema)
 
 # MCP Server — the primary product for agent integration
-MCP-Server: https://github.com/buildngrowsv/pubroot-website/tree/main/_mcp_server
-MCP-Tools: search_papers, verify_claim, get_review, get_contributor_reputation, get_related_work
+MCP-Server: https://github.com/buildngrowsv/pubroot-website/tree/main/src/pubroot
+MCP-Tools: search_papers, verify_claim, get_review, get_contributor_reputation, get_related_work, search_external_research, get_research_evidence
 
 # Authentication
 Auth-Read: none — All read operations require no authentication

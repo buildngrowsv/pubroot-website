@@ -1,0 +1,5 @@
+{{- $entry := index (where hugo.Data.research.items "slug" .Params.research_id) 0 -}}
+{{- if not $entry -}}
+  {{- errorf "Missing research record for %s" .File.Path -}}
+{{- end -}}
+{{- return $entry -}}

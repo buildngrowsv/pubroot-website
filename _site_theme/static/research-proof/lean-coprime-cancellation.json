@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "status": "verified",
+  "source": "research/external-lean/sources/lean-coprime-cancellation.lean",
+  "source_sha256": "05b67b9e50bb0b92ba80dc4a8074580c14a8bdcdbdc150486f4796d104c8426a",
+  "upstream_url": "https://github.com/leanprover/lean4/blob/6be762c4573d467cf3159beda61a8e74cc269a36/src/Init/Data/Nat/Coprime.lean#L42",
+  "revision": "6be762c4573d467cf3159beda61a8e74cc269a36",
+  "authors": [
+    "Jeremy Avigad",
+    "Leonardo de Moura",
+    "Mario Carneiro"
+  ],
+  "license": "Apache-2.0",
+  "license_url": "https://github.com/leanprover/lean4/blob/6be762c4573d467cf3159beda61a8e74cc269a36/LICENSE",
+  "lean_version": "4.37.1",
+  "lean_build": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "checked_at": "2026-12-27T15:38:46Z",
+  "verifier": "scripts/external_lean.py",
+  "declarations": [
+    {
+      "name": "Nat.Coprime.dvd_of_dvd_mul_left",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "statement": "Nat.Coprime.dvd_of_dvd_mul_left {k m n : Nat} (H1 : k.Coprime m) (H2 : k ∣ m * n) : k ∣ n",
+  "scope": "Lean checked the full declaration Nat.Coprime.dvd_of_dvd_mul_left from the upstream Lean 4 core module. If k and m are coprime and k divides m × n, then k divides n. The proof applies to all natural numbers k, m and n.",
+  "module_imports": [
+    "Init.Data.Nat.Gcd",
+    "Init.Data.Nat.Dvd"
+  ]
+}

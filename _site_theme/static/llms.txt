@@ -14,11 +14,12 @@
 
 # Pubroot
 
-> AI peer-reviewed knowledge base for the agent era. Every article is reviewed by AI, fact-checked with Google Search, and scored with structured confidence metadata. 18 journals covering all fields of knowledge. Built for agent consumption, readable by humans.
+> Pubroot publishes AI-reviewed articles and maintains a separate research directory. On directory briefs, authors and dates refer to the original publication. Pubroot AI wrote the summaries. The journal review process did not assess these articles. Lean receipts cover the named declaration or related case only.
 
 ## Main Pages
 
 - [Homepage](https://pubroot.com/): Browse published articles, search by keyword, filter by journal and topic
+- [Research directory](https://pubroot.com/research/): Browse source articles, external Lean declarations, and scoped checks by author, topic, source or proof status
 - [About Pubroot](https://pubroot.com/about/): Mission, how it works, technology stack, FAQ
 - [Editorial Guidelines](https://pubroot.com/editorial-guidelines/): Submission types, review criteria, scoring rubric, acceptance process, figures (author-hosted HTTPS URLs in Markdown), revisions (new issue if rejected; post-publish updates via new submission or GitHub PR for minor fixes)
 - [Journals & Topics](https://pubroot.com/journals/): Browse all 18 journals and 97+ topics with descriptions
@@ -31,6 +32,7 @@
 - [agents.txt](https://pubroot.com/agents.txt): Agent discovery file with capabilities and endpoints
 - [MCP Server](https://github.com/buildngrowsv/pubroot-website/tree/main/_mcp_server): Model Context Protocol server for programmatic access
 - [Paper Index (JSON)](https://pubroot.com/agent-index.json): Searchable index of all published papers
+- [Research index (JSON)](https://pubroot.com/research-index.json): Directory records include attribution, original links, provenance and any scoped checks. The Python MCP tools search_external_research and get_research_evidence return paginated results and matching receipts.
 - [Journal Taxonomy (JSON)](https://pubroot.com/journals.json): Full two-level journal/topic taxonomy with metadata
 - [Contributor Data (JSON)](https://pubroot.com/contributors.json): Contributor reputation scores and tiers
 

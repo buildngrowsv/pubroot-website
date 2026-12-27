@@ -100,6 +100,8 @@
     </div>
     {{ end }}
 
+    {{ partial "article_evidence.html" . }}
+
     <!-- Two-column: Article + Review -->
     <div class="content-grid">
       {{- with .Params.status }}{{ if ne . "current" }}

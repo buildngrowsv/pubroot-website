@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "slug": "star-battle-solver-uniqueness",
+      "title": "Uniqueness of a Star Battle solver’s answer",
+      "summary": "For any board size and region assignment, whenever the deduction solver returns a candidate, that candidate is a valid solution and every valid solution equals it.",
+      "authors": [
+        "Naoya Yamashita"
+      ],
+      "organization": "Pekopuzzle",
+      "topic": "Combinatorics",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Pekopuzzle · 1-Star Star Battle",
+      "source_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/README.md#L174",
+      "proof_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/Pekopuzzle/Solver.lean#L663",
+      "proof_path": "Pekopuzzle/Solver.lean",
+      "revision": "6b774b3ba466d78ded674434e1223b6b1933f918",
+      "published": "2026-12-26",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "b8fb392cbe0559b165683424cfcc94149043091d71b5f73128ba8701db4bf8e8",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/Pekopuzzle/Solver.lean#L663",
+        "scope": "Lean checked the full declaration Pekopuzzle.solveBoard_unique in the original Pekopuzzle project. For any board size and region assignment, whenever the deduction solver returns a candidate, that candidate is a valid solution and every valid solution equals it.",
+        "dependency_count": 5,
+        "dependency_manifest_url": "/research-proof/star-battle-manifest.json",
+        "dependency_manifest_sha256": "15dfced02759fb835bf0592d1d2e583a21a593708837d519d207eccf522018e2",
+        "source_archive_url": "/research-proof/star-battle-source.zip",
+        "source_archive_sha256": "2ce78979d69e02f7908e02769f7ffa514dc56b0db64e3589189e540377604e46",
+        "license_url": "/research-proof/star-battle-LICENSE.txt",
+        "status": "pubroot_checked",
+        "declaration": "Pekopuzzle.solveBoard_unique",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "source_path": "research/external-lean/sources/star-battle-solver-uniqueness.lean",
+        "evidence_url": "/research-proof/star-battle-solver-uniqueness.lean",
+        "receipt_url": "/research-proof/star-battle-solver-uniqueness.json"
+      }
+    },
+    {
+      "slug": "star-battle-deduction-soundness",
+      "title": "Soundness of Star Battle deductions",
+      "summary": "Each allowed deduction preserves compatibility with every valid solution compatible with the original board state. The rules include Hall exclusions for disjoint groups and capacity-one slots.",
+      "authors": [
+        "Naoya Yamashita"
+      ],
+      "organization": "Pekopuzzle",
+      "topic": "Combinatorics",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Pekopuzzle · 1-Star Star Battle",
+      "source_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/README.md#L167",
+      "proof_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/Pekopuzzle/Soundness.lean#L77",
+      "proof_path": "Pekopuzzle/Soundness.lean",
+      "revision": "6b774b3ba466d78ded674434e1223b6b1933f918",
+      "published": "2026-12-26",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "611143a2a6225482253a81f77743799d070e4413bf58fbbfd7ed383f3e1e215b",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/Pekopuzzle/Soundness.lean#L77",
+        "scope": "Lean checked the full declaration Pekopuzzle.step_sound in the original Pekopuzzle project. Each allowed deduction preserves compatibility with every valid solution compatible with the original board state. The rules include Hall exclusions for disjoint groups and capacity-one slots.",
+        "dependency_count": 5,
+        "dependency_manifest_url": "/research-proof/star-battle-manifest.json",
+        "dependency_manifest_sha256": "15dfced02759fb835bf0592d1d2e583a21a593708837d519d207eccf522018e2",
+        "source_archive_url": "/research-proof/star-battle-source.zip",
+        "source_archive_sha256": "2ce78979d69e02f7908e02769f7ffa514dc56b0db64e3589189e540377604e46",
+        "license_url": "/research-proof/star-battle-LICENSE.txt",
+        "status": "pubroot_checked",
+        "declaration": "Pekopuzzle.step_sound",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "source_path": "research/external-lean/sources/star-battle-deduction-soundness.lean",
+        "evidence_url": "/research-proof/star-battle-deduction-soundness.lean",
+        "receipt_url": "/research-proof/star-battle-deduction-soundness.json"
+      }
+    },
+    {
+      "slug": "star-battle-contradiction",
+      "title": "When Star Battle deductions rule out every solution",
+      "summary": "If a chain of allowed deductions from the empty board excludes every cell in a row, column or region, the board has no valid solution.",
+      "authors": [
+        "Naoya Yamashita"
+      ],
+      "organization": "Pekopuzzle",
+      "topic": "Combinatorics",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Pekopuzzle · 1-Star Star Battle",
+      "source_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/README.md#L171",
+      "proof_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/Pekopuzzle/Soundness.lean#L240",
+      "proof_path": "Pekopuzzle/Soundness.lean",
+      "revision": "6b774b3ba466d78ded674434e1223b6b1933f918",
+      "published": "2026-12-26",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "611143a2a6225482253a81f77743799d070e4413bf58fbbfd7ed383f3e1e215b",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/Pekopuzzle/Soundness.lean#L240",
+        "scope": "Lean checked the full declaration Pekopuzzle.deduction_contradiction_unsat in the original Pekopuzzle project. If a chain of allowed deductions from the empty board excludes every cell in a row, column or region, the board has no valid solution.",
+        "dependency_count": 5,
+        "dependency_manifest_url": "/research-proof/star-battle-manifest.json",
+        "dependency_manifest_sha256": "15dfced02759fb835bf0592d1d2e583a21a593708837d519d207eccf522018e2",
+        "source_archive_url": "/research-proof/star-battle-source.zip",
+        "source_archive_sha256": "2ce78979d69e02f7908e02769f7ffa514dc56b0db64e3589189e540377604e46",
+        "license_url": "/research-proof/star-battle-LICENSE.txt",
+        "status": "pubroot_checked",
+        "declaration": "Pekopuzzle.deduction_contradiction_unsat",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "source_path": "research/external-lean/sources/star-battle-contradiction.lean",
+        "evidence_url": "/research-proof/star-battle-contradiction.lean",
+        "receipt_url": "/research-proof/star-battle-contradiction.json"
+      }
+    },
+    {
+      "slug": "star-battle-neighbor-counterexample",
+      "title": "A counterexample to treating a cell as its own neighbor",
+      "summary": "A four-by-four Star Battle board has a valid placement that the weakened common-neighbor rule would exclude. The counterexample uses a rule that counts a cell as adjacent to itself.",
+      "authors": [
+        "Naoya Yamashita"
+      ],
+      "organization": "Pekopuzzle",
+      "topic": "Combinatorics",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Pekopuzzle · 1-Star Star Battle",
+      "source_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/README.md#L172",
+      "proof_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/Pekopuzzle/Soundness.lean#L277",
+      "proof_path": "Pekopuzzle/Soundness.lean",
+      "revision": "6b774b3ba466d78ded674434e1223b6b1933f918",
+      "published": "2026-12-26",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "611143a2a6225482253a81f77743799d070e4413bf58fbbfd7ed383f3e1e215b",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/Pekopuzzle/Soundness.lean#L277",
+        "scope": "Lean checked the full declaration Pekopuzzle.buggy_common_neighbor_unsound in the original Pekopuzzle project. A four-by-four Star Battle board has a valid placement that the weakened common-neighbor rule would exclude. The counterexample uses a rule that counts a cell as adjacent to itself.",
+        "dependency_count": 5,
+        "dependency_manifest_url": "/research-proof/star-battle-manifest.json",
+        "dependency_manifest_sha256": "15dfced02759fb835bf0592d1d2e583a21a593708837d519d207eccf522018e2",
+        "source_archive_url": "/research-proof/star-battle-source.zip",
+        "source_archive_sha256": "2ce78979d69e02f7908e02769f7ffa514dc56b0db64e3589189e540377604e46",
+        "license_url": "/research-proof/star-battle-LICENSE.txt",
+        "status": "pubroot_checked",
+        "declaration": "Pekopuzzle.buggy_common_neighbor_unsound",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "source_path": "research/external-lean/sources/star-battle-neighbor-counterexample.lean",
+        "evidence_url": "/research-proof/star-battle-neighbor-counterexample.lean",
+        "receipt_url": "/research-proof/star-battle-neighbor-counterexample.json"
+      }
+    }
+  ]
+}

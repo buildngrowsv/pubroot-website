@@ -1,0 +1,39 @@
+{
+  "source_sha256": "611143a2a6225482253a81f77743799d070e4413bf58fbbfd7ed383f3e1e215b",
+  "lean_version": "4.37.1",
+  "upstream_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/Pekopuzzle/Soundness.lean#L77",
+  "scope": "Lean checked the full declaration Pekopuzzle.step_sound in the original Pekopuzzle project. Each allowed deduction preserves compatibility with every valid solution compatible with the original board state. The rules include Hall exclusions for disjoint groups and capacity-one slots.",
+  "dependency_count": 5,
+  "dependency_manifest_url": "/research-proof/star-battle-manifest.json",
+  "dependency_manifest_sha256": "15dfced02759fb835bf0592d1d2e583a21a593708837d519d207eccf522018e2",
+  "source_archive_url": "/research-proof/star-battle-source.zip",
+  "source_archive_sha256": "2ce78979d69e02f7908e02769f7ffa514dc56b0db64e3589189e540377604e46",
+  "license_url": "/research-proof/star-battle-LICENSE.txt",
+  "schema_version": 1,
+  "status": "verified",
+  "source": "research/external-lean/sources/star-battle-deduction-soundness.lean",
+  "revision": "6b774b3ba466d78ded674434e1223b6b1933f918",
+  "authors": [
+    "Naoya Yamashita"
+  ],
+  "license": "Apache-2.0",
+  "upstream_license_url": "https://github.com/conao3/lean-pekopuzzle/blob/6b774b3ba466d78ded674434e1223b6b1933f918/LICENSE",
+  "upstream_lean_version": "4.35.0",
+  "lean_build": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "checked_at": "2026-12-27T16:13:38Z",
+  "verifier": "scripts/external_lean_star_battle.py",
+  "declarations": [
+    {
+      "name": "Pekopuzzle.step_sound",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "statement": "Pekopuzzle.step_sound {n : Nat} {b : Pekopuzzle.Board n} {st₁ st₂ : Pekopuzzle.BoardState n}\n  (hstep : Pekopuzzle.Step b st₁ st₂) {sol : Pekopuzzle.Solution n} (hval : Pekopuzzle.ValidSolution b sol)\n  (hcomp : Pekopuzzle.Compatible st₁ sol) : Pekopuzzle.Compatible st₂ sol",
+  "module_imports": [
+    "Pekopuzzle.Rules"
+  ]
+}

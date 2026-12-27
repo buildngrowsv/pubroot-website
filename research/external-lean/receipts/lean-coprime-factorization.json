@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "status": "verified",
+  "source": "research/external-lean/sources/lean-coprime-factorization.lean",
+  "source_sha256": "05b67b9e50bb0b92ba80dc4a8074580c14a8bdcdbdc150486f4796d104c8426a",
+  "upstream_url": "https://github.com/leanprover/lean4/blob/6be762c4573d467cf3159beda61a8e74cc269a36/src/Init/Data/Nat/Coprime.lean#L71",
+  "revision": "6be762c4573d467cf3159beda61a8e74cc269a36",
+  "authors": [
+    "Jeremy Avigad",
+    "Leonardo de Moura",
+    "Mario Carneiro"
+  ],
+  "license": "Apache-2.0",
+  "license_url": "https://github.com/leanprover/lean4/blob/6be762c4573d467cf3159beda61a8e74cc269a36/LICENSE",
+  "lean_version": "4.37.1",
+  "lean_build": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "checked_at": "2026-12-27T15:38:46Z",
+  "verifier": "scripts/external_lean.py",
+  "declarations": [
+    {
+      "name": "Nat.exists_coprime",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "statement": "Nat.exists_coprime (m n : Nat) : ∃ m' n', m'.Coprime n' ∧ m = m' * m.gcd n ∧ n = n' * m.gcd n",
+  "scope": "Lean checked the full declaration Nat.exists_coprime from the upstream Lean 4 core module. Any two natural numbers can be written as their greatest common divisor times two coprime factors. This includes the case where both inputs are zero.",
+  "module_imports": [
+    "Init.Data.Nat.Gcd",
+    "Init.Data.Nat.Dvd"
+  ]
+}

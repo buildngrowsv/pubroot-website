@@ -11,6 +11,10 @@ import journals from "./fixtures/journals.json";
 import contributors from "./fixtures/contributors.json";
 import review001 from "./fixtures/reviews/2026-001/review.json";
 import review002 from "./fixtures/reviews/2026-002/review.json";
+import research from "../../_site_theme/static/research-index.json";
+import receipt from "../../_site_theme/static/research-proof/lean-coprime-cancellation.json";
+import relatedReceipt from "../../_site_theme/static/research-proof/hypercube-square.json";
+import projectReceipt from "../../_site_theme/static/research-proof/star-battle-solver-uniqueness.json";
 
 /** Upstream fixture files keyed by repo-relative path. */
 const FIXTURES: Record<string, unknown> = {
@@ -20,6 +24,10 @@ const FIXTURES: Record<string, unknown> = {
   "contributors.json": contributors,
   "reviews/2026-001/review.json": review001,
   "reviews/2026-002/review.json": review002,
+  "_site_theme/static/research-index.json": research,
+  "_site_theme/static/research-proof/lean-coprime-cancellation.json": receipt,
+  "_site_theme/static/research-proof/hypercube-square.json": relatedReceipt,
+  "_site_theme/static/research-proof/star-battle-solver-uniqueness.json": projectReceipt,
 };
 const env: Env = {
   DATA_BASE_URL: DEFAULT_DATA_BASE_URL,
@@ -185,6 +193,7 @@ describe("MCP protocol", () => {
     expect(names).toEqual(
       [
         "get_contributor_reputation",
+        "get_research_evidence",
         "get_paper",
         "get_related_work",
         "get_review",
@@ -192,6 +201,7 @@ describe("MCP protocol", () => {
         "list_journals",
         "prepare_submission",
         "search_papers",
+        "search_external_research",
         "verify_claim",
       ].sort(),
     );
@@ -206,6 +216,65 @@ describe("MCP protocol", () => {
   it("unknown tool is a JSON-RPC invalid params error", async () => {
     const out = await rpc("tools/call", { name: "delete_everything", arguments: {} });
     expect(out.error?.code).toBe(-32602);
+  });
+
+  it("paginates research and reports only the selected check scope", async () => {
+    const args = { organization: "lean fro", proof_scope: "external_checked", limit: 2 };
+    const first = (await call("search_external_research", args)).structuredContent;
+    expect(first.results).toHaveLength(2);
+    expect(first.next_offset).toBe(2);
+    const next = (await call("search_external_research", { ...args, offset: first.next_offset })).structuredContent;
+    expect(next.results[0].slug).not.toBe(first.results[0].slug);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const evidence = (await call("get_research_evidence", { slug: "lean-coprime-cancellation" })).structuredContent;
+    expect(evidence.receipt).toEqual(receipt);
+    const related = (await call("get_research_evidence", { slug: "hypercube-ramsey-number" })).structuredContent;
+    expect(related.record.verification.status).toBe("not_checked");
+    expect(related.receipt).toBeUndefined();
+    expect(related.related_evidence[0].receipt).toEqual(relatedReceipt);
+  });
+
+  it("returns all directory records once in order through bounded default search pages", async () => {
+    const first = (await call("search_external_research")).structuredContent;
+    expect(first.total).toBe(research.items.length);
+    expect(first.results).toHaveLength(10);
+    const slugs = first.results.map((row: { slug: string }) => row.slug);
+    let offset = first.next_offset;
+    while (offset !== null) {
+      const page = (await call("search_external_research", { offset, limit: 50 })).structuredContent;
+      expect(page.results.length).toBeLessThanOrEqual(50);
+      slugs.push(...page.results.map((row: { slug: string }) => row.slug));
+      offset = page.next_offset;
+    }
+    expect(slugs).toEqual(research.items.map(row => row.slug));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("separates published journal briefs from proof receipts and journal review", async () => {
+    const briefs = (await call("search_external_research", { kind: "Journal article" })).structuredContent;
+    expect(briefs.total).toBe(1000);
+    expect(briefs.results[0]).toMatchObject({
+      summary_by: "Pubroot AI",
+      pubroot_journal_review: false,
+      verification: { status: "not_checked" },
+    });
+    const withheld = (await call("search_external_research", { query: "10.5070/c65365553" })).structuredContent;
+    expect(withheld.total).toBe(0);
+    const exact = (await call("search_external_research", { query: "10.5802/crmath.83" })).structuredContent;
+    expect(exact.total).toBe(1);
+    const project = (await call("get_research_evidence", { slug: "star-battle-solver-uniqueness" })).structuredContent;
+    expect(project.receipt).toEqual(projectReceipt);
+  });
+
+  it("refuses a mismatched research receipt", async () => {
+    const key = "_site_theme/static/research-proof/lean-coprime-cancellation.json";
+    FIXTURES[key] = { ...receipt, revision: "wrong" };
+    try {
+      const result = await call("get_research_evidence", { slug: "lean-coprime-cancellation" });
+      expect(result.structuredContent.error).toBeDefined();
+    } finally {
+      FIXTURES[key] = receipt;
+    }
   });
 
   it("notifications get 202 Accepted", async () => {

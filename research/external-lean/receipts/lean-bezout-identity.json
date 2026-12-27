@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "status": "verified",
+  "source": "research/external-lean/sources/lean-bezout-identity.lean",
+  "source_sha256": "e23647c75d22cfb3124f0498209a6ad3a784745cc4f2fda7e70d6ce62845bc7c",
+  "upstream_url": "https://github.com/leanprover/lean4/blob/6be762c4573d467cf3159beda61a8e74cc269a36/src/Init/Data/Nat/ExtendedGcd.lean#L128",
+  "revision": "6be762c4573d467cf3159beda61a8e74cc269a36",
+  "authors": [
+    "Kim Morrison"
+  ],
+  "license": "Apache-2.0",
+  "license_url": "https://github.com/leanprover/lean4/blob/6be762c4573d467cf3159beda61a8e74cc269a36/LICENSE",
+  "lean_version": "4.37.1",
+  "lean_build": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "checked_at": "2026-12-27T15:38:46Z",
+  "verifier": "scripts/external_lean.py",
+  "declarations": [
+    {
+      "name": "Nat.extendedGcd_bezout",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "statement": "Nat.extendedGcd_bezout (a b : Nat) : ↑(a.gcd b) = ↑a * (a.extendedGcd b).coeffA + ↑b * (a.extendedGcd b).coeffB",
+  "scope": "Lean checked the full declaration Nat.extendedGcd_bezout from the upstream Lean 4 core module. For every pair of natural numbers, the signed coefficients returned by Lean’s extended Euclidean algorithm express their greatest common divisor as an integer linear combination of the inputs.",
+  "module_imports": [
+    "Init.Data.Nat.Gcd",
+    "Init.Data.Int.Basic",
+    "Init.Data.Int.Repr",
+    "Init.Data.Int.Lemmas",
+    "Init.Data.AC",
+    "Init.TacticsExtra"
+  ]
+}

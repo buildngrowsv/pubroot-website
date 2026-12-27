@@ -1,0 +1,83 @@
+{{ define "title" }}{{ $pager := .Paginate .RegularPages.ByWeight 24 }}Research directory{{ if gt $pager.PageNumber 1 }} · Page {{ $pager.PageNumber }}{{ end }} | Pubroot{{ end }}
+
+{{ define "metadata" }}
+  <link rel="alternate" type="application/json" href="/research-index.json" title="Research directory">
+  {{ $pager := .Paginate .RegularPages.ByWeight 24 }}
+  {{ with $pager.Prev }}<link rel="prev" href="{{ .URL | absURL }}">{{ end }}
+  {{ with $pager.Next }}<link rel="next" href="{{ .URL | absURL }}">{{ end }}
+  {{ $links := slice }}
+  {{ range $i, $entry := $pager.Pages }}
+    {{ $url := $entry.Permalink }}
+    {{ $position := add (mul (sub $pager.PageNumber 1) $pager.PagerSize) (add $i 1) }}
+    {{ $links = $links | append (dict "@type" "ListItem" "position" $position "name" $entry.Title "url" $url) }}
+  {{ end }}
+  {{ $list := dict "@type" "ItemList" "numberOfItems" $pager.TotalNumberOfElements "itemListElement" $links }}
+  {{ $page := dict "@context" "https://schema.org" "@type" "CollectionPage" "url" ($pager.URL | absURL) "name" .Title "description" .Description "mainEntity" $list }}
+  <script type="application/ld+json">{{ $page | jsonify | safeJS }}</script>
+{{ end }}
+
+{{ define "main" }}
+  {{ $records := hugo.Data.research.items | default slice }}
+  {{ $pager := .Paginate .RegularPages.ByWeight 24 }}
+  <div class="container research-directory">
+    <header class="directory-head">
+      <div>
+        <h1>Research directory</h1>
+        <p>Read AI summaries of articles published by other journals. These articles have no Pubroot journal review. Lean receipts show which individual proofs Pubroot checked.</p>
+      </div>
+      <a class="journal-link" href="/research-index.json" download>Download index (JSON) <span aria-hidden="true">↓</span></a>
+    </header>
+    {{ with $records }}
+      <div class="directory-layout">
+        <form id="directory-filters" role="search" hidden>
+          <label class="directory-search">
+            <span>Search research</span>
+            <input type="search" name="q" placeholder="Title, author, topic or source" autocomplete="off">
+          </label>
+          <fieldset>
+            <legend>Filter records</legend>
+            {{ range $label, $key := dict "Topic" "topic" "Format" "kind" "Source" "organization" }}
+              <label>{{ $label }}
+                <select name="{{ if eq $key "organization" }}owner{{ else }}{{ $key }}{{ end }}">
+                  <option value="">All {{ if eq $label "Source" }}sources{{ else if eq $label "Topic" }}topics{{ else }}formats{{ end }}</option>
+                  {{ range sort (uniq (apply $records "index" "." $key)) }}
+                    {{ with . }}<option>{{ . }}</option>{{ end }}
+                  {{ end }}
+                </select>
+              </label>
+            {{ end }}
+            <label>Proof status
+              <select name="status">
+                <option value="">All statuses</option>
+                {{ range slice "external_checked" "demonstration" "related" "source_reported" "not_checked" "failed" }}
+                  <option value="{{ . }}">{{ partial "research/status.html" . }}</option>
+                {{ end }}
+              </select>
+            </label>
+          </fieldset>
+          <div class="directory-tools">
+            <span id="directory-count" role="status">{{ len $records | lang.FormatNumber 0 }} records</span>
+            <span id="author-filter" hidden></span>
+            <button type="reset" class="journal-link">Clear filters</button>
+          </div>
+          <a id="publication-search-link" class="journal-link" href="/" hidden>Search publications <span aria-hidden="true">→</span></a>
+        </form>
+        <section aria-label="Research records">
+          <div id="directory-results" data-page="{{ $pager.PageNumber }}" data-size="{{ $pager.PagerSize }}">
+            {{ range $pager.Pages }}{{ partial "research/row.html" (partial "research/entry.html" .) }}{{ end }}
+          </div>
+          <p id="directory-empty" hidden>No records match these filters. Try a broader search or clear the filters.</p>
+          <nav class="directory-pages" aria-label="Research pages"{{ if le $pager.TotalPages 1 }} hidden{{ end }}>
+            <a class="journal-link" rel="prev" href="{{ with $pager.Prev }}{{ .URL }}{{ end }}"{{ if not $pager.Prev }} hidden{{ end }}>← Previous</a>
+            <span>Page {{ $pager.PageNumber }} of {{ $pager.TotalPages }}</span>
+            <a class="journal-link" rel="next" href="{{ with $pager.Next }}{{ .URL }}{{ end }}"{{ if not $pager.Next }} hidden{{ end }}>Next →</a>
+          </nav>
+        </section>
+      </div>
+    {{ else }}
+      <p>There are no research records yet.</p>
+    {{ end }}
+  </div>
+{{ end }}
+
+{{ define "scripts" }}<script defer src="/js/research.js"></script>{{ end }}

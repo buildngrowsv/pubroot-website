@@ -232,7 +232,7 @@ h1, h2, h3, h4 {
 /* Navigation */
 .main-nav {
   display: flex;
-  gap: 28px;
+  gap: 20px;
   align-items: center;
 }
 .main-nav a {
@@ -256,7 +256,7 @@ h1, h2, h3, h4 {
 }
 
 /* ============================================================
-   MOBILE NAV — Hamburger Menu (< 768px)
+   MOBILE NAV — Hamburger Menu (≤ 1060px)
    ============================================================
    On small screens the full nav links overflow. This adds a
    hamburger toggle that expands a vertical nav drawer. The toggle
@@ -291,7 +291,18 @@ h1, h2, h3, h4 {
 }
 #nav-toggle { display: none; }
 
-@media (max-width: 768px) {
+@media (max-width: 1060px) {
+  #nav-toggle {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  #nav-toggle:focus-visible ~ .nav-hamburger {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
   .nav-hamburger { display: flex; }
   .main-nav {
     display: none;
@@ -300,6 +311,9 @@ h1, h2, h3, h4 {
     left: 0;
     right: 0;
     flex-direction: column;
+    align-items: stretch;
+    max-height: calc(100dvh - 60px);
+    overflow-y: auto;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
     box-shadow: var(--shadow-md);
