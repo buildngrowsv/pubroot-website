@@ -1,0 +1,97 @@
+{
+  "source_sha256": "7fcf8878c1ae24bc23eb448dad78c7aba6ee81749cbf989a5966a76a67c9269a",
+  "lean_version": "4.37.1",
+  "upstream_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/David/Auxiliary.lean#L130",
+  "scope": "In the project’s reconstruction of René David’s argument, two terms connected by a finite zigzag of auxiliary steps have a common strong reduct. The same term is reachable by forward auxiliary steps from both marked expansions of the original terms.",
+  "declaration_kind": "Theorem",
+  "dependency_count": 19,
+  "dependency_manifest_url": "/research-proof/tlca-strong-manifest.json",
+  "dependency_manifest_sha256": "8d74c93e01d913ed7b7202cfaec533e4609fdaf7b788c6eec534a7e879864566",
+  "source_archive_url": "/research-proof/tlca-strong-source.zip",
+  "source_archive_sha256": "ce0d5cc3f0ed4e60da8b0cc5a0aa1c28a104019fa09155612e03c465cfd917ea",
+  "license_url": "/research-proof/tlca-strong-LICENSE.txt",
+  "license_sha256": "ea6f525bc06ebc947ebfeb2cf87fa227484c0aec6e4c55d489224703452d86e6",
+  "schema_version": 1,
+  "status": "verified",
+  "source": "research/external-lean/sources/tlca-strong-repaired-transfer.lean",
+  "revision": "ebd62a6edb8da06f77fca7965009b573c023a4f1",
+  "authors": [
+    "TLCA 1 project contributors"
+  ],
+  "license": "MIT",
+  "upstream_license_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/LICENSE",
+  "upstream_citation_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/CITATION.cff",
+  "citation_sha256": "05473f02c1990594792b3bd7fb6e4a3471d2d1d24e3d0cb0d3e523c061caad3e",
+  "upstream_toolchain_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/lean-toolchain",
+  "upstream_lean_version": "4.33.1",
+  "lean_build": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "checked_at": "2026-12-27T18:06:29Z",
+  "verifier": "scripts/external_lean_tlca.py",
+  "compilation_warnings": [
+    {
+      "file": "Strong/Basic.lean",
+      "line": 70,
+      "message": "`if_pos` has been deprecated: Use `ite_eq_left` instead"
+    },
+    {
+      "file": "Strong/David/System.lean",
+      "line": 44,
+      "message": "`if_pos` has been deprecated: Use `ite_eq_left` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 77,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 96,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 96,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 98,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 116,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 128,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 128,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Transfer.lean",
+      "line": 152,
+      "message": "`if_true` has been deprecated: Use `ite_true` instead"
+    }
+  ],
+  "declarations": [
+    {
+      "name": "Strong.David.repaired_transfer",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "statement": "Strong.David.repaired_transfer {a b : Strong.Term} (p : Strong.Converts (Strong.David.Aux true) a b) :\n  ∃ (d : Strong.Term),\n    Strong.Red a d ∧\n      Strong.Red b d ∧\n        Strong.Star (Strong.David.Aux true) (Strong.David.mark a) d ∧\n          Strong.Star (Strong.David.Aux true) (Strong.David.mark b) d",
+  "module_imports": [
+    "Strong.Choices",
+    "Strong.David.Commutation"
+  ]
+}

@@ -910,6 +910,174 @@
         "evidence_url": "/research-proof/g3-bounded-contraction.lean",
         "receipt_url": "/research-proof/g3-bounded-contraction.json"
       }
+    },
+    {
+      "slug": "tlca-strong-confluence",
+      "title": "Confluence of strong reduction for SKI combinators",
+      "summary": "Two finite reduction paths from the same SKI term always lead to terms with a common reduct. The result covers open, untyped terms. The formalization follows Pierluigi Minari’s argument by eliminating transitivity from proofs of convertibility.",
+      "authors": [
+        "TLCA 1 project contributors"
+      ],
+      "organization": "TLCA 1 project contributors",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "TLCA 1 · Confluence of strong reduction",
+      "source_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/Minari.lean#L100",
+      "proof_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/Minari.lean#L100",
+      "proof_path": "Strong/Minari.lean",
+      "revision": "ebd62a6edb8da06f77fca7965009b573c023a4f1",
+      "published": "2026-12-15",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "ba83d00320d0d53ecf419cdc42d3f61617ae578f61186fc1bf4966bd5fadbe0a",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/Minari.lean#L100",
+        "scope": "Two finite reduction paths from the same SKI term always lead to terms with a common reduct. The result covers open, untyped terms. The formalization follows Pierluigi Minari’s argument by eliminating transitivity from proofs of convertibility.",
+        "declaration_kind": "Theorem",
+        "dependency_count": 19,
+        "dependency_manifest_url": "/research-proof/tlca-strong-manifest.json",
+        "dependency_manifest_sha256": "8d74c93e01d913ed7b7202cfaec533e4609fdaf7b788c6eec534a7e879864566",
+        "source_archive_url": "/research-proof/tlca-strong-source.zip",
+        "source_archive_sha256": "ce0d5cc3f0ed4e60da8b0cc5a0aa1c28a104019fa09155612e03c465cfd917ea",
+        "license_url": "/research-proof/tlca-strong-LICENSE.txt",
+        "license_sha256": "ea6f525bc06ebc947ebfeb2cf87fa227484c0aec6e4c55d489224703452d86e6",
+        "status": "pubroot_checked",
+        "declaration": "Strong.Minari.confluence",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "source_path": "research/external-lean/sources/tlca-strong-confluence.lean",
+        "evidence_url": "/research-proof/tlca-strong-confluence.lean",
+        "receipt_url": "/research-proof/tlca-strong-confluence.json"
+      }
+    },
+    {
+      "slug": "tlca-strong-agreement",
+      "title": "Agreement between two proofs of SKI convertibility",
+      "summary": "For every pair of SKI terms, a cut-free proof in Pierluigi Minari’s system exists exactly when the marked terms have a common development in the reconstruction of René David’s method.",
+      "authors": [
+        "TLCA 1 project contributors"
+      ],
+      "organization": "TLCA 1 project contributors",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "TLCA 1 · Confluence of strong reduction",
+      "source_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/Comparison.lean#L35",
+      "proof_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/Comparison.lean#L35",
+      "proof_path": "Strong/Comparison.lean",
+      "revision": "ebd62a6edb8da06f77fca7965009b573c023a4f1",
+      "published": "2026-12-15",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "c92754c19c8834e04d5ee36fbc4e0c353eb8c70ce92c3a676c5ff3270e1ca8a3",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/Comparison.lean#L35",
+        "scope": "For every pair of SKI terms, a cut-free proof in Pierluigi Minari’s system exists exactly when the marked terms have a common development in the reconstruction of René David’s method.",
+        "declaration_kind": "Theorem",
+        "dependency_count": 19,
+        "dependency_manifest_url": "/research-proof/tlca-strong-manifest.json",
+        "dependency_manifest_sha256": "8d74c93e01d913ed7b7202cfaec533e4609fdaf7b788c6eec534a7e879864566",
+        "source_archive_url": "/research-proof/tlca-strong-source.zip",
+        "source_archive_sha256": "ce0d5cc3f0ed4e60da8b0cc5a0aa1c28a104019fa09155612e03c465cfd917ea",
+        "license_url": "/research-proof/tlca-strong-LICENSE.txt",
+        "license_sha256": "ea6f525bc06ebc947ebfeb2cf87fa227484c0aec6e4c55d489224703452d86e6",
+        "status": "pubroot_checked",
+        "declaration": "Strong.agreement",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "source_path": "research/external-lean/sources/tlca-strong-agreement.lean",
+        "evidence_url": "/research-proof/tlca-strong-agreement.lean",
+        "receipt_url": "/research-proof/tlca-strong-agreement.json"
+      }
+    },
+    {
+      "slug": "tlca-strong-auxiliary-counterexample",
+      "title": "A counterexample to confluence for an auxiliary SKI reduction",
+      "summary": "The project’s interpretation of René David’s auxiliary rules allows reduction on either side of an application and includes the η rule. One term reaches two distinct normal forms, a variable and an application. Neither can reduce further in this auxiliary system.",
+      "authors": [
+        "TLCA 1 project contributors"
+      ],
+      "organization": "TLCA 1 project contributors",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "TLCA 1 · Confluence of strong reduction",
+      "source_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/David/Peak.lean#L94",
+      "proof_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/David/Peak.lean#L94",
+      "proof_path": "Strong/David/Peak.lean",
+      "revision": "ebd62a6edb8da06f77fca7965009b573c023a4f1",
+      "published": "2026-12-15",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "6e0f2dc7b8fb405c7c194993b9a5edcc74baff8cb691763a06c24d2471490c12",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/David/Peak.lean#L94",
+        "scope": "The project’s interpretation of René David’s auxiliary rules allows reduction on either side of an application and includes the η rule. One term reaches two distinct normal forms, a variable and an application. Neither can reduce further in this auxiliary system.",
+        "declaration_kind": "Theorem",
+        "dependency_count": 19,
+        "dependency_manifest_url": "/research-proof/tlca-strong-manifest.json",
+        "dependency_manifest_sha256": "8d74c93e01d913ed7b7202cfaec533e4609fdaf7b788c6eec534a7e879864566",
+        "source_archive_url": "/research-proof/tlca-strong-source.zip",
+        "source_archive_sha256": "ce0d5cc3f0ed4e60da8b0cc5a0aa1c28a104019fa09155612e03c465cfd917ea",
+        "license_url": "/research-proof/tlca-strong-LICENSE.txt",
+        "license_sha256": "ea6f525bc06ebc947ebfeb2cf87fa227484c0aec6e4c55d489224703452d86e6",
+        "status": "pubroot_checked",
+        "declaration": "Strong.David.Peak.not_confluent",
+        "axioms": [],
+        "source_path": "research/external-lean/sources/tlca-strong-auxiliary-counterexample.lean",
+        "evidence_url": "/research-proof/tlca-strong-auxiliary-counterexample.lean",
+        "receipt_url": "/research-proof/tlca-strong-auxiliary-counterexample.json"
+      }
+    },
+    {
+      "slug": "tlca-strong-repaired-transfer",
+      "title": "A common reduct for marked and original SKI terms",
+      "summary": "In the project’s reconstruction of René David’s argument, two terms connected by a finite zigzag of auxiliary steps have a common strong reduct. The same term is reachable by forward auxiliary steps from both marked expansions of the original terms.",
+      "authors": [
+        "TLCA 1 project contributors"
+      ],
+      "organization": "TLCA 1 project contributors",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "TLCA 1 · Confluence of strong reduction",
+      "source_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/David/Auxiliary.lean#L130",
+      "proof_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/David/Auxiliary.lean#L130",
+      "proof_path": "Strong/David/Auxiliary.lean",
+      "revision": "ebd62a6edb8da06f77fca7965009b573c023a4f1",
+      "published": "2026-12-15",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "7fcf8878c1ae24bc23eb448dad78c7aba6ee81749cbf989a5966a76a67c9269a",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/David/Auxiliary.lean#L130",
+        "scope": "In the project’s reconstruction of René David’s argument, two terms connected by a finite zigzag of auxiliary steps have a common strong reduct. The same term is reachable by forward auxiliary steps from both marked expansions of the original terms.",
+        "declaration_kind": "Theorem",
+        "dependency_count": 19,
+        "dependency_manifest_url": "/research-proof/tlca-strong-manifest.json",
+        "dependency_manifest_sha256": "8d74c93e01d913ed7b7202cfaec533e4609fdaf7b788c6eec534a7e879864566",
+        "source_archive_url": "/research-proof/tlca-strong-source.zip",
+        "source_archive_sha256": "ce0d5cc3f0ed4e60da8b0cc5a0aa1c28a104019fa09155612e03c465cfd917ea",
+        "license_url": "/research-proof/tlca-strong-LICENSE.txt",
+        "license_sha256": "ea6f525bc06ebc947ebfeb2cf87fa227484c0aec6e4c55d489224703452d86e6",
+        "status": "pubroot_checked",
+        "declaration": "Strong.David.repaired_transfer",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "source_path": "research/external-lean/sources/tlca-strong-repaired-transfer.lean",
+        "evidence_url": "/research-proof/tlca-strong-repaired-transfer.lean",
+        "receipt_url": "/research-proof/tlca-strong-repaired-transfer.json"
+      }
     }
   ]
 }

@@ -378,6 +378,9 @@ def external_lean(root, assets):
                 and receipt["source_sha256"] == check["source_sha256"] == hashlib.sha256(proof).hexdigest()
                 and receipt["lean_version"] == check["lean_version"]
                 and receipt["declarations"] == [{"name": check["declaration"], "axioms": check["axioms"]}]
+                and receipt.get("declaration_kind") == check.get("declaration_kind")
+                and check.get("declaration_kind") in (None, "Theorem", "Proof transformer")
+                and receipt.get("statement", "").split(maxsplit=1)[:1] == [check["declaration"]]
                 and receipt["scope"] == check["scope"] and receipt["authors"] == entry["authors"]
                 and receipt["upstream_url"] == check["upstream_url"] == entry["proof_url"]
                 and receipt["revision"] == entry["revision"] and SHA.fullmatch(entry["revision"])
@@ -400,6 +403,10 @@ def external_lean(root, assets):
             require(re.fullmatch(r"/research-proof/[a-z0-9-]+-LICENSE\.txt", license_url)
                     and (root / "_site_theme/static" / license_url[1:]).is_file(),
                     f"Missing project license for {slug}")
+            if "license_sha256" in receipt:
+                license_bytes = (root / "_site_theme/static" / license_url[1:]).read_bytes()
+                require(hashlib.sha256(license_bytes).hexdigest() == receipt["license_sha256"],
+                        f"License digest mismatch for {slug}")
         assets[source] = proof
         assets[receipt_file] = receipt_bytes
         yield entry

@@ -1,7 +1,7 @@
 ---
 title: "Book Ramsey number R(B66, B67) = 267"
 slug: book-ramsey-67
-weight: 7
+weight: 3
 type: research
 research_id: book-ramsey-67
 ---

@@ -1,0 +1,92 @@
+{
+  "source_sha256": "6e0f2dc7b8fb405c7c194993b9a5edcc74baff8cb691763a06c24d2471490c12",
+  "lean_version": "4.37.1",
+  "upstream_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/Strong/David/Peak.lean#L94",
+  "scope": "The project’s interpretation of René David’s auxiliary rules allows reduction on either side of an application and includes the η rule. One term reaches two distinct normal forms, a variable and an application. Neither can reduce further in this auxiliary system.",
+  "declaration_kind": "Theorem",
+  "dependency_count": 19,
+  "dependency_manifest_url": "/research-proof/tlca-strong-manifest.json",
+  "dependency_manifest_sha256": "8d74c93e01d913ed7b7202cfaec533e4609fdaf7b788c6eec534a7e879864566",
+  "source_archive_url": "/research-proof/tlca-strong-source.zip",
+  "source_archive_sha256": "ce0d5cc3f0ed4e60da8b0cc5a0aa1c28a104019fa09155612e03c465cfd917ea",
+  "license_url": "/research-proof/tlca-strong-LICENSE.txt",
+  "license_sha256": "ea6f525bc06ebc947ebfeb2cf87fa227484c0aec6e4c55d489224703452d86e6",
+  "schema_version": 1,
+  "status": "verified",
+  "source": "research/external-lean/sources/tlca-strong-auxiliary-counterexample.lean",
+  "revision": "ebd62a6edb8da06f77fca7965009b573c023a4f1",
+  "authors": [
+    "TLCA 1 project contributors"
+  ],
+  "license": "MIT",
+  "upstream_license_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/LICENSE",
+  "upstream_citation_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/CITATION.cff",
+  "citation_sha256": "05473f02c1990594792b3bd7fb6e4a3471d2d1d24e3d0cb0d3e523c061caad3e",
+  "upstream_toolchain_url": "https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/lean-toolchain",
+  "upstream_lean_version": "4.33.1",
+  "lean_build": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "checked_at": "2026-12-27T18:06:29Z",
+  "verifier": "scripts/external_lean_tlca.py",
+  "compilation_warnings": [
+    {
+      "file": "Strong/Basic.lean",
+      "line": 70,
+      "message": "`if_pos` has been deprecated: Use `ite_eq_left` instead"
+    },
+    {
+      "file": "Strong/David/System.lean",
+      "line": 44,
+      "message": "`if_pos` has been deprecated: Use `ite_eq_left` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 77,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 96,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 96,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 98,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 116,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 128,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Substitution.lean",
+      "line": 128,
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+    },
+    {
+      "file": "Strong/David/Transfer.lean",
+      "line": 152,
+      "message": "`if_true` has been deprecated: Use `ite_true` instead"
+    }
+  ],
+  "declarations": [
+    {
+      "name": "Strong.David.Peak.not_confluent",
+      "axioms": []
+    }
+  ],
+  "statement": "Strong.David.Peak.not_confluent : ¬Strong.Confluent (Strong.David.Aux true)",
+  "module_imports": [
+    "Strong.David.System"
+  ]
+}

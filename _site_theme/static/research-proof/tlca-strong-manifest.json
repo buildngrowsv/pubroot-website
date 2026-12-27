@@ -1,0 +1,21 @@
+{
+  "Strong/Core.lean": "dd3789644e1e8f6cc6f77616733f9bf61e1b0895d653fcf380afac7371fcb704",
+  "Strong/Basic.lean": "7ad8c66a54ff23e099d6916fc3a37227c9f5c25d094be4e823af22b57ab03804",
+  "Strong/Minari/Base.lean": "cd7de50d97e409ec3be26ddad5ea5ea77dd375475de6995e9349b7e72b20a7a0",
+  "Strong/Minari/Inversion.lean": "79aa7ad408b27fd1fcfa773f7a12728d5d2da0fbfdec3ffc6d813b69192ffb29",
+  "Strong/Minari/Factor.lean": "d67d2ad6eb878d92137b9e78c13ecf67f12bd43e3535d62c953ceb39d4bf8cd3",
+  "Strong/Minari/Elimination.lean": "1813ac25dc8be51430b598b8e02f1cf2516b047c2bb954e08130ad7cca9a7627",
+  "Strong/Minari.lean": "ba83d00320d0d53ecf419cdc42d3f61617ae578f61186fc1bf4966bd5fadbe0a",
+  "Strong/David/System.lean": "43a927754f10a1225847d45bbb69c6380db43b8f9384d8177a80c1012466116f",
+  "Strong/David/Peak.lean": "6e0f2dc7b8fb405c7c194993b9a5edcc74baff8cb691763a06c24d2471490c12",
+  "Strong/David/Substitution.lean": "ae553587881d8436d7ece11fbb1b205e5d45984bcc03ae59536bfb20e063b932",
+  "Strong/David/Code.lean": "48836c88b3fe5ecdaa8eae7c1c48b25d1d3387cec593dfdae3037da4397d6502",
+  "Strong/David/Development.lean": "4190acb890b68f45e2932499d7d3e2909c95ed9137ec1fa61b23bcc896783a68",
+  "Strong/David/Diamond.lean": "0e08bc8edd0a2a3cee9fc26119bd9d5045672e3841114c740e5249487038d248",
+  "Strong/David/Transfer.lean": "452a355150f88b95c6f4aacb0bac290357a4a26776503f92a7cc3423e68cc8a6",
+  "Strong/David.lean": "36eb81746a76021c4bd8756ec87b892010f4737fe4f1e8e19037774c810323b5",
+  "Strong/Choices.lean": "06ccfc6fa1fe6aa7d0c8711869f904bb56be2c6ff18cb68743178bdfb9384318",
+  "Strong/David/Commutation.lean": "7c7b519231f230010f4c5a1bfda145a95a8ea5c6a77bf42d298b66bb8d97506d",
+  "Strong/David/Auxiliary.lean": "7fcf8878c1ae24bc23eb448dad78c7aba6ee81749cbf989a5966a76a67c9269a",
+  "Strong/Comparison.lean": "c92754c19c8834e04d5ee36fbc4e0c353eb8c70ce92c3a676c5ff3270e1ca8a3"
+}

@@ -104,6 +104,9 @@
           <p>Checked in Lean {{ $verification.lean_version }}{{ with $verification.declaration_kind }} · {{ . }}{{ end }}</p>
           <code>{{ $verification.declaration }}</code>
           <p>{{ if $verification.axioms }}Axioms used {{ delimit $verification.axioms ", " }}{{ else }}The declaration uses no axioms.{{ end }}</p>
+          {{ if eq $record.slug "tlca-strong-confluence" }}
+            <p>The <a href="https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/blob/ebd62a6edb8da06f77fca7965009b573c023a4f1/README.md">upstream project</a> specifies Lean 4.33.1 and reports only <code>propext</code> and <code>Quot.sound</code> for confluence. Pubroot’s Lean {{ $verification.lean_version }} replay also reported <code>Classical.choice</code>. We did not rerun 4.33.1. The reason for the difference remains unknown.</p>
+          {{ end }}
         {{ else if eq $verification.status "failed" }}
           <p>The recorded check did not pass. See the receipt for details.</p>
         {{ end }}
