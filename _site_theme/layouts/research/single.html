@@ -4,7 +4,9 @@
   {{ $record := partial "research/entry.html" . }}
   {{ $source := dict "@type" "CreativeWork" "name" $record.source_title "url" $record.source_url }}
   {{ if eq $record.kind "Journal article" }}
-    {{ $source = merge (dict "@type" "ScholarlyArticle" "isPartOf" (dict "@type" "Periodical" "name" $record.organization)) $source }}
+    {{ $source = merge $source (dict "@type" "ScholarlyArticle" "isPartOf" (dict "@type" "Periodical" "name" $record.organization)) }}
+  {{ else if eq $record.kind "Conference paper" }}
+    {{ $source = merge $source (dict "@type" "ScholarlyArticle" "isPartOf" (dict "@type" "Book" "name" $record.conference) "publisher" (dict "@type" "Organization" "name" $record.publisher) "sameAs" ($record.evidence_url | default $record.verification.evidence_url)) }}
   {{ end }}
   {{ with $record.doi }}{{ $source = merge $source (dict "identifier" .) }}{{ end }}
   {{ with $record.license_url }}{{ $source = merge $source (dict "license" .) }}{{ end }}
@@ -26,6 +28,7 @@
   {{ $record := partial "research/entry.html" . }}
   {{ $verification := $record.verification }}
   {{ $proofKind := partial "research/proof_kind.html" $record }}
+  {{ $conference := eq $record.kind "Conference paper" }}
   <article class="container research-record">
     <nav class="research-meta" aria-label="Breadcrumb">
       <a href="/research/">Research directory</a>
@@ -43,7 +46,7 @@
         {{ with $record.summary }}
           {{ with $record.summary_by }}<p class="journal-label record-credit">AI summary by Pubroot</p>{{ end }}
           <p class="record-summary">{{ . }}</p>
-          {{ if $record.summary_by }}<p class="record-disclosure">The listed authors wrote the original article. Pubroot’s journal review process did not assess it.</p>{{ end }}
+          {{ if $record.summary_by }}<p class="record-disclosure">The listed authors wrote the original paper. Pubroot’s journal review process did not assess it.</p>{{ end }}
         {{ else with $record.source_excerpt }}
           <figure class="record-excerpt">
             <figcaption>Excerpt from the authors’ abstract</figcaption>
@@ -51,7 +54,7 @@
           </figure>
         {{ end }}
         <a class="journal-submit" href="{{ $record.source_url }}" rel="external">Open original source <span aria-hidden="true">↗</span></a>
-        {{ if and $record.doi (eq $record.kind "Journal article") }}
+        {{ if and $record.doi (or $conference (eq $record.kind "Journal article")) }}
           <details class="citation" hidden>
             <summary>Cite original</summary>
             <div class="citation-actions">
@@ -65,10 +68,16 @@
           <dl>
             <dt>Original work</dt>
             <dd><a href="{{ $record.source_url }}" rel="external">{{ $record.source_title }}</a></dd>
+            {{ if $conference }}
+              <dt>Proceedings</dt><dd data-conference>{{ $record.conference }}</dd>
+              <dt>Publisher</dt><dd><a href="{{ $record.evidence_url | default $verification.evidence_url }}" rel="external"><span data-publisher>{{ $record.publisher }}</span> <span aria-hidden="true">↗</span></a></dd>
+            {{ end }}
+            {{ with $record.version }}<dt>Version</dt><dd>{{ if eq . "publishedVersion" }}Published version{{ else }}{{ . }}{{ end }}</dd>{{ end }}
             {{ with $record.doi }}<dt>DOI</dt><dd><a data-doi href="{{ $record.source_url }}" rel="external">{{ . }}</a></dd>{{ end }}
             {{ with $record.author_source }}<dt>Author credit</dt><dd><a href="{{ . }}" rel="external">Author’s publication list</a></dd>{{ end }}
             {{ with $record.volume }}<dt>Volume</dt><dd data-volume>{{ . }}</dd>{{ end }}
             {{ with $record.issue }}{{ if ne . "0" }}<dt>Issue</dt><dd data-issue>{{ . }}</dd>{{ end }}{{ end }}
+            {{ with $record.pages }}<dt>Pages</dt><dd data-pages>{{ . }}</dd>{{ end }}
             {{ with $record.license }}
               <dt>License</dt>
               <dd>{{ with $record.license_url }}<a href="{{ . }}" rel="license">{{ $record.license }}</a>{{ else }}{{ . }}{{ end }}</dd>
@@ -92,7 +101,7 @@
             <p>Pubroot has not checked the source’s main result.</p>
           {{ end }}
         {{ else if eq $verification.status "pubroot_checked" }}
-          <p>Checked in Lean {{ $verification.lean_version }}</p>
+          <p>Checked in Lean {{ $verification.lean_version }}{{ with $verification.declaration_kind }} · {{ . }}{{ end }}</p>
           <code>{{ $verification.declaration }}</code>
           <p>{{ if $verification.axioms }}Axioms used {{ delimit $verification.axioms ", " }}{{ else }}The declaration uses no axioms.{{ end }}</p>
         {{ else if eq $verification.status "failed" }}
@@ -102,7 +111,7 @@
           <a class="journal-link" href="{{ . }}">{{ if hasSuffix $record.proof_path ".pdf" }}View manuscript{{ else if eq $proofKind "external_checked" }}View upstream Lean file{{ else }}View Lean file{{ end }} <span aria-hidden="true">↗</span></a>
           {{ with $record.proof_path }}<code>{{ . }}</code>{{ end }}
         {{ end }}
-        {{ if and $verification.evidence_url (ne $verification.evidence_url $record.proof_url) }}
+        {{ if and (not $conference) $verification.evidence_url (ne $verification.evidence_url $record.proof_url) }}
           <a class="journal-link" href="{{ $verification.evidence_url }}">{{ if eq $proofKind "external_checked" }}View checked Lean source{{ else if eq $record.kind "Journal article" }}View metadata source{{ else }}View evidence{{ end }} <span aria-hidden="true">↗</span></a>
         {{ end }}
         {{ with $verification.receipt_url }}
@@ -139,7 +148,7 @@
 
 {{ define "scripts" }}
   {{ $record := partial "research/entry.html" . }}
-  {{ if and $record.doi (eq $record.kind "Journal article") }}
+  {{ if and $record.doi (in (slice "Conference paper" "Journal article") $record.kind) }}
     <script defer src="/js/research-citation.js"></script>
   {{ end }}
 {{ end }}

@@ -1,0 +1,22 @@
+{
+  "10.4230/LIPIcs.SoCG.2025.2": {
+    "source_sha256": "b5fb41faa65f7f512b231494bf86bb5970a20c243282a63580805b88d261bfa4",
+    "summary": "Draw n > 2 simple closed curves in the plane so each pair crosses twice and no three meet. How many faces can have just two boundary arcs? The authors prove the sharp limit is 2n − 2. Their proof assigns two edges to each such face in a planar bipartite graph with 2n vertices. The graph’s edge bound then gives the result."
+  },
+  "10.4230/LIPIcs.SoCG.2025.8": {
+    "source_sha256": "d38033cfa715b8aeedc8f521c447c3ef04f31ba28f655f59b794b363bdd71daa",
+    "summary": "Place n + 1 points in convex position and join them by a tree of straight edges that never cross. A random flip deletes one edge and chooses a valid replacement. The authors show that this process approaches a uniform choice of tree in O(n⁸ log n) steps. They compare the flips with local changes to lattice paths called 2-Dyck paths."
+  },
+  "10.4230/LIPIcs.SoCG.2025.31": {
+    "source_sha256": "a02184d02915781c587ec351ddbece48d7a9d8a2bd2cfdfd56f2d0fdd946e1ca",
+    "summary": "How should one slide a convex polygon across another to maximize their shared area? Chan and Hair give a randomized algorithm that finds an optimal translation in expected time proportional to the total edge count. They group edges by slope so that testing candidate translations gets cheaper as the search narrows."
+  },
+  "10.4230/LIPIcs.SoCG.2025.43": {
+    "source_sha256": "d6ca2e4b2cfab428e7964e6855c932eec48f80f6c6d0c66705672f99ebee71a0",
+    "summary": "In the plane, take a locally finite set of points in general position that meets every closed half-plane. Draw every triangle whose circumcircle contains exactly one other point in its interior. The authors’ formula says that almost every location lies in exactly three such triangles. With empty circumcircles, the count drops to one, recovering the Delaunay triangulation."
+  },
+  "10.4230/LIPIcs.SoCG.2025.47": {
+    "source_sha256": "fdd77738f937723e76382c9aef1be300a0fa193800e75c3afa93e552d9842a66",
+    "summary": "Take a spherical triangulation whose edges follow shortest paths. Can its vertices move along their longitudes into the southern hemisphere without any face flipping? For fixed poles, Erickson and Howard show that an acyclic orientation of the dual graph under their rule guarantees such a motion. Their linear program gives a necessary and sufficient test."
+  }
+}

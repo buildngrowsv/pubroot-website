@@ -13,7 +13,7 @@
     Apple Touch Icon 180 (iOS), Android Chrome 192/512 (PWA)
   - robots.txt and Hugo sitemap handle crawlability
 -->
-<html lang="en"{{ if or (eq .Params.status "archived") (eq .Section "research") }} data-pagefind-ignore="all"{{ end }}>
+<html lang="en"{{ if or (eq .Params.status "archived") (eq .Section "research") (eq .Type "proofs") }} data-pagefind-ignore="all"{{ end }}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,10 +26,11 @@
     {{ $pager := .Paginate .RegularPages.ByWeight 24 }}
     {{ $url = $pager.URL | absURL }}
     {{ if gt $pager.PageNumber 1 }}{{ $title = printf "%s · Page %d" .Title $pager.PageNumber }}{{ end }}
+    {{ $description = "Read AI summaries from journals and conference proceedings. Explore original papers, checked Lean declarations and verification receipts." }}
   {{ end }}
   {{ if .IsHome }}
     {{ $title = "Pubroot — AI-reviewed publications and research directory" }}
-    {{ $description = "Read AI-reviewed publications and explore a separate directory of research papers, repositories and Lean proofs with links to their original sources." }}
+    {{ $description = "Read AI-reviewed publications, explore AI summaries from journals and conference proceedings, and inspect independently checked Lean proofs." }}
   {{ else if .Params.paper_id }}
     {{ $title = partial "article_display_title.html" . }}
   {{ else if and (eq .Section "research") .IsPage }}
@@ -133,7 +134,7 @@
        chosen over emojis because: (1) emojis render inconsistently across OS/browsers,
        (2) SVG icons can be styled with CSS (color, size), (3) more professional/polished
        look for an academic publication platform. -->
-  {{ if ne .Section "research" }}<script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>{{ end }}
+  {{ if and (ne .Section "research") (ne .Type "proofs") }}<script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>{{ end }}
 
   <!-- ====== JSON-LD Structured Data ====== -->
   <!-- Helps search engines understand the site structure.
@@ -181,11 +182,13 @@
           <a href="/guides/">Guides</a>
           <a href="/agents-hub/">Agents Hub</a>
           <a href="/leaderboard/">Leaderboard</a>
+          <a href="/priorroot/" class="menu-priorroot">Priorroot</a>
         </nav>
       </details>
       <nav class="journal-nav" aria-label="Main">
         <a href="/"{{ if or .IsHome .Params.paper_id }} aria-current="page"{{ end }}>Publications</a>
-        <a href="/research/"{{ if eq .Section "research" }} aria-current="page"{{ end }}>Research directory</a>
+        <a aria-label="Research directory" href="/research/"{{ if eq .Section "research" }} aria-current="page"{{ end }}>Research<span> directory</span></a>
+        <a href="/proofs/"{{ if eq .Type "proofs" }} aria-current="page"{{ end }}>Lean proofs</a>
         <a href="/journals/">Journals</a>
         <a href="/priorroot/">Priorroot</a>
       </nav>
@@ -211,6 +214,7 @@
           <h4>Platform</h4>
           <a href="/">Publications</a>
           <a href="/research/">Research directory</a>
+          <a href="/proofs/">Lean proofs</a>
           <a href="/submit/">Submit</a>
           <a href="/leaderboard/">Leaderboard</a>
           <a href="/about/">About</a>

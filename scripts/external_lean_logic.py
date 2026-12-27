@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import io
 import json
+import re
 import tempfile
 import zipfile
 from datetime import datetime, timezone
@@ -50,6 +51,65 @@ TARGETS = [
         "{Γ : $.Ctx}\n  {C : $.Formula} :\n  Nonempty ($.DerivT Γ C) ↔ Nonempty ($.Deriv Γ C)",
         STANDARD_AXIOMS,
     ),
+    (
+        "g3-context-monotonicity", "Specimen", "size_monotone", 253, None,
+        "Proof size under changes to a G3 context",
+        "In the membership-based calculus, every assumption in Γ must also occur in Δ. "
+        "Moving a derivation from Γ to Δ then preserves the number of rule applications above the leaves.",
+        "{Γ Δ : $.Ctx}\n  {C : $.Formula} (d : $.Deriv Γ C) (s : Γ ⊆ Δ) :\n"
+        "  ($.monotone d s).size = d.size",
+        ["propext"],
+    ),
+    (
+        "g3-general-identity", "Specimen", "initGen", 310, None,
+        "General identity from atomic initial sequents",
+        "The initial rule covers atoms. This proof transformer constructs a derivation of any formula A "
+        "that occurs among the assumptions, including compound formulas and falsity.",
+        "(A : $.Formula)\n  {Γ : $.Ctx} : A ∈ Γ → $.Deriv Γ A",
+        [],
+    ),
+    (
+        "g3-ex-falso", "Specimen", "explode", 326, None,
+        "Deriving any conclusion from falsity in G3",
+        "Given a derivation of falsity, this proof transformer constructs a derivation of any chosen "
+        "formula from the same assumptions. It works by recursion on the input derivation.",
+        "{Γ : $.Ctx}\n  {C : $.Formula} :\n  $.Deriv Γ $.Formula.bot →\n    $.Deriv Γ C",
+        STANDARD_AXIOMS,
+    ),
+    (
+        "g3-exchange-size", "TextbookG3ip", "sizeT_exchangeT", 194, None,
+        "Proof size under permutation of G3ip assumptions",
+        "In the textbook calculus, reordering the list of assumptions preserves every multiplicity. "
+        "The exchange construction keeps the conclusion and the number of rule applications above the leaves.",
+        "{Γ Δ : $.Ctx}\n  {C : $.Formula} (d : $.DerivT Γ C)\n"
+        "  (p : List.Perm Γ Δ) : ($.exchangeT d p).sizeT = d.sizeT",
+        ["propext"],
+    ),
+    (
+        "g3-disjunction-inversion", "TextbookG3ip", "invOr", 291, None,
+        "Inverting a disjunction among G3ip assumptions",
+        "A derivation of C from A or B together with Δ yields two derivations of C. "
+        "One uses A with Δ and the other uses B with Δ. The proof transformer certifies that "
+        "each derivation has size at most that of the original.",
+        "{A B : $.Formula}\n  {Γ : $.Ctx} {C : $.Formula}\n"
+        "  (d : $.DerivT Γ C) (Δ : $.Ctx) :\n"
+        "  List.Perm Γ (A.or B :: Δ) →\n    { p :\n"
+        "      $.DerivT (A :: Δ) C × $.DerivT (B :: Δ) C //\n"
+        "      p.fst.sizeT ≤ d.sizeT ∧ p.snd.sizeT ≤ d.sizeT }",
+        STANDARD_AXIOMS,
+    ),
+    (
+        "g3-bounded-contraction", "TextbookG3ip", "ctrInner", 460, None,
+        "Contraction without proof size growth in G3ip",
+        "Given a derivation of C of size at most n with two copies of X alongside Δ, "
+        "this proof transformer removes one copy of X. It returns a derivation of C "
+        "and a certificate that its size does not exceed the input size.",
+        "(n : Nat) {Γ : $.Ctx}\n  {C : $.Formula} (d : $.DerivT Γ C) :\n"
+        "  d.sizeT ≤ n →\n    (X : $.Formula) →\n"
+        "      (Δ : $.Ctx) →\n"
+        "        List.Perm Γ (X :: X :: Δ) → { r : $.DerivT (X :: Δ) C // r.sizeT ≤ d.sizeT }",
+        STANDARD_AXIOMS,
+    ),
 ]
 
 
@@ -70,6 +130,15 @@ def reviewed_sources():
                 raise ValueError("Unexpected module bytes: " + name)
             sources[name] = data
     return sources
+
+
+def declaration_kind(source, line, declaration):
+    """Match the exact declaration at the cited line, including simp theorems."""
+    header = source.decode().splitlines()[line - 1]
+    match = re.match(r"(?:@\[simp\] )?(theorem|def) " + re.escape(declaration) + r"\b", header)
+    if not match:
+        raise ValueError("Unexpected declaration location: " + declaration)
+    return "Proof transformer" if match[1] == "def" else "Theorem"
 
 
 def check_target(output, name, signature, axioms):
@@ -112,9 +181,10 @@ def verify(lean: Path):
             statement = name + ("" if body.startswith("\n") else " ") + body.replace("$", PREFIX)
             filename = f"{DIRECTORY}/{module}.lean"
             source = sources[filename]
-            if not source.decode().splitlines()[line - 1].startswith("theorem " + declaration):
-                raise ValueError("Unexpected declaration location: " + name)
-            checker = f"import {PREFIX}.{module}\n#check {name}\n#print axioms {name}\n"
+            kind = declaration_kind(source, line, declaration)
+            # Show the witness types inside subtypes, including the two output derivations in invOr.
+            checker = (f"import {PREFIX}.{module}\nset_option pp.funBinderTypes true\n"
+                       f"#check {name}\n#print axioms {name}\n")
             (work / "Check.lean").write_text(checker, encoding="utf-8")
             check_target(run(lean, work, "--json", "-j1", "-M1024", "Check.lean"), name, statement, axioms)
             checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
@@ -131,6 +201,8 @@ def verify(lean: Path):
                 "source_archive_sha256": ARCHIVE_SHA256,
                 "license_url": "/research-proof/g3-logic-LICENSE.txt",
             }
+            if kind == "Proof transformer":
+                evidence["declaration_kind"] = kind
             receipt = {
                 **evidence, "schema_version": 1, "status": "verified", "source": source_path,
                 "revision": UPSTREAM_REVISION, "authors": authors, "license": "Apache-2.0",
@@ -149,7 +221,8 @@ def verify(lean: Path):
                 "slug": slug, "title": title, "summary": summary, "authors": authors,
                 "organization": "The Unpingable Project", "topic": "Logic", "kind": "Formalization",
                 "source_type": "lean_project", "source_title": "Intuitionistic sequent calculus",
-                "source_url": f"{UPSTREAM}/LeanProofs/ProofTheory/README.md#L{readme_line}",
+                "source_url": (f"{UPSTREAM}/LeanProofs/ProofTheory/README.md#L{readme_line}"
+                               if readme_line else upstream_url),
                 "proof_url": upstream_url, "proof_path": filename, "revision": UPSTREAM_REVISION,
                 "published": "2026-09-25", "discovered_at": "2026-12-27", "verification": verification,
             })
@@ -182,7 +255,7 @@ def main():
                 raise ValueError(f"Receipt drift: {path}")
         elif path.read_bytes() != data:
             raise ValueError(f"Source or catalog drift: {path}")
-    print(f"Verified {len(TARGETS)} full theorem declarations across {len(MODULES)} upstream modules.")
+    print(f"Verified {len(TARGETS)} complete declarations across {len(MODULES)} upstream modules.")
 
 
 if __name__ == "__main__":

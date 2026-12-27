@@ -21,9 +21,11 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from urllib.robotparser import RobotFileParser
 
 if __package__:
+    from .research_directory_supplement import records as conference_records
     from .research_related import related
     from .research_directory_journals import NON_RESEARCH, entries as journal_entries
 else:
+    from research_directory_supplement import records as conference_records
     from research_related import related
     from research_directory_journals import NON_RESEARCH, entries as journal_entries
 
@@ -354,10 +356,16 @@ def external_lean(root, assets):
     folder = root / "research/external-lean"
     index = read_json(folder / "verified.json")
     require(index.get("version") == 1, "Invalid Lean index")
+    seen = set()
     for entry in index["items"]:
         slug = entry["slug"]
         require(SLUG.fullmatch(slug), "Invalid Lean slug")
         check = entry["verification"]
+        identity = (entry["revision"], check["declaration"])
+        require(identity not in seen, f"Duplicate checked declaration for {slug}")
+        seen.add(identity)
+        require(set(check["axioms"]) <= {"propext", "Classical.choice", "Quot.sound"},
+                f"Unexpected Lean axiom for {slug}")
         source = f"{slug}.lean"
         receipt_file = f"{slug}.json"
         proof = (folder / "sources" / source).read_bytes()
@@ -446,6 +454,9 @@ def collect(root, sources, snapshot):
             item["summary_by"] = "Pubroot AI"
         item["pubroot_journal_review"] = False
     items.extend(journals)
+    items.extend(conference_records(root, items))
+    dois = [item["doi"].casefold() for item in items if item.get("doi")]
+    require(len(set(dois)) == len(dois), "Duplicate directory DOI")
     print(f"Journal records: {len(journals)}. Held back: {dict(excluded)}.")
     require(len({item["slug"] for item in items}) == len(items), "Duplicate directory slug")
     require(len({item["source_url"] for item in items}) == len(items), "Duplicate directory source")
@@ -486,12 +497,18 @@ def build(root, sources, snapshot, *, internal_output=None, check=False):
     directory = theme / "content/research"
     index = encode({"version": 1, "items": items})
     pages = {}
-    for weight, item in enumerate(items, 1):
+    # Keep the original journal sequence starting at weight 27. Insert new
+    # discovery records ahead of it without rewriting every article on each crawl.
+    weight = 26 - sum(item["kind"] != "Journal article" for item in items)
+    for item in items:
+        weight += 1
+        # Hugo sorts zero-weight pages after all weighted pages.
+        page_weight = weight if weight > 0 else weight - 1
         slug = item["slug"]
         title = json.dumps(item["title"], ensure_ascii=False)
         thin = item.get("doi") and (item.get("summary_kind") != "editorial" or NON_RESEARCH.search(item["title"]))
         extra = "noindex: true\nsitemap:\n  disable: true\n" if thin else ""
-        pages[slug] = (f"---\ntitle: {title}\nslug: {slug}\nweight: {weight}\ntype: research\nresearch_id: {slug}\n{extra}---\n").encode()
+        pages[slug] = (f"---\ntitle: {title}\nslug: {slug}\nweight: {page_weight}\ntype: research\nresearch_id: {slug}\n{extra}---\n").encode()
     files = {theme / "static/research-proof" / name: data for name, data in assets.items()}
     files.update({directory / f"{slug}.md": page for slug, page in pages.items()})
     files[theme / "data/research_related.json"] = encode(related(

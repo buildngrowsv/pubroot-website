@@ -1,0 +1,40 @@
+{
+  "source_sha256": "d39c4a42094e3cb858bf2f5b414d89581a9141be71eed7af427bea6bbfeb0ad1",
+  "lean_version": "4.37.1",
+  "upstream_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean#L291",
+  "scope": "Lean checked LeanProofs.ProofTheory.MembershipG3.invOr in the original intuitionistic proof theory project. A derivation of C from A or B together with Δ yields two derivations of C. One uses A with Δ and the other uses B with Δ. The proof transformer certifies that each derivation has size at most that of the original.",
+  "dependency_count": 2,
+  "dependency_manifest_url": "/research-proof/g3-logic-manifest.json",
+  "dependency_manifest_sha256": "760c37e5dcedccc0799376e53aa8bf8b22849faebb6352d6c4534b7c862fa717",
+  "source_archive_url": "/research-proof/g3-logic-source.zip",
+  "source_archive_sha256": "7770d7fcebe92bce179334f93afcddb76d3b35dc02b0cfb9a236ea517eec6ed5",
+  "license_url": "/research-proof/g3-logic-LICENSE.txt",
+  "declaration_kind": "Proof transformer",
+  "schema_version": 1,
+  "status": "verified",
+  "source": "research/external-lean/sources/g3-disjunction-inversion.lean",
+  "revision": "0306ca4d96254ed9a30edaf4b07b77775a0a55d0",
+  "authors": [
+    "James Beck"
+  ],
+  "license": "Apache-2.0",
+  "upstream_license_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LICENSE",
+  "upstream_lean_version": "4.29.0",
+  "lean_build": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "checked_at": "2026-12-27T17:09:21Z",
+  "verifier": "scripts/external_lean_logic.py",
+  "declarations": [
+    {
+      "name": "LeanProofs.ProofTheory.MembershipG3.invOr",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "statement": "LeanProofs.ProofTheory.MembershipG3.invOr {A B : LeanProofs.ProofTheory.MembershipG3.Formula}\n  {Γ : LeanProofs.ProofTheory.MembershipG3.Ctx} {C : LeanProofs.ProofTheory.MembershipG3.Formula}\n  (d : LeanProofs.ProofTheory.MembershipG3.DerivT Γ C) (Δ : LeanProofs.ProofTheory.MembershipG3.Ctx) :\n  List.Perm Γ (A.or B :: Δ) →\n    { p :\n      LeanProofs.ProofTheory.MembershipG3.DerivT (A :: Δ) C × LeanProofs.ProofTheory.MembershipG3.DerivT (B :: Δ) C //\n      p.fst.sizeT ≤ d.sizeT ∧ p.snd.sizeT ≤ d.sizeT }",
+  "module_imports": [
+    "LeanProofs.ProofTheory.MembershipG3.Specimen"
+  ]
+}

@@ -1,6 +1,6 @@
 # Upstream Lean replays
 
-Each receipt covers one named theorem in an unchanged upstream file. The core batch uses the Lean 4.37.1 release matching the source revision. The book Ramsey project specifies Lean 4.35.0 upstream. The replay checks its unchanged source with Lean 4.37.1.
+Each receipt covers one named declaration in an unchanged upstream file. The core batch uses the Lean 4.37.1 release matching the source revision. The book Ramsey project specifies Lean 4.35.0 upstream. The replay checks its unchanged source with Lean 4.37.1.
 
 Use the official Lean 4.37.1 distribution on macOS, with its bundled Init libraries. Point the scripts at the binary directly.
 
@@ -12,13 +12,13 @@ python3 -B scripts/external_lean_logic.py --lean /absolute/path/to/bin/lean
 python3 -B -m unittest tests.test_external_lean tests.test_external_lean_logic
 ```
 
-Each script accepts only reviewed, pinned source bytes. It checks the toolchain version and build commit, compiles the original modules in a fresh private directory, and imports the resulting modules in a separate process to check each theorem’s stated type and all transitive axioms. The macOS sandbox denies networking and subprocess creation during compilation. A changed source, missing declaration, unexpected assumption, timeout or diagnostic fails the run.
+Each script accepts only reviewed, pinned source bytes. It checks the toolchain version and build commit, compiles the original modules in a fresh private directory, and imports the resulting modules in a separate process to check each declaration’s stated type and all transitive axioms. The macOS sandbox denies networking and subprocess creation during compilation. A changed source, missing declaration, unexpected assumption, timeout or diagnostic fails the run.
 
 The default commands compare the current results to the stored evidence, allowing the check timestamp and platform string to vary. Use `--write` only to regenerate the evidence for a fresh successful run. A catalogue build validates receipts without running Lean.
 
 ## Sources
 
-- James Beck’s [intuitionistic sequent calculus](https://github.com/unpingable/lean/tree/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3) uses Apache 2.0. The two modules in `g3-logic/` target Lean 4.29.0 upstream. The Lean 4.37.1 replay checks cut admissibility, consistency, the disjunction property for closed proofs and derivability equivalence between the membership and textbook calculi. Each receipt states the exact theorem and its axioms.
+- James Beck’s [intuitionistic sequent calculus](https://github.com/unpingable/lean/tree/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3) uses Apache 2.0. The two modules in `g3-logic/` target Lean 4.29.0 upstream. The Lean 4.37.1 replay checks cut admissibility, consistency, the disjunction property for closed proofs and derivability equivalence between the membership and textbook calculi. The replay also checks two theorems on proof size under changes of context and permutation, plus four proof-producing definitions for identity, explosion, disjunction inversion and contraction. These definitions construct derivations and are labeled as proof transformers. Each receipt states the type and transitive axioms observed under Lean 4.37.1. The upstream toolchain may report different dependencies.
 
 - Naoya Yamashita’s [Pekopuzzle project](https://github.com/conao3/lean-pekopuzzle/tree/6b774b3ba466d78ded674434e1223b6b1933f918) is licensed under Apache 2.0. The five-module source archive and manifest are in `star-battle/`. The replay uses Lean 4.37.1 against the unchanged project sources targeting 4.35.0. It checks deduction soundness, uniqueness when the solver returns a candidate, contradiction and a four-by-four counterexample. The uniqueness theorem applies only when the solver returns a solution. The `--write` option for this replay writes the separate batch in `star-battle/verified.json` and updates its source and receipt files.
 

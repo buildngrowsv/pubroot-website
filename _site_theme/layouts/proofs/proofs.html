@@ -1,0 +1,79 @@
+{{ define "title" }}{{ .Title }} | Pubroot{{ end }}
+
+{{ define "metadata" }}
+  <link rel="alternate" type="application/json" href="/research-index.json" title="Research directory">
+  {{ $proofs := partialCached "research/external_proofs.html" . }}
+  {{ $items := slice }}
+  {{ range $index, $proof := $proofs }}
+    {{ $url := printf "research/%s/" $proof.slug | absURL }}
+    {{ $items = $items | append (dict "@type" "ListItem" "position" (add $index 1) "name" $proof.title "url" $url) }}
+  {{ end }}
+  {{ $list := dict "@type" "ItemList" "numberOfItems" (len $items) "itemListElement" $items }}
+  {{ $page := dict "@context" "https://schema.org" "@type" "CollectionPage" "name" .Title "url" .Permalink "description" .Description "mainEntity" $list }}
+  <script type="application/ld+json">{{ $page | jsonify | safeJS }}</script>
+{{ end }}
+
+{{ define "main" }}
+  {{ $proofs := partialCached "research/external_proofs.html" . }}
+  {{ $topics := sort (uniq (apply $proofs "index" "." "topic")) }}
+  <div class="container proof-index">
+    <header class="proof-intro">
+      <div>
+        <h1>Checked Lean proofs</h1>
+        <p>Pubroot independently replayed {{ len $proofs }} declarations from external projects. Each check covers the named declaration and its dependencies. Open a receipt to inspect the exact statement and assumptions.</p>
+      </div>
+      <aside class="proof-method">
+        <details>
+          <summary>How to read the checks</summary>
+          <p>Pubroot compiled the pinned source files in isolation and checked each declaration’s type and transitive axioms. The receipts record the Lean version and source hashes. Journal peer review is a separate process.</p>
+        </details>
+        <details>
+          <summary>What do the axioms mean?</summary>
+          <p>Lean reports the assumptions used by a declaration and everything it depends on. An empty list means Lean found no axiom dependencies.</p>
+          <dl>
+            <dt><code>propext</code></dt>
+            <dd>Logically equivalent propositions are equal.</dd>
+            <dt><code>Classical.choice</code></dt>
+            <dd>One can choose an element from any nonempty type.</dd>
+            <dt><code>Quot.sound</code></dt>
+            <dd>Related elements have equal images in the quotient.</dd>
+          </dl>
+        </details>
+        <a class="journal-link" href="/research-index.json">Research index (JSON) <span aria-hidden="true">↗</span></a>
+      </aside>
+    </header>
+    <nav class="proof-topics" aria-label="Jump to a proof topic">
+      {{ range $topics }}
+        <a href="#topic-{{ . | anchorize }}">{{ . }} <span>{{ len (where $proofs "topic" .) }}</span></a>
+      {{ end }}
+    </nav>
+    {{ range $topics }}
+      <section class="proof-topic" aria-labelledby="topic-{{ . | anchorize }}">
+        <h2 id="topic-{{ . | anchorize }}">{{ . }}</h2>
+        {{ range where $proofs "topic" . }}
+          {{ $check := .verification }}
+          <article class="proof-entry" id="proof-{{ .slug }}">
+            <div>
+              <h3><a href="/research/{{ .slug }}/">{{ .title }}</a></h3>
+              <p class="research-byline">{{ partial "research/byline.html" . }}</p>
+              <p class="proof-scope">{{ .summary | default $check.scope }}</p>
+            </div>
+            <div class="proof-evidence">
+              <p class="research-meta">
+                <span>Lean {{ $check.lean_version }}</span>
+                {{ with $check.declaration_kind }}<span>{{ . | humanize }}</span>{{ end }}
+              </p>
+              <code class="proof-name">{{ $check.declaration }}</code>
+              <p>{{ if $check.axioms }}Axioms {{ delimit $check.axioms ", " }}{{ else }}No axiom dependencies{{ end }}</p>
+              <div class="proof-actions">
+                <a class="journal-link" href="{{ $check.receipt_url }}" aria-label="Receipt for {{ .title }}">Receipt (JSON) <span aria-hidden="true">↗</span></a>
+                <a class="journal-link" href="{{ $check.evidence_url }}" aria-label="Checked source for {{ .title }}">Checked source <span aria-hidden="true">↗</span></a>
+                <a class="journal-link" href="/research/{{ .slug }}/#proof" aria-label="Evidence for {{ .title }}">Details <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </article>
+        {{ end }}
+      </section>
+    {{ end }}
+  </div>
+{{ end }}

@@ -230,6 +230,24 @@ describe("MCP protocol", () => {
     for (const [, options] of fetchMock.mock.calls) expect(options.cf.cacheTtl).toBe(60);
   });
 
+  it("matches exact Lean names and transitive axioms only for checked primary declarations", async () => {
+    const search = async (args: Record<string, unknown>) => (await call("search_external_research", args)).structuredContent;
+    const declaration = "LeanProofs.ProofTheory.MembershipG3.consistency";
+    expect((await search({ declaration, axiom: "none" })).results[0].slug).toBe("g3-consistency");
+    expect((await search({ declaration: declaration.toLowerCase() })).total).toBe(0);
+    expect((await search({ declaration, axiom: "propext" })).total).toBe(0);
+    expect((await search({ axiom: "none", proof_scope: "related" })).total).toBe(0);
+    expect((await search({ axiom: "Classical.choice", proof_scope: "external_checked" })).total).toBeGreaterThan(0);
+  });
+
+  it("finds conference papers by DOI without assigning proof status", async () => {
+    const query = "https://doi.org/10.4230/lipics.socg.2025.2";
+    const out = (await call("search_external_research", { query })).structuredContent;
+    expect(out.total).toBe(1);
+    expect(out.results[0].kind).toBe("Conference paper");
+    expect(out.results[0].verification.status).toBe("not_checked");
+  });
+
   it("paginates research and reports only the selected check scope", async () => {
     const args = { organization: "lean fro", proof_scope: "external_checked", limit: 2 };
     const first = (await call("search_external_research", args)).structuredContent;

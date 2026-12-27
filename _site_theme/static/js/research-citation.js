@@ -1,5 +1,5 @@
 // Build exports from the source metadata already visible on the record page.
-function originalCitations({ title, authors, journal, date, volume, issue, doi }) {
+function originalCitations({ title, authors, journal, date, volume, issue, doi, conference, publisher, pages }) {
   const year = date.slice(0, 4)
   const url = 'https://doi.org/' + doi
   const key = 'doi-' + doi.replace(/[^a-z0-9]+/gi, '-')
@@ -10,7 +10,9 @@ function originalCitations({ title, authors, journal, date, volume, issue, doi }
     return '\\' + character
   })
   const fields = [
-    ['title', title], ['author', authors.join(' and ')], ['journal', journal],
+    ['title', title], ['author', authors.join(' and ')],
+    ['journal', conference ? '' : journal], ['booktitle', conference], ['publisher', publisher],
+    ['pages', pages?.replace('–', '--')],
     ['year', year], ['volume', volume], ['number', issue], ['doi', doi], ['url', url]
   ]
   const bib = fields.filter(([, value]) => value)
@@ -27,14 +29,16 @@ function originalCitations({ title, authors, journal, date, volume, issue, doi }
     }
     return words.length ? family.join(' ') + ', ' + words.join(' ') : family[0]
   }
+  const [firstPage, lastPage] = pages?.split('–') || []
   const lines = [
-    ['TY', 'JOUR'], ['TI', title], ...authors.map(author => ['AU', risName(author)]),
-    ['JO', journal], ['PY', year], ['DA', date.replaceAll('-', '/')],
+    ['TY', conference ? 'CONF' : 'JOUR'], ['TI', title], ...authors.map(author => ['AU', risName(author)]),
+    ['JO', conference ? '' : journal], ['T2', conference], ['PB', publisher],
+    ['SP', firstPage], ['EP', lastPage], ['PY', year], ['DA', date.replaceAll('-', '/')],
     ['VL', volume], ['IS', issue], ['DO', doi], ['UR', url]
   ]
   const ris = lines.filter(([, value]) => value).map(([tag, value]) => tag + '  - ' + value)
   return {
-    bib: '@article{' + key + ',\n' + bib.join(',\n') + '\n}\n',
+    bib: (conference ? '@inproceedings{' : '@article{') + key + ',\n' + bib.join(',\n') + '\n}\n',
     ris: ris.join('\r\n') + '\r\nER  - \r\n'
   }
 }
@@ -48,6 +52,9 @@ if (citation) {
     title: read('h1'),
     authors: Array.from(source.querySelectorAll('[data-author]'), node => node.textContent.trim()),
     journal: read('[data-organization]'),
+    conference: read('[data-conference]'),
+    publisher: read('[data-publisher]'),
+    pages: read('[data-pages]'),
     date: source.querySelector('.record-source time')?.dateTime || '',
     volume: read('[data-volume]'),
     issue: read('[data-issue]'),

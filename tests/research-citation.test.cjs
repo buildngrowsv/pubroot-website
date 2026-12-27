@@ -49,3 +49,19 @@ test('protects mathematical titles and preserves particles and diacritics', () =
   assert(!bib.includes('number ='))
   assert(!ris.includes('IS  -'))
 })
+
+test('conference citations identify the proceedings, publisher and page range', () => {
+  const records = items.filter(row => row.kind === 'Conference paper')
+  assert(records.length > 0)
+  for (const row of records) {
+    const { bib, ris } = originalCitations({ ...row, date: row.published, journal: row.organization })
+    assert.match(bib, /^@inproceedings\{/)
+    assert(bib.includes('booktitle = {' + row.conference + '}'))
+    assert(bib.includes('publisher = {' + row.publisher + '}'))
+    assert(bib.includes('pages = {' + row.pages.replace('–', '--') + '}'))
+    assert(!bib.includes('journal ='))
+    assert(ris.startsWith('TY  - CONF\r\n'))
+    assert(ris.includes('T2  - ' + row.conference))
+    assert(ris.includes('DO  - ' + row.doi))
+  }
+})

@@ -98,14 +98,14 @@ const READ_ONLY = {
   openWorldHint: false,
 } as const;
 
-const RESEARCH_SCOPE = "For journal briefs, authors and publication dates describe the original article. Pubroot AI wrote the summary. No Pubroot journal review applies. Verification covers only the stated scope."
+const RESEARCH_SCOPE = "For journal and conference briefs, authors and publication dates describe the original article. Pubroot AI wrote the summary. No Pubroot journal review applies. Verification covers only the stated scope."
 const RESEARCH_READ_ONLY = { ...READ_ONLY, openWorldHint: true } as const;
 
 export const TOOL_DEFINITIONS = [
   {
     name: "search_external_research",
     title: "Search external research",
-    description: "Search public sources, named Lean declarations and Pubroot demonstrations. Journal briefs credit original authors separately from AI summaries. Each result includes attribution and proof scope. Use next_offset for the next page, and get_research_evidence for a full receipt.",
+    description: "Search public sources, named Lean declarations and Pubroot demonstrations. Journal and conference briefs credit original authors separately from AI summaries. Each result includes attribution and proof scope. Use next_offset for the next page, and get_research_evidence for a full receipt.",
     inputSchema: {
       type: "object",
       properties: {
@@ -115,6 +115,8 @@ export const TOOL_DEFINITIONS = [
         organization: { type: "string", maxLength: LIMITS.short },
         kind: { type: "string", maxLength: LIMITS.short },
         verification: { type: "string", description: "Primary status: source_reported, not_checked, pubroot_checked or failed." },
+        declaration: { type: "string", maxLength: LIMITS.short, description: "Exact case-sensitive qualified Lean name of a checked primary declaration." },
+        axiom: { type: "string", maxLength: LIMITS.short, description: "Exact Lean axiom name, or none for checked primary declarations with no axioms." },
         proof_scope: { type: "string", description: "external_checked, demonstration, related, source_reported, not_checked or failed. Related checks leave the main result unchecked." },
         offset: { type: "integer", minimum: 0, default: 0 },
         limit: { type: "integer", minimum: 1, maximum: 50, default: 10 },
@@ -375,6 +377,8 @@ async function searchExternalResearch(env: Env, args: Args) {
   const query = filter("query").split(/\s+/).filter(Boolean);
   const doi = query.length === 1 ? query[0].match(/^(?:https?:\/\/doi\.org\/)?(10\.\d{4,9}\/\S+)$/)?.[1] : undefined;
   const author = filter("author"), topic = filter("topic"), organization = filter("organization");
+  const declaration = str(args, "declaration", "", LIMITS.short).trim();
+  const axiom = str(args, "axiom", "", LIMITS.short).trim();
   const kind = filter("kind"), status = filter("verification"), scope = filter("proof_scope");
   const limit = Math.min(50, Math.max(1, Math.trunc(num(args, "limit", 10))));
   const offset = Math.max(0, Math.trunc(num(args, "offset", 0)));
@@ -385,9 +389,16 @@ async function searchExternalResearch(env: Env, args: Args) {
       if (kind && normalizeResearch(item.kind) !== kind) return false;
       if (status && item.verification.status !== status) return false;
       if (scope && proofScope(item) !== scope) return false;
+      if (declaration || axiom) {
+        const check = item.verification;
+        if (check.status !== "pubroot_checked" || !check.declaration) return false;
+        if (declaration && check.declaration !== declaration) return false;
+        const axioms = check.axioms ?? (item.source_type === "pubroot" ? [] : undefined);
+        if (axiom && (!axioms || (axiom === "none" ? axioms.length !== 0 : !axioms.includes(axiom)))) return false;
+      }
       if (author && !item.authors.some(name => normalizeResearch(name).includes(author))) return false;
       if (!query.length) return true;
-      if (doi) return item.doi === doi;
+      if (doi) return item.doi?.toLowerCase() === doi;
       const text = normalizeResearch([
         item.title, item.summary, item.source_excerpt, item.organization, item.topic, item.kind, item.slug,
         item.source_title, item.source_url, item.proof_path, item.verification.declaration,

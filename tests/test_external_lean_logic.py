@@ -12,8 +12,11 @@ class G3Evidence(unittest.TestCase):
         source = logic.reviewed_sources()
         self.assertEqual(len(source), 2)
         rows = json.loads((logic.PROJECT / "verified.json").read_bytes())["items"]
-        self.assertEqual(len(rows), 4)
-        self.assertEqual(len({row["source_url"] for row in rows}), 4)
+        self.assertEqual([row["slug"] for row in rows], [target[0] for target in logic.TARGETS])
+        self.assertEqual(len({row["source_url"] for row in rows}), len(rows))
+        self.assertEqual(len({row["verification"]["declaration"] for row in rows}), len(rows))
+        index = json.loads((logic.BASE / "verified.json").read_bytes())["items"]
+        self.assertEqual([row for row in index if row["revision"] == logic.UPSTREAM_REVISION], rows)
         for row in rows:
             check = row["verification"]
             receipt = json.loads((logic.PUBLIC / Path(check["receipt_url"]).name).read_bytes())
@@ -24,6 +27,21 @@ class G3Evidence(unittest.TestCase):
             self.assertEqual(receipt["revision"], row["revision"])
             self.assertEqual(receipt["upstream_url"], row["proof_url"])
             self.assertEqual(receipt["declarations"], [{"name": check["declaration"], "axioms": check["axioms"]}])
+            line = int(row["proof_url"].split("#L")[1])
+            kind = logic.declaration_kind(data, line, check["declaration"].split(".")[-1])
+            self.assertEqual(check.get("declaration_kind", "Theorem"), kind)
+            self.assertEqual(receipt.get("declaration_kind", "Theorem"), kind)
+            self.assertTrue(receipt["statement"].startswith(check["declaration"] + " ") or
+                            receipt["statement"].startswith(check["declaration"] + "\n"))
+
+    def test_transformer_witness_types_and_exact_declaration(self):
+        for slug, witness in [("g3-disjunction-inversion", "DerivT (B :: Δ) C"),
+                              ("g3-bounded-contraction", "DerivT (X :: Δ) C")]:
+            receipt = json.loads((logic.BASE / "receipts" / (slug + ".json")).read_bytes())
+            self.assertIn(witness, receipt["statement"])
+            self.assertIn("≤ d.sizeT", receipt["statement"])
+        with self.assertRaisesRegex(ValueError, "Unexpected declaration location"):
+            logic.declaration_kind(b"def invOrExtra : True := trivial", 1, "invOr")
 
     def test_reject_unexpected_assumption(self):
         def diagnostic(data):

@@ -2,7 +2,7 @@
 <article class="research-row">
   <div class="research-meta">
     <a href="/research/?topic={{ .topic | urlquery }}">{{ .topic }}</a>
-    <span>{{ if .summary_by }}AI summary{{ else }}{{ .kind }}{{ end }}</span>
+    <span>{{ if .summary_by }}AI summary · {{ .kind }}{{ else }}{{ .kind }}{{ end }}</span>
     {{ with .published }}<time datetime="{{ . }}">{{ . }}</time>{{ end }}
   </div>
   <h2><a href="/research/{{ .slug }}/">{{ .title }}</a></h2>

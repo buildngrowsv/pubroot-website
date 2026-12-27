@@ -114,3 +114,22 @@ def test_external_declaration_and_paginated_search():
         for field in ("revision", "upstream_url", "source_sha256", "authors", "declarations", "scope"):
             fetch.side_effect = [directory, {**receipt, field: "mismatch"}]
             assert "error" in server.get_research_evidence(record["slug"])
+
+
+def test_exact_primary_declarations_and_axioms():
+    search = server.search_external_research
+    name = "LeanProofs.ProofTheory.MembershipG3.consistency"
+    assert [row["slug"] for row in search(declaration=name, axiom="none")["results"]] == ["g3-consistency"]
+    assert search(declaration=name.lower())["total"] == 0
+    assert search(declaration=name, axiom="propext")["total"] == 0
+    assert search(axiom="none", proof_scope="related")["total"] == 0
+    assert search(axiom="Classical.choice", proof_scope="external_checked")["total"] > 0
+
+
+def test_conference_doi_and_scope():
+    page = server.search_external_research(query="https://doi.org/10.4230/lipics.socg.2025.2")
+    assert page["total"] == 1
+    item = page["results"][0]
+    assert item["kind"] == "Conference paper"
+    assert item["verification"]["status"] == "not_checked"
+    assert "receipt" not in server.get_research_evidence(item["slug"])

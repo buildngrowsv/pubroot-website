@@ -112,12 +112,13 @@ class ResearchDirectoryTest(unittest.TestCase):
         snapshot = directory.read_json(root / "research/snapshot.json")
         with TemporaryDirectory() as tmp:
             destination = Path(tmp)
+            copytree(root / "research/supplement", destination / "research/supplement")
             copytree(root / "research/external-lean", destination / "research/external-lean")
             if (root / "research/editorial").is_dir():
                 copytree(root / "research/editorial", destination / "research/editorial")
             for asset in (root / "_site_theme/static/research-proof").iterdir():
                 directory.write(destination / "_site_theme/static/research-proof" / asset.name, asset.read_bytes())
-            for file in ["research/lean/NaturalSums.lean", "research/receipts/natural-sums.json",
+            for file in ["agent-index.json", "research/lean/NaturalSums.lean", "research/receipts/natural-sums.json",
                          "research/journals.json", "research/journal-notes.json", "research/editorial.json",
                          "research/first-1000.json",
                          "research/lean/HypercubeSquare.lean", "research/receipts/hypercube-square.json",
@@ -134,7 +135,7 @@ class ResearchDirectoryTest(unittest.TestCase):
             for item in items:
                 page = "_site_theme/content/research/" + item["slug"] + ".md"
                 self.assertEqual((destination / page).read_bytes(), (root / page).read_bytes())
-                if item["source_type"] in ("github", "paper") and item["kind"] != "Journal article":
+                if item["source_type"] in ("github", "paper") and item["kind"] not in ("Journal article", "Conference paper"):
                     self.assertIn(item["revision"], item["proof_url"])
                     self.assertNotEqual(item["verification"]["status"], "pubroot_checked")
                     self.assertFalse(item["verification"]["receipt_url"])

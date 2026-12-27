@@ -355,7 +355,7 @@ def _research_receipt(check: dict, proof_path: str, revision: str, upstream: str
     return receipt
 
 
-_RESEARCH_SCOPE = "For journal briefs, authors and publication dates describe the original article. Pubroot AI wrote the summary. No Pubroot journal review applies. Verification covers only the stated scope."
+_RESEARCH_SCOPE = "For journal and conference briefs, authors and publication dates describe the original article. Pubroot AI wrote the summary. No Pubroot journal review applies. Verification covers only the stated scope."
 _RESEARCH_READ_ONLY = mcp_types.ToolAnnotations(
     read_only_hint=True, open_world_hint=True, destructive_hint=False, idempotent_hint=True
 )
@@ -383,17 +383,22 @@ def search_external_research(
     offset: int = 0,
     organization: str = "",
     proof_scope: str = "",
+    declaration: str = "",
+    axiom: str = "",
 ) -> dict:
     """Find public sources, external Lean declarations and Pubroot demonstrations.
 
-    Journal briefs credit the original authors and identify the AI summary separately.
+    Journal and conference briefs credit the original authors and identify the AI summary separately.
     Match all search terms across titles, summaries, authors, sources and topics.
     Use exact topic, organization, kind and verification (source_reported,
     not_checked, pubroot_checked, failed), or part of an author name.
     Filter proof_scope by external_checked, demonstration, related, source_reported,
     not_checked or failed. A related check leaves the main result unchecked.
+    For checked primary proofs, match an exact case-sensitive Lean declaration
+    or axiom name. Use axiom="none" for no axioms.
     Use next_offset for pagination and get_research_evidence for the full receipt.
     """
+    declaration, axiom = declaration.strip(), axiom.strip()
     terms = _research_text(query).split()
     doi = re.fullmatch(r"(?:https?://doi\.org/)?(10\.\d{4,9}/\S+)", terms[0]) if len(terms) == 1 else None
     author = _research_text(author.strip())
@@ -414,16 +419,25 @@ def search_external_research(
                 continue
             if proof_scope and _research_scope(item) != proof_scope:
                 continue
+            if declaration or axiom:
+                check = item["verification"]
+                if check["status"] != "pubroot_checked" or not check.get("declaration"):
+                    continue
+                if declaration and check["declaration"] != declaration:
+                    continue
+                axioms = check.get("axioms", [] if item["source_type"] == "pubroot" else None)
+                if axiom and (axioms is None or (axioms != [] if axiom == "none" else axiom not in axioms)):
+                    continue
             if author and not any(author in _research_text(name) for name in item["authors"]):
                 continue
             if doi:
-                if item.get("doi") != doi.group(1):
+                if item.get("doi", "").casefold() != doi.group(1):
                     continue
             elif terms:
                 text = _research_text(" ".join([
                     item["title"], item["summary"], item.get("source_excerpt", ""), item["topic"], item["organization"],
                     item["kind"], item["slug"], item["source_title"], item["source_url"],
-                    item["proof_path"], item["verification"].get("declaration", ""), item.get("doi", ""),
+                    item.get("proof_path", ""), item["verification"].get("declaration", ""), item.get("doi", ""),
                     *item.get("keywords", []), *item["authors"]
                 ]))
                 if not all(term in text for term in terms):

@@ -668,6 +668,248 @@
         "evidence_url": "/research-proof/g3-derivability-equivalence.lean",
         "receipt_url": "/research-proof/g3-derivability-equivalence.json"
       }
+    },
+    {
+      "slug": "g3-context-monotonicity",
+      "title": "Proof size under changes to a G3 context",
+      "summary": "In the membership-based calculus, every assumption in Γ must also occur in Δ. Moving a derivation from Γ to Δ then preserves the number of rule applications above the leaves.",
+      "authors": [
+        "James Beck"
+      ],
+      "organization": "The Unpingable Project",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Intuitionistic sequent calculus",
+      "source_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L253",
+      "proof_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L253",
+      "proof_path": "LeanProofs/ProofTheory/MembershipG3/Specimen.lean",
+      "revision": "0306ca4d96254ed9a30edaf4b07b77775a0a55d0",
+      "published": "2026-09-25",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "b03b3c3deb33b2907d2c7372a608d3a210574c2a41e600c1634c669b2b239fcf",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L253",
+        "scope": "Lean checked LeanProofs.ProofTheory.MembershipG3.size_monotone in the original intuitionistic proof theory project. In the membership-based calculus, every assumption in Γ must also occur in Δ. Moving a derivation from Γ to Δ then preserves the number of rule applications above the leaves.",
+        "dependency_count": 2,
+        "dependency_manifest_url": "/research-proof/g3-logic-manifest.json",
+        "dependency_manifest_sha256": "760c37e5dcedccc0799376e53aa8bf8b22849faebb6352d6c4534b7c862fa717",
+        "source_archive_url": "/research-proof/g3-logic-source.zip",
+        "source_archive_sha256": "7770d7fcebe92bce179334f93afcddb76d3b35dc02b0cfb9a236ea517eec6ed5",
+        "license_url": "/research-proof/g3-logic-LICENSE.txt",
+        "status": "pubroot_checked",
+        "declaration": "LeanProofs.ProofTheory.MembershipG3.size_monotone",
+        "axioms": [
+          "propext"
+        ],
+        "source_path": "research/external-lean/sources/g3-context-monotonicity.lean",
+        "evidence_url": "/research-proof/g3-context-monotonicity.lean",
+        "receipt_url": "/research-proof/g3-context-monotonicity.json"
+      }
+    },
+    {
+      "slug": "g3-general-identity",
+      "title": "General identity from atomic initial sequents",
+      "summary": "The initial rule covers atoms. This proof transformer constructs a derivation of any formula A that occurs among the assumptions, including compound formulas and falsity.",
+      "authors": [
+        "James Beck"
+      ],
+      "organization": "The Unpingable Project",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Intuitionistic sequent calculus",
+      "source_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L310",
+      "proof_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L310",
+      "proof_path": "LeanProofs/ProofTheory/MembershipG3/Specimen.lean",
+      "revision": "0306ca4d96254ed9a30edaf4b07b77775a0a55d0",
+      "published": "2026-09-25",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "b03b3c3deb33b2907d2c7372a608d3a210574c2a41e600c1634c669b2b239fcf",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L310",
+        "scope": "Lean checked LeanProofs.ProofTheory.MembershipG3.initGen in the original intuitionistic proof theory project. The initial rule covers atoms. This proof transformer constructs a derivation of any formula A that occurs among the assumptions, including compound formulas and falsity.",
+        "dependency_count": 2,
+        "dependency_manifest_url": "/research-proof/g3-logic-manifest.json",
+        "dependency_manifest_sha256": "760c37e5dcedccc0799376e53aa8bf8b22849faebb6352d6c4534b7c862fa717",
+        "source_archive_url": "/research-proof/g3-logic-source.zip",
+        "source_archive_sha256": "7770d7fcebe92bce179334f93afcddb76d3b35dc02b0cfb9a236ea517eec6ed5",
+        "license_url": "/research-proof/g3-logic-LICENSE.txt",
+        "declaration_kind": "Proof transformer",
+        "status": "pubroot_checked",
+        "declaration": "LeanProofs.ProofTheory.MembershipG3.initGen",
+        "axioms": [],
+        "source_path": "research/external-lean/sources/g3-general-identity.lean",
+        "evidence_url": "/research-proof/g3-general-identity.lean",
+        "receipt_url": "/research-proof/g3-general-identity.json"
+      }
+    },
+    {
+      "slug": "g3-ex-falso",
+      "title": "Deriving any conclusion from falsity in G3",
+      "summary": "Given a derivation of falsity, this proof transformer constructs a derivation of any chosen formula from the same assumptions. It works by recursion on the input derivation.",
+      "authors": [
+        "James Beck"
+      ],
+      "organization": "The Unpingable Project",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Intuitionistic sequent calculus",
+      "source_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L326",
+      "proof_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L326",
+      "proof_path": "LeanProofs/ProofTheory/MembershipG3/Specimen.lean",
+      "revision": "0306ca4d96254ed9a30edaf4b07b77775a0a55d0",
+      "published": "2026-09-25",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "b03b3c3deb33b2907d2c7372a608d3a210574c2a41e600c1634c669b2b239fcf",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/Specimen.lean#L326",
+        "scope": "Lean checked LeanProofs.ProofTheory.MembershipG3.explode in the original intuitionistic proof theory project. Given a derivation of falsity, this proof transformer constructs a derivation of any chosen formula from the same assumptions. It works by recursion on the input derivation.",
+        "dependency_count": 2,
+        "dependency_manifest_url": "/research-proof/g3-logic-manifest.json",
+        "dependency_manifest_sha256": "760c37e5dcedccc0799376e53aa8bf8b22849faebb6352d6c4534b7c862fa717",
+        "source_archive_url": "/research-proof/g3-logic-source.zip",
+        "source_archive_sha256": "7770d7fcebe92bce179334f93afcddb76d3b35dc02b0cfb9a236ea517eec6ed5",
+        "license_url": "/research-proof/g3-logic-LICENSE.txt",
+        "declaration_kind": "Proof transformer",
+        "status": "pubroot_checked",
+        "declaration": "LeanProofs.ProofTheory.MembershipG3.explode",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "source_path": "research/external-lean/sources/g3-ex-falso.lean",
+        "evidence_url": "/research-proof/g3-ex-falso.lean",
+        "receipt_url": "/research-proof/g3-ex-falso.json"
+      }
+    },
+    {
+      "slug": "g3-exchange-size",
+      "title": "Proof size under permutation of G3ip assumptions",
+      "summary": "In the textbook calculus, reordering the list of assumptions preserves every multiplicity. The exchange construction keeps the conclusion and the number of rule applications above the leaves.",
+      "authors": [
+        "James Beck"
+      ],
+      "organization": "The Unpingable Project",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Intuitionistic sequent calculus",
+      "source_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean#L194",
+      "proof_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean#L194",
+      "proof_path": "LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean",
+      "revision": "0306ca4d96254ed9a30edaf4b07b77775a0a55d0",
+      "published": "2026-09-25",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "d39c4a42094e3cb858bf2f5b414d89581a9141be71eed7af427bea6bbfeb0ad1",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean#L194",
+        "scope": "Lean checked LeanProofs.ProofTheory.MembershipG3.sizeT_exchangeT in the original intuitionistic proof theory project. In the textbook calculus, reordering the list of assumptions preserves every multiplicity. The exchange construction keeps the conclusion and the number of rule applications above the leaves.",
+        "dependency_count": 2,
+        "dependency_manifest_url": "/research-proof/g3-logic-manifest.json",
+        "dependency_manifest_sha256": "760c37e5dcedccc0799376e53aa8bf8b22849faebb6352d6c4534b7c862fa717",
+        "source_archive_url": "/research-proof/g3-logic-source.zip",
+        "source_archive_sha256": "7770d7fcebe92bce179334f93afcddb76d3b35dc02b0cfb9a236ea517eec6ed5",
+        "license_url": "/research-proof/g3-logic-LICENSE.txt",
+        "status": "pubroot_checked",
+        "declaration": "LeanProofs.ProofTheory.MembershipG3.sizeT_exchangeT",
+        "axioms": [
+          "propext"
+        ],
+        "source_path": "research/external-lean/sources/g3-exchange-size.lean",
+        "evidence_url": "/research-proof/g3-exchange-size.lean",
+        "receipt_url": "/research-proof/g3-exchange-size.json"
+      }
+    },
+    {
+      "slug": "g3-disjunction-inversion",
+      "title": "Inverting a disjunction among G3ip assumptions",
+      "summary": "A derivation of C from A or B together with Δ yields two derivations of C. One uses A with Δ and the other uses B with Δ. The proof transformer certifies that each derivation has size at most that of the original.",
+      "authors": [
+        "James Beck"
+      ],
+      "organization": "The Unpingable Project",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Intuitionistic sequent calculus",
+      "source_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean#L291",
+      "proof_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean#L291",
+      "proof_path": "LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean",
+      "revision": "0306ca4d96254ed9a30edaf4b07b77775a0a55d0",
+      "published": "2026-09-25",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "d39c4a42094e3cb858bf2f5b414d89581a9141be71eed7af427bea6bbfeb0ad1",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean#L291",
+        "scope": "Lean checked LeanProofs.ProofTheory.MembershipG3.invOr in the original intuitionistic proof theory project. A derivation of C from A or B together with Δ yields two derivations of C. One uses A with Δ and the other uses B with Δ. The proof transformer certifies that each derivation has size at most that of the original.",
+        "dependency_count": 2,
+        "dependency_manifest_url": "/research-proof/g3-logic-manifest.json",
+        "dependency_manifest_sha256": "760c37e5dcedccc0799376e53aa8bf8b22849faebb6352d6c4534b7c862fa717",
+        "source_archive_url": "/research-proof/g3-logic-source.zip",
+        "source_archive_sha256": "7770d7fcebe92bce179334f93afcddb76d3b35dc02b0cfb9a236ea517eec6ed5",
+        "license_url": "/research-proof/g3-logic-LICENSE.txt",
+        "declaration_kind": "Proof transformer",
+        "status": "pubroot_checked",
+        "declaration": "LeanProofs.ProofTheory.MembershipG3.invOr",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "source_path": "research/external-lean/sources/g3-disjunction-inversion.lean",
+        "evidence_url": "/research-proof/g3-disjunction-inversion.lean",
+        "receipt_url": "/research-proof/g3-disjunction-inversion.json"
+      }
+    },
+    {
+      "slug": "g3-bounded-contraction",
+      "title": "Contraction without proof size growth in G3ip",
+      "summary": "Given a derivation of C of size at most n with two copies of X alongside Δ, this proof transformer removes one copy of X. It returns a derivation of C and a certificate that its size does not exceed the input size.",
+      "authors": [
+        "James Beck"
+      ],
+      "organization": "The Unpingable Project",
+      "topic": "Logic",
+      "kind": "Formalization",
+      "source_type": "lean_project",
+      "source_title": "Intuitionistic sequent calculus",
+      "source_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean#L460",
+      "proof_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean#L460",
+      "proof_path": "LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean",
+      "revision": "0306ca4d96254ed9a30edaf4b07b77775a0a55d0",
+      "published": "2026-09-25",
+      "discovered_at": "2026-12-27",
+      "verification": {
+        "source_sha256": "d39c4a42094e3cb858bf2f5b414d89581a9141be71eed7af427bea6bbfeb0ad1",
+        "lean_version": "4.37.1",
+        "upstream_url": "https://github.com/unpingable/lean/blob/0306ca4d96254ed9a30edaf4b07b77775a0a55d0/LeanProofs/ProofTheory/MembershipG3/TextbookG3ip.lean#L460",
+        "scope": "Lean checked LeanProofs.ProofTheory.MembershipG3.ctrInner in the original intuitionistic proof theory project. Given a derivation of C of size at most n with two copies of X alongside Δ, this proof transformer removes one copy of X. It returns a derivation of C and a certificate that its size does not exceed the input size.",
+        "dependency_count": 2,
+        "dependency_manifest_url": "/research-proof/g3-logic-manifest.json",
+        "dependency_manifest_sha256": "760c37e5dcedccc0799376e53aa8bf8b22849faebb6352d6c4534b7c862fa717",
+        "source_archive_url": "/research-proof/g3-logic-source.zip",
+        "source_archive_sha256": "7770d7fcebe92bce179334f93afcddb76d3b35dc02b0cfb9a236ea517eec6ed5",
+        "license_url": "/research-proof/g3-logic-LICENSE.txt",
+        "declaration_kind": "Proof transformer",
+        "status": "pubroot_checked",
+        "declaration": "LeanProofs.ProofTheory.MembershipG3.ctrInner",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "source_path": "research/external-lean/sources/g3-bounded-contraction.lean",
+        "evidence_url": "/research-proof/g3-bounded-contraction.lean",
+        "receipt_url": "/research-proof/g3-bounded-contraction.json"
+      }
     }
   ]
 }

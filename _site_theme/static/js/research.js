@@ -31,7 +31,7 @@ if (form) {
       proof: proofKind(record),
       text: normalize([
         record.title, record.summary, record.source_excerpt, record.organization, record.topic, record.kind,
-        record.source_title, record.source_url, record.proof_path, record.slug,
+        record.source_title, record.source_url, record.proof_path, record.slug, record.conference, record.publisher,
         record.verification.declaration, record.doi, ...(record.keywords || []), ...record.authors
       ].join(' '))
     }))
@@ -52,7 +52,7 @@ if (form) {
     const metadata = document.createElement('div')
     metadata.className = 'research-meta'
     const kind = document.createElement('span')
-    kind.textContent = record.summary_by ? 'AI summary' : record.kind
+    kind.textContent = record.summary_by ? 'AI summary · ' + record.kind : record.kind
     metadata.append(link(record.topic, '/research/?topic=' + encodeURIComponent(record.topic)), kind)
     if (record.published) {
       const date = document.createElement('time')
@@ -127,7 +127,7 @@ if (form) {
         (!params.has('owner') || params.get('owner') === record.organization) &&
         (!params.has('status') || params.get('status') === proof) &&
         (!authorName || record.authors.includes(authorName)) &&
-        (doi ? record.doi === doi : words.every(word => text.includes(word)))
+        (doi ? record.doi?.toLowerCase() === doi : words.every(word => text.includes(word)))
       )
       const pages = Math.ceil(results.length / pageSize)
       const current = Math.max(1, Math.min(page, pages))

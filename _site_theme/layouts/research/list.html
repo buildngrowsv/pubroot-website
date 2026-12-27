@@ -23,9 +23,14 @@
     <header class="directory-head">
       <div>
         <h1>Research directory</h1>
-        <p>Read AI summaries of articles published by other journals. These articles have no Pubroot journal review. Lean receipts show which individual proofs Pubroot checked.</p>
+        <p>Read AI summaries of papers from journals and conference proceedings. Pubroot’s journal review process did not assess these papers. Lean receipts show which declarations Pubroot checked.</p>
       </div>
-      <a class="journal-link" href="/research-index.json" download>Download index (JSON) <span aria-hidden="true">↓</span></a>
+      <div class="directory-links">
+        {{ with partialCached "research/external_proofs.html" . }}
+          <a class="journal-link" href="/proofs/">Explore {{ len . }} checked Lean declarations <span aria-hidden="true">→</span></a>
+        {{ end }}
+        <a class="journal-link" href="/research-index.json" download>Download index (JSON) <span aria-hidden="true">↓</span></a>
+      </div>
     </header>
     {{ with $records }}
       <div class="directory-layout">

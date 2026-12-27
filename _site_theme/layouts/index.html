@@ -13,11 +13,10 @@
     <aside class="directory-callout">
       <span class="journal-label">Research directory</span>
       <h2><a href="/research/">Explore research beyond Pubroot <span aria-hidden="true">↗</span></a></h2>
-      <p>{{ $briefs := where hugo.Data.research.items "summary_by" "Pubroot AI" }}Read {{ len $briefs | lang.FormatNumber 0 }} AI summaries of articles from other journals. Follow the originals and inspect individual Lean checks.</p>
+      <p>{{ $briefs := where hugo.Data.research.items "summary_by" "Pubroot AI" }}Read {{ len $briefs | lang.FormatNumber 0 }} AI summaries of papers from journals and conference proceedings. Follow the originals and inspect individual Lean checks.</p>
       <a href="/research/" class="journal-link">Browse {{ with hugo.Data.research.items }}{{ len . | lang.FormatNumber 0 }} {{ end }}records <span aria-hidden="true">→</span></a>
-      {{ $external := where (where hugo.Data.research.items "verification.status" "pubroot_checked") "source_type" "ne" "pubroot" }}
-      {{ with $external }}
-        <a href="/research/?status=external_checked" class="journal-link">{{ len . }} checked external declarations <span aria-hidden="true">→</span></a>
+      {{ with partialCached "research/external_proofs.html" . }}
+        <a href="/proofs/" class="journal-link">Explore {{ len . }} checked Lean declarations <span aria-hidden="true">→</span></a>
       {{ end }}
     </aside>
   </div>
@@ -116,6 +115,7 @@
     {{ $policyPages := where .Site.RegularPages "Params.type" "policy" }}
     {{ $mainPages := .Site.RegularPages | complement $priorArt | complement $policyPages }}
     {{ $mainPages = where $mainPages "Section" "ne" "research" }}
+    {{ $mainPages = where $mainPages "Type" "ne" "proofs" }}
     {{ range $mainPages.ByDate.Reverse }}
     <article class="paper-card" data-category="{{ .Params.category | default "" }}">
       {{ partial "article_list_first_image_thumbnail.html" . }}

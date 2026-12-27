@@ -95,6 +95,7 @@
   color: var(--accent);
 }
 .journal-menu { order: 2; position: relative; }
+.journal-menu .menu-priorroot { display: none; }
 .journal-menu summary { cursor: pointer; }
 .journal-menu nav {
   position: absolute;
@@ -161,7 +162,7 @@
   gap: 6%;
   align-items: center;
 }
-.journal-intro h1, .directory-head h1, .record-head h1 {
+.journal-intro h1, .directory-head h1, .record-head h1, .proof-intro h1 {
   font-size: clamp(2.6rem, 4.3vw, 4rem);
   font-weight: 500;
   letter-spacing: -.045em;
@@ -268,6 +269,8 @@
   margin: 54px 0 34px;
 }
 .directory-head p { margin-bottom: 0; }
+.directory-links { display: grid; justify-items: start; flex-shrink: 0; }
+.directory-links a { min-height: 44px; }
 .directory-layout {
   display: grid;
   grid-template-columns: minmax(225px, 1fr) minmax(0, 3fr);
@@ -490,10 +493,84 @@
 .article-evidence dd { margin-bottom: 10px; }
 .article-evidence code { font: .86rem/1.55 var(--font-mono); }
 
+/* Checked declarations */
+.proof-index { padding-block: 52px 72px; }
+.proof-intro, .proof-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 6%;
+}
+.proof-intro > div > p {
+  max-width: 63ch;
+  margin-top: 16px;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+}
+.proof-method {
+  padding: 12px 24px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-light);
+  font-size: .92rem;
+}
+.proof-method summary {
+  padding: 10px 0;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.proof-method details + details { border-top: 1px solid var(--border); }
+.proof-method p, .proof-method dl { margin: 4px 0 14px; }
+.proof-method dt { margin-top: 10px; font-weight: 600; }
+.proof-topics, .proof-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.proof-topics {
+  margin-top: 32px;
+  border-block: 1px solid var(--rule);
+  gap: 0 30px;
+}
+.proof-topics a, .proof-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.proof-topics a { font-weight: 600; padding-block: 8px; }
+.proof-topics span { margin-left: 8px; font-weight: 400; color: var(--text-secondary); }
+.proof-topic h2 {
+  margin-top: 42px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -.025em;
+}
+.proof-entry, .proof-topic h2 { scroll-margin-top: 124px; }
+.proof-entry { border-bottom: 1px solid var(--border); padding: 26px 0; }
+.proof-entry h3 {
+  font: 500 1.55rem/1.24 var(--font-heading);
+  letter-spacing: -.02em;
+  margin-bottom: 7px;
+}
+.proof-entry h3 a { color: var(--text); }
+.proof-entry h3 a:hover { color: var(--accent); }
+.proof-scope { margin-top: 12px; max-width: 70ch; }
+.proof-evidence { font-size: .88rem; color: var(--text-secondary); }
+.proof-name {
+  display: block;
+  font: 500 .91rem/1.5 var(--font-mono);
+  color: var(--ink);
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+}
+.proof-actions { margin-top: 4px; }
 @media (max-width: 1000px) {
   .journal-site .site-header .container { gap: 14px; }
   .journal-nav { gap: 16px; }
   .journal-nav a, .journal-menu summary { font-size: .86rem; }
+  .journal-nav a[href="/priorroot/"] { display: none; }
+  .journal-menu .menu-priorroot { display: block; }
   .journal-site .logo-text { font-size: 1.5rem; }
   .journal-site .site-header .journal-submit { padding: 9px 12px; }
   .journal-intro .container { gap: 4%; }
@@ -517,7 +594,7 @@
   .journal-nav a { font-size: .86rem; }
   .journal-menu nav { top: calc(100% + 3px); }
   .journal-site :focus-visible, #proof { scroll-margin-top: 120px; }
-  .journal-intro .container, .record-grid, .directory-layout { display: block; }
+  .journal-intro .container, .record-grid, .directory-layout, .proof-intro, .proof-entry { display: block; }
   .journal-intro { padding: 30px 0; }
   .directory-callout { margin-top: 24px; }
   .directory-head { margin: 36px 0 24px; }
@@ -526,6 +603,11 @@
   #directory-filters legend { margin-bottom: 4px; }
   #directory-filters input, #directory-filters select { font-size: 1rem; }
   #proof { margin-top: 28px; }
+  .proof-index { padding-block: 32px 48px; }
+  .proof-method, .proof-evidence { margin-top: 20px; }
+  .proof-topics { margin-top: 22px; gap: 0 18px; }
+  .proof-topic h2 { margin-top: 28px; }
+  .proof-entry { padding: 22px 0 14px; }
 }
 @media (max-width: 600px) {
   .journal-site .container { padding-inline: 18px; }
@@ -538,7 +620,11 @@
   .directory-head { display: block; margin: 28px 0 10px; }
   .directory-head .journal-link { margin-top: 8px; }
   .directory-head p, .journal-intro p { font-size: .96rem; margin-top: 10px; }
-  .journal-intro h1, .directory-head h1 { font-size: 2.25rem; }
+  .journal-intro h1, .directory-head h1, .proof-intro h1 { font-size: 2.25rem; }
+  .proof-method { padding: 10px 18px; }
+  .proof-entry h3 { font-size: 1.4rem; }
+  .proof-topic h2 { font-size: 1.75rem; }
+  .proof-actions { gap: 0 14px; }
   .directory-callout h2 { font-size: 1.45rem; }
   .research-row h2 { font-size: 1.5rem; }
   .research-actions { justify-content: space-between; gap: 4px 12px; }
@@ -582,3 +668,7 @@
 .research-reading li { min-width: 0; overflow-wrap: anywhere; }
 .research-reading a { display: block; font-size: 1.12rem; line-height: 1.36; margin-top: 6px; }
 .research-reading a:hover { text-decoration: underline; }
+
+@media (max-width: 350px) {
+  .journal-nav a[href="/research/"] span { display: none; }
+}

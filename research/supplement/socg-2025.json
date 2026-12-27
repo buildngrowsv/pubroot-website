@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "volume": "https://drops.dagstuhl.de/entities/volume/LIPIcs-volume-332",
+  "indexed": "2026-12-27",
+  "records": [
+    {
+      "doi": "10.4230/LIPIcs.SoCG.2025.2",
+      "title": "The Maximum Number of Digons Formed by Pairwise Intersecting Pseudocircles",
+      "authors": [
+        "Eyal Ackerman",
+        "Gábor Damásdi",
+        "Balázs Keszegh",
+        "Rom Pinchasi",
+        "Rebeka Raffay"
+      ],
+      "published": "2025-06-20",
+      "modified": "2025-06-20",
+      "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "pages": "2:1–2:14",
+      "abstract_sha256": "2d3b2ea5f0aa61adff2f408863f2a05b3f64019193e1f82316f9fb0f95786f24",
+      "openalex": "https://openalex.org/W4405433189",
+      "version": "publishedVersion",
+      "is_retracted": false
+    },
+    {
+      "doi": "10.4230/LIPIcs.SoCG.2025.8",
+      "title": "Rapid Mixing of the Flip Chain over Non-Crossing Spanning Trees",
+      "authors": [
+        "Konrad Anand",
+        "Weiming Feng",
+        "Graham Freifeld",
+        "Heng Guo",
+        "Mark Jerrum",
+        "Jiaheng Wang"
+      ],
+      "published": "2025-06-20",
+      "modified": "2025-06-20",
+      "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "pages": "8:1–8:18",
+      "abstract_sha256": "6b385da1faff3ef3b7f743ec10b8d3d87017e12996feac2cc536aa232bb0f326",
+      "openalex": "https://openalex.org/W7109988638",
+      "version": "publishedVersion",
+      "is_retracted": false
+    },
+    {
+      "doi": "10.4230/LIPIcs.SoCG.2025.31",
+      "title": "A Linear Time Algorithm for the Maximum Overlap of Two Convex Polygons Under Translation",
+      "authors": [
+        "Timothy M. Chan",
+        "Isaac M. Hair"
+      ],
+      "published": "2025-06-20",
+      "modified": "2025-06-20",
+      "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "pages": "31:1–31:16",
+      "abstract_sha256": "c970746ab97dbb145dfba39de30524c249a384d6f5c0db5a61c6e420e6d9c0e9",
+      "openalex": "https://openalex.org/W6966755518",
+      "version": "publishedVersion",
+      "is_retracted": false
+    },
+    {
+      "doi": "10.4230/LIPIcs.SoCG.2025.43",
+      "title": "On Spheres with k Points Inside",
+      "authors": [
+        "Herbert Edelsbrunner",
+        "Alexey Garber",
+        "Morteza Saghafian"
+      ],
+      "published": "2025-06-20",
+      "modified": "2025-06-20",
+      "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "pages": "43:1–43:12",
+      "abstract_sha256": "e28caee615309fd01617adb9ef7d24bee85b7da4516cb0aac6a7f06512a3cff7",
+      "openalex": "https://openalex.org/W7110024710",
+      "version": "publishedVersion",
+      "is_retracted": false
+    },
+    {
+      "doi": "10.4230/LIPIcs.SoCG.2025.47",
+      "title": "Shelling and Sinking Graphs on the Sphere",
+      "authors": [
+        "Jeff Erickson",
+        "Christian Howard"
+      ],
+      "published": "2025-06-20",
+      "modified": "2025-06-20",
+      "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "pages": "47:1–47:18",
+      "abstract_sha256": "66265559491f280fcc378f7402d2e2cd261c3b77b72a7877fc07fd5eb674ee98",
+      "openalex": "https://openalex.org/W7110205166",
+      "version": "publishedVersion",
+      "is_retracted": false
+    }
+  ]
+}

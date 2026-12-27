@@ -1,0 +1,3 @@
+{{- $checked := where hugo.Data.research.items "verification.status" "pubroot_checked" -}}
+{{- $external := where $checked "source_type" "ne" "pubroot" -}}
+{{- return (where $external "verification.receipt_url" "ne" "") -}}

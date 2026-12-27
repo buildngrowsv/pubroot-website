@@ -43,3 +43,13 @@ The generated Hugo data and public JSON share the same records. Each record has 
 Run `python3 scripts/research_directory_gate.py` after building to verify source identities, title and author credit, release dates, licenses, retraction flags from the snapshot and summary coverage. Review the similar-title list separately. This is a local data quality check. It cannot establish proof correctness or peer review. Rerun against refreshed source metadata before release.
 
 The public site, related reading links, JSON index and MCP package use only the selected briefs and the separately sourced non-journal records. Unselected records stay in the bibliographic snapshot for internal checks. Run `python3 scripts/research_directory.py --check` to confirm all generated files match the selection. Use `--internal-output` with a separate directory outside the repository to generate a private view of all available records. The reading links use matching phrases in the title and summary, limited to three per article. They represent topical suggestions only. Cite original exports the source metadata to BibTeX and RIS.
+
+## Conference proceedings
+
+Run `python3 scripts/research_directory_supplement.py --discover` to list candidate papers from [SoCG 2025](https://drops.dagstuhl.de/entities/volume/LIPIcs-volume-332). Discovery publishes nothing. The separate files under `research/supplement/` contain reviewed metadata, abstract digests and original AI briefs keyed to the publisher’s DOI. Only the selected published versions are eligible. The builder rejects duplicate titles or DOIs across the directory and Pubroot papers.
+
+Before release, run `python3 scripts/research_directory_supplement.py --check` to compare the approved selection with Dagstuhl and OpenAlex, including license, version, withdrawal notices and retraction flags. Stop for editorial review on drift. Then rebuild the directory and run the offline gate. Conference records are independent of the journal selection. They have no Pubroot review or proof check.
+
+## Finding proof evidence
+
+Browse [checked declarations](https://pubroot.com/proofs/) or call `search_external_research` with `proof_scope="external_checked"`. Use `declaration="LeanProofs.ProofTheory.MembershipG3.consistency"` for an exact name. Use `axiom="none"` for declarations reporting no axioms or a case-sensitive name such as `Classical.choice` to match a transitive dependency. These filters apply to checked primary declarations. A related check cannot certify its parent record. Pass the returned slug to `get_research_evidence` for the statement, pinned source and replay receipt.

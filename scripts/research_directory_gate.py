@@ -221,6 +221,9 @@ def main():
     approved = {row["doi"] for row in selected if row["kind"] == "Journal article"}
     if approved & result["excluded_rows"].keys():
         raise ValueError("An approved DOI failed the source audit")
+    result["conference_briefs"] = sum(row["kind"] == "Conference paper" for row in selected)
+    result["external_declarations"] = sum(row["source_type"] != "pubroot" and
+                                          row["verification"]["status"] == "pubroot_checked" for row in selected)
     result["approved_briefs"] = len(approved)
     result["reserve_drafts"] = result["eligible_doi_drafts"] - len(approved)
     if args.report:
