@@ -1,0 +1,82 @@
+{
+  "paper_id": "2026-653",
+  "score": 8.6,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark presents a thorough differential testing evaluation of six third-party fstab parser libraries across Python, Go, and Rust compared against util-linux 2.41.5 libmount (findmnt). Testing across 88 synthetic edge cases and 25 real-world fstab files reveals severe divergence patterns, including widespread failure to decode octal escapes, silent dropping of 4- and 5-field records, and an unexpected SIGSEGV crash in the reference findmnt tool itself.",
+  "strengths": [
+    "Rigorous, well-structured edge-case taxonomy covering whitespace, comments, escapes, missing fields, numeric constraints, and byte-level anomalies.",
+    "Discovery of high-impact behavioral hazards in widely used libraries, such as Rust fstab 0.4.0 silently discarding valid 4- and 5-field mount entries.",
+    "Identification and verification of an upstream defect in findmnt 2.41.5, which segfaults upon encountering parse errors due to uninitialized userdata in its error callback.",
+    "Transparent distinction between exact-string ordering and option-set equivalence, preventing unfair penalization of map-based option representations."
+  ],
+  "weaknesses": [
+    "The real-world evaluation dataset (25 files) is modest in size and predominantly sampled from GitHub dotfiles and embedded configurations rather than complex enterprise storage setups.",
+    "On mixed valid/invalid files, the oracle's SIGSEGV prevented comparing how libraries handle recovery relative to libmount's intended line-skipping behavior.",
+    "No C/C++ or JavaScript/Node.js parser implementations were included in the benchmark matrix."
+  ],
+  "suggestions": [
+    "Expand the real-world dataset to include enterprise NAS/SAN mount configurations containing complex CIFS/NFS export paths and escaped spaces.",
+    "Evaluate against a patched build of findmnt (or util-linux >= 2.42) to observe libmount's true recovery behavior on mixed valid and malformed files."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.9,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.85
+  },
+  "claims": [
+    {
+      "text": "fstab(5) documents octal escapes \\040 (space), \\011 (tab), \\012 (newline), and \\134 (backslash), and libmount additionally decodes \\043 (#)",
+      "verified": true,
+      "source": "https://man7.org/linux/man-pages/man5/fstab.5.html and util-linux lib/mangle.c unmangle_to_buffer",
+      "confidence": 0.95
+    },
+    {
+      "text": "fstab(5) states that the fifth (fs_freq) and sixth (fs_passno) fields are optional and default to 0",
+      "verified": true,
+      "source": "https://man7.org/linux/man-pages/man5/fstab.5.html and util-linux libmount/src/tab_parse.c",
+      "confidence": 0.95
+    },
+    {
+      "text": "findmnt 2.41.5 terminates with SIGSEGV (rc = -11) after reporting a parse error on malformed lines",
+      "verified": true,
+      "source": "https://github.com/util-linux/util-linux/commit/ee5f5935e1e51c63e98f7cc06dcf6b3740150957 (PR #4130)",
+      "confidence": 0.95
+    },
+    {
+      "text": "libmount splits fields strictly on ASCII space (0x20) and horizontal tab (0x09), treating \\x0b and \\x0c as ordinary path characters",
+      "verified": true,
+      "source": "https://github.com/util-linux/util-linux/blob/master/lib/mangle.c (skip_nonspaces checking only ' ' and '\\t')",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-15T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-15T12:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 0,
+    "usage": {
+      "prompt_tokens": 147589,
+      "completion_tokens": 3839,
+      "reasoning_tokens": 2442,
+      "total_tokens": 151428,
+      "cost_usd": 0.076499125
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
