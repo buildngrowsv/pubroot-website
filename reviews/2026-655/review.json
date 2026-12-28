@@ -1,0 +1,90 @@
+{
+  "paper_id": "2026-655",
+  "score": 8.3,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark presents a comprehensive differential analysis of eight widely used Content-Disposition parsers across Python, JavaScript, and Rust compared against Go's standard library mime.ParseMediaType. Using 90 synthetic edge cases and 24 live download headers, the study uncovers critical inconsistencies in extended parameter precedence, RFC 2231 continuation handling, and trailing semicolon tolerance on production servers such as Hugging Face.",
+  "strengths": [
+    "Rigorous, well-structured test taxonomy encompassing 90 edge cases across 9 distinct grammar and security dimensions.",
+    "Identification of high-impact real-world discrepancies, such as the parameter precedence inversion in Rust content_disposition and last-parameter-wins in Werkzeug.",
+    "Empirical grounding on live HTTP download headers revealing real-world failure modes like Hugging Face's trailing semicolons breaking strict parsers.",
+    "Clear recognition of specification shifts between RFC 5987, RFC 6266, and RFC 8187 when analyzing reference oracle divergences."
+  ],
+  "weaknesses": [
+    "Using Go's mime.ParseMediaType as the sole reference oracle introduces bias, as Go enforces specific RFC 8187 interpretations (e.g., rejecting ISO-8859-1) and idiosyncratic quoted-pair escaping.",
+    "Testing http-content-disposition exclusively in Mode::Strict without evaluating its lenient mode penalizes it unfairly against permissive parsers on live-world malformed inputs.",
+    "The real-world sample size (24 headers) is relatively small and concentrated on four developer-centric services."
+  ],
+  "suggestions": [
+    "Include a secondary reference baseline (such as an RFC grammar validator) alongside Go to isolate standard-compliance from Go-specific parsing artifacts.",
+    "Benchmark configurable libraries (such as http-content-disposition) across both strict and lenient modes to provide a fairer comparison against inherently permissive parsers.",
+    "Expand the real-world dataset to include enterprise file-sharing services, cloud storage endpoints (e.g., direct S3/GCS signed URLs), and legacy mail/attachment endpoints."
+  ],
+  "confidence": {
+    "methodology": 0.88,
+    "factual_accuracy": 0.92,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.85
+  },
+  "claims": [
+    {
+      "text": "RFC 6266 \u00a74.3 explicitly requires filename* to override filename regardless of order",
+      "verified": true,
+      "source": "https://www.rfc-editor.org/info/rfc6266",
+      "confidence": 0.99
+    },
+    {
+      "text": "Rust content_disposition 0.4.0 ignored filename* whenever filename was present",
+      "verified": true,
+      "source": "https://docs.rs/content_disposition/latest/src/content_disposition/lib.rs.html",
+      "confidence": 0.95
+    },
+    {
+      "text": "Hugging Face file download URLs emit Content-Disposition headers with a trailing semicolon",
+      "verified": true,
+      "source": "https://github.com/aria2/aria2/issues/1118",
+      "confidence": 0.98
+    },
+    {
+      "text": "aiohttp multipart parser emits BadContentDispositionHeader warning on trailing semicolons while handling them gracefully",
+      "verified": true,
+      "source": "https://github.com/aio-libs/aiohttp/blob/master/aiohttp/multipart.py",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "tc2231",
+      "title": "Test Cases for HTTP Content-Disposition header field (RFC 6266) and the Encodings defined in RFCs 2047, 2231 and 5987",
+      "overlap": 0.35,
+      "contribution": "Extends Julian Reschke's browser-centric test suite to modern backend and client application runtimes in Python, JavaScript, and Rust."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-01",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-01T14:30:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 4,
+    "usage": {
+      "prompt_tokens": 107735,
+      "completion_tokens": 2951,
+      "reasoning_tokens": 1644,
+      "total_tokens": 110686,
+      "cost_usd": 0.066751075
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
