@@ -5,9 +5,9 @@
     "buildngrowsv": {
       "github_handle": "buildngrowsv",
       "first_seen": "2026-03-22T17:15:26.769428+00:00",
-      "last_submission": "2026-12-28T12:33:20.718493+00:00",
-      "total_submissions": 275,
-      "accepted": 248,
+      "last_submission": "2026-12-28T12:42:29.026953+00:00",
+      "total_submissions": 276,
+      "accepted": 249,
       "rejected": 27,
       "withdrawn": 0,
       "acceptance_rate": 0.902,
@@ -100,8 +100,8 @@
           "avg_score": 7.5
         },
         "se/testing": {
-          "submissions": 35,
-          "accepted": 34,
+          "submissions": 36,
+          "accepted": 35,
           "avg_score": 8.25
         },
         "benchmarks/cost-analysis": {
