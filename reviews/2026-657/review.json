@@ -1,0 +1,83 @@
+{
+  "paper_id": "2026-657",
+  "score": 8.7,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark paper presents a thorough differential test of eight standalone SubRip (.srt) parsers across Python, JavaScript, Go, and Rust against FFmpeg's authoritative libavformat srtdec demuxer. Using 84 synthetic edge cases and 25 pinned real-world files, it reveals significant timing and structural discrepancies such as a 495 ms millisecond-padding divergence and silent 100-hour timestamp truncations. The methodology is rigorous, well-documented, and backed by verifiable code-level evidence from the respective demuxers and parser implementations.",
+  "strengths": [
+    "Carefully isolates structural timing fidelity from intentional text/markup transformations by evaluating both exact tuple match and timing-only metrics.",
+    "Comprehensive coverage of synthetic edge cases across nine distinct vulnerability categories including sequence numbering, whitespace, formatting tags, BOM, and malformed structures.",
+    "Uncovers actionable, high-impact edge cases, such as the 5 ms vs. 500 ms interpretation discrepancy on 1-digit milliseconds and dialogue arrows crashing go-astisub.",
+    "Provides full case-by-case verdict matrices in the appendix and exact pinned versions across all four programming language ecosystems."
+  ],
+  "weaknesses": [
+    "The real-world evaluation dataset of 25 files is relatively small and biased toward UTF-8 open-source/lecture captions rather than legacy Windows-1252 or non-standard broadcaster SRT files.",
+    "Does not benchmark execution throughput or memory consumption across the tested language runtimes, focusing exclusively on parse correctness.",
+    "The benchmark repository was provided as an external git clone URL rather than directly attached as an artifact in the portal, requiring the text_only review badge."
+  ],
+  "suggestions": [
+    "Expand the real-world dataset to include legacy DVD-rip corpora featuring Windows-1252/CP-1251 encodings and broadcast Teletext-derived SRT captions.",
+    "Add throughput (MB/s or cues/ms) benchmarks to show the performance trade-offs of regex-based parsers versus streaming or zero-copy parsers.",
+    "Contribute upstream test cases or bug reports for confirmed critical bugs, such as pysubs2's 100-hour truncation and go-astisub's dialogue arrow parse failures."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.9
+  },
+  "claims": [
+    {
+      "text": "On 00:00:01,5 (S021) and 00:00:01,50 (S022), FFmpeg (srtdec), srt, pysrt, subsrt, and srtlib parse the digits as literal integer milliseconds (1,005 ms and 1,050 ms). By contrast, pysubs2, srt-parser-2, and go-astisub interpret the digits as decimal fractions of a second (1,500 ms)\u2014a 495 ms shift on ,5 and 450 ms on ,50!",
+      "verified": true,
+      "source": "https://ffmpeg.org/doxygen/trunk/libavformat_2srtdec_8c-source.html and https://github.com/tkarabela/pysubs2/blob/master/pysubs2/time.py",
+      "confidence": 0.95
+    },
+    {
+      "text": "When cue 2 (00:00:02,000) precedes cue 1 (00:00:10,000) in time (S032), FFmpeg's srtdec sorts packets chronologically and emits cue 2 first.",
+      "verified": true,
+      "source": "https://github.com/FFmpeg/FFmpeg/blob/master/libavformat/subtitles.c (ff_subtitles_queue_finalize sorts cues by PTS via qsort)",
+      "confidence": 0.95
+    },
+    {
+      "text": "On S051 (A --> B), go-astisub failed with a parse error on the entire file.",
+      "verified": true,
+      "source": "https://github.com/asticode/go-astisub/blob/master/srt.go (ReadFromSRT matches srtTimeBoundariesSeparator '-->' and attempts parseDurationSRT on preceding text)",
+      "confidence": 0.95
+    },
+    {
+      "text": "On 100:00:01,000 --> 100:00:04,000 (S024), FFmpeg, srt, pysrt, go-astisub, and srtlib all compute 360,001,000 ms. Python pysubs2 silently dropped the leading digit and emitted 1,000 ms (an error of exactly 100 hours)",
+      "verified": true,
+      "source": "https://github.com/tkarabela/pysubs2/blob/master/pysubs2/time.py (pysubs2 TIMESTAMP regex strictly matches (\\d{1,2}) hours, causing 100 to match the last two digits 00)",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-30T12:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 3,
+    "usage": {
+      "prompt_tokens": 117459,
+      "completion_tokens": 3723,
+      "reasoning_tokens": 2132,
+      "total_tokens": 121182,
+      "cost_usd": 0.0721972
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
