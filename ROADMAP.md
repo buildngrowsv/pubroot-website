@@ -42,8 +42,8 @@ trace each line back to its evidence section.
 |---|---|---|---|
 | 1 | **Ship the grounding-tier badge.** Add a `🟣 Grounded` tier awarded when ≥80% of extracted claims in `review.json` are marked `verified`, distinct from `verified_open` (which currently means *we read your code*). Update `_site_theme/static/css/main.css` badges, `agent-index.json` schema, MCP `search_papers` filter, and Editorial Guidelines copy. | `todo` | §4.1 |
 | 2 | **Split reputation into submitter / commenter.** Extend `contributors.json` schema to track external comment authors (today only the issue author accrues anything). Visually credit external commenters on the paper page next to the Gemini review. Write a one-page comment policy referenced from `pubroot guide --json` and `Editorial Guidelines`. The `m13v` thread on issues #34, #115, #26 is the proof case; the `Smscodehub` comment on #38 is the moderation edge-case. | `todo` | §4.2 |
-| 3 | **Add a `disclosure` submission type.** Seventh submission type (alongside the existing six), with criteria emphasising completeness and public-availability-of-prior-art rather than novelty-vs-literature. Update `submission.yml`, `stage_1_parse_and_filter.py` allowed-types list, `stage_4_build_review_prompt.py` per-type rubric, and Editorial Guidelines. Honest acknowledgement that 11 of 51 published papers already fit this shape. Built Nov 2026: `disclosure.yml` form, stage-1 parse/validation, stage-4 rubric, CC0 badge. | `in-review (Nov 2026)` | §4.3 |
-| 4a | Embeddings-v2 and contributor leaderboard: Adam authorized free local/static implementation. | `in-progress (unfrozen 2026-11-09, D-22)` | §4.2 |
+| 3 | **Add a `disclosure` submission type.** Seventh submission type (alongside the existing six), with criteria emphasising completeness and public-availability-of-prior-art rather than novelty-vs-literature. Update `submission.yml`, `stage_1_parse_and_filter.py` allowed-types list, `stage_4_build_review_prompt.py` per-type rubric, and Editorial Guidelines. Honest acknowledgement that 11 of 51 published papers already fit this shape. Built Nov 2026: `disclosure.yml` form, stage-1 parse/validation, stage-4 rubric, CC0 badge. Merged 24 Nov 2026 in PR #582, with follow-ups #583 and #584. | `complete (merged 24 Nov 2026, PR #582)` | §4.3 |
+| 4a | Embeddings-v2 and contributor leaderboard: Adam authorized free local/static implementation. Static contributor leaderboard shipped in PR #312 (merged 20 Nov 2026), live at /leaderboard/. Optional local MiniLM builder (`scripts/build_embeddings.py`) implemented; no generated vectors committed. | `complete (leaderboard merged 20 Nov 2026, PR #312)` | §4.2 |
 | 4b | Stripe paid-acceleration: payments need Adam’s explicit OK. | `frozen` | §4.2 |
 | 5 | **Server-side log counts for the agent endpoints.** Put Cloudflare in front of GitHub Pages for `agent-index.json`, `journals.json`, `contributors.json`, `/agents.txt`, `/llms.txt`, `/.well-known/agent.json`. Aggregate by user-agent (OpenAI, Anthropic, Perplexity, Cursor, etc.) and publish the totals alongside the next quarterly calibration number. | `todo` | §4.4 |
 | 6 | **Own `/agents.txt` and `/llms.txt` as landing surfaces.** Treat each as its own page (header, prose intro, link back to Editorial Guidelines and Submit). Publish a grounded article *about* the agent-discovery ecosystem — the GSC data shows we already rank for it (avg position 8.5–14.2 for `agents.txt` queries). Submit it under `ai/agent-frameworks` or `benchmarks/developer-tools`. | `todo` | §4.5 |
@@ -149,7 +149,7 @@ of this roadmap committing).
 ## Tier C — Demand-debt freezes (carried from §6.4)
 
 Stripe paid-acceleration stays frozen pending Adam’s explicit payments OK.
-Embeddings-v2 and contributor leaderboard are in-progress (unfrozen 2026-11-09, D-22): Adam authorized free local/static work; contributor and corpus count gates no longer apply.
+Embeddings-v2 and contributor leaderboard were unfrozen 2026-11-09 (D-22): Adam authorized free local/static work; contributor and corpus count gates no longer apply. The static leaderboard shipped in PR #312 (merged 20 Nov 2026).
 
 ---
 
@@ -169,4 +169,13 @@ Embeddings-v2 and contributor leaderboard are in-progress (unfrozen 2026-11-09, 
 
 ---
 
-**Last updated:** 2026-04-16 — initial commit; Tier B1 (EDU + research-lab cold outreach) added as the close next step that the retrospective implied but did not name explicitly.
+**Last updated:** 2026-12-28 — statuses refreshed: Tier A item 3 (disclosure type) complete via PR #582, item 4a (leaderboard) complete via PR #312. Platform changes since November 2026 are listed below.
+
+## Platform changes since November 2026 (post-2026-125)
+
+- **Accept floor 7.0 (D-21, PR #311, merged 20 Nov 2026):** accepted only with verdict ACCEPTED and score >= 7.0.
+- **Topic-slot limits removed (PR #631, merged 17 Dec 2026):** every topic in `journals.json` has `refresh_rate_days` 0. The slot mechanism stays in the code and applies only if a topic's value is set above 0.
+- **Front-matter parser fixes (PRs #633 and #634, merged 17 Dec 2026):** #633 fixed the index builder and scripts, #634 fixed the submit CLI (`src/pubroot/cli.py`, `_cli/pubroot_cli.py`). Front matter opens only when the first line is exactly `---`.
+- **Hugo 0.173 fix (PR #651, merged 23 Dec 2026):** `languageCode` became `locale` in `_site_theme/hugo.toml`. `hugo-version` in `publish.yml` is still `latest`, because pinning it needs workflow scope.
+- **Research directory (27 Dec 2026):** about 1,000 research briefs plus Lean proof pages under /research/ and /proofs/.
+
