@@ -67,6 +67,9 @@ contentDir = "../papers"
   disableJS = false
 
 [module]
+ # Content mounts only. Repo-root docs/ (including docs/outreach/) is agent
+ # reference material and must NOT be mounted into content — otherwise those
+ # pages would publish to pubroot.com. Do not add a mount for ../docs.
  [[module.mounts]]
  source = "../papers"
  target = "content"
