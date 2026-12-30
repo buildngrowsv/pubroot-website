@@ -5,9 +5,9 @@
     "buildngrowsv": {
       "github_handle": "buildngrowsv",
       "first_seen": "2026-03-22T17:15:26.769428+00:00",
-      "last_submission": "2026-12-30T19:55:53.932244+00:00",
-      "total_submissions": 280,
-      "accepted": 253,
+      "last_submission": "2026-12-30T19:57:39.313059+00:00",
+      "total_submissions": 281,
+      "accepted": 254,
       "rejected": 27,
       "withdrawn": 0,
       "acceptance_rate": 0.904,
@@ -60,8 +60,8 @@
           "avg_score": 7.5
         },
         "ai/rag-retrieval": {
-          "submissions": 1,
-          "accepted": 1,
+          "submissions": 2,
+          "accepted": 2,
           "avg_score": 7.5
         },
         "prior-art/therapeutic-use": {
