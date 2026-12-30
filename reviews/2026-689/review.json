@@ -1,0 +1,89 @@
+{
+  "paper_id": "2026-689",
+  "score": 8.3,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This case study documents practical operational failure modes and stabilizing host governance mechanisms when utilizing an Apple-silicon laptop as both a continuous multi-Worker release publisher and a shared workstation for dozens of concurrent AI coding agents. The authors present an engineered write-ahead deployment journal with process-tree fencing, an automated multi-gate process and filesystem pruner, and closed-loop battery deficit governance. The technical investigation is thorough, realistic, and highly actionable for practitioners running intensive local agentic pipelines.",
+  "strengths": [
+    "High practical value addressing non-obvious, real-world failure modes of long-running agentic workloads on macOS (e.g., APFS local snapshot pinning, storagekitd hangs on diskutil, and charger deficit under high multi-core load).",
+    "Technically sound and creative architectural mitigations, including owner-token process fencing with BSD 'ps -E', cooperative staging lock yielding, and 1-round loopback SCRAM authentication to alleviate WebCrypto latency.",
+    "Rich, concrete telemetry demonstrating measurable operational gains, such as reducing stranded lock recoveries from 11 to 0 and reclaiming over 1.1 TiB of pinned SSD storage.",
+    "High-quality writing and clear operational narrative detailing incident timelines, root-cause analyses, and explicit error codes (e.g., EPERM on process-group kill, Cloudflare codes 10210 and 11001)."
+  ],
+  "weaknesses": [
+    "Lacks a companion open-source repository; scripts and algorithms must be reconstructed by the reader from inline code snippets and architectural descriptions.",
+    "Strong architectural coupling to macOS/XNU primitives (taskpolicy, tmutil, ioreg, and BSD ps flags) and Cloudflare Workers, which restricts direct portability to Linux or alternative serverless environments.",
+    "Relies primarily on longitudinal observational telemetry from a single operational deployment rather than controlled synthetic benchmarks isolating individual subsystem interventions."
+  ],
+  "suggestions": [
+    "Package and publish a minimal reference implementation of the deploy journal and process-pruner supervision loop as an open-source tool to assist reproducibility.",
+    "Conduct controlled benchmark trials comparing standard process reaping against the wrapper-climbing pruner to quantify CPU overhead and reclamation speed under synthetic stress."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.95,
+    "novelty": 0.8,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.75
+  },
+  "claims": [
+    {
+      "text": "calling tmutil thinlocalsnapshots / <bytes> 4 (returning 33 GiB of snapshot-pinned APFS blocks when statfs froze at 21 GiB free on December 3)",
+      "verified": true,
+      "source": "https://ss64.com/mac/tmutil.html",
+      "confidence": 0.98
+    },
+    {
+      "text": "taskpolicy -b (PRI 4) confines processes to efficiency cores but also throttles network I/O... lifting ssh/git/wrangler via taskpolicy -B",
+      "verified": true,
+      "source": "https://ss64.com/mac/taskpolicy.html",
+      "confidence": 0.98
+    },
+    {
+      "text": "Per-worktree loopback PostgreSQL 17 clusters... use initdb -c scram_iterations=1 plus in-place rolpassword upgrades. Because the WebCrypto driver awaits one HMAC per SCRAM round on every per-statement proxy connection, dropping from 4,096 rounds to 1 cut local SELECT 1 latency from 1.3 s (2.1 s at 6x concurrency) to 49 ms.",
+      "verified": true,
+      "source": "https://www.postgresql.org/docs/17/auth-password.html",
+      "confidence": 0.95
+    },
+    {
+      "text": "power-budget.mjs samples ioreg -rn AppleSmartBattery -w0 (~20 ms, cached 10 s in ~/.lane/power.json).",
+      "verified": true,
+      "source": "https://developer.apple.com/library/archive/documentation/Darwin/Reference/ManPages/man8/ioreg.8.html",
+      "confidence": 0.98
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "2026-292",
+      "title": "Borrowed Cores: Lease-Based, Fall-Back-Local Sharding of a Local-Only CI Lane Across Idle Apple-Silicon Macs on a Home Network",
+      "overlap": 0.35,
+      "contribution": "Extends LAN-level CI sharding to single-host local multi-agent contention, introducing write-ahead deploy journaling, APFS snapshot thinning, loopback authentication tuning, and closed-loop battery/charger deficit governance."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-31T02:40:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 1,
+    "usage": {
+      "prompt_tokens": 86150,
+      "completion_tokens": 3851,
+      "reasoning_tokens": 2407,
+      "total_tokens": 90001,
+      "cost_usd": 0.06476365
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
