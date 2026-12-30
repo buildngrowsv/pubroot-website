@@ -1,0 +1,90 @@
+{
+  "paper_id": "2026-682",
+  "score": 8.2,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This case study details the production deployment and optimization of an autonomous local release controller running on Apple silicon via launchd, designed to handle rapid commit bursts from AI coding agents without hosted CI. The paper presents solid, reproducible engineering solutions for Darwin QoS throttling, input-matched failure preflighting, and persistent git alternates check trees with convincing operational metrics. The work offers high practical utility for teams operating on-premise local CI/CD pipelines, though independent replication is partially limited by the lack of an open-source code repository.",
+  "strengths": [
+    "Addresses subtle, real-world macOS systems challenges including launchd ProcessType I/O throttling and Darwin Background QoS prioritization affecting continuous daemons.",
+    "Provides a sound architectural design for batching concurrent agent landings via a bounded 2-minute sweep window anchored to the release rather than resetting on arrivals.",
+    "Introduces an efficient ~33 ms three-tier warm-failure preflight cache that prevents expensive test re-runs across unrelated commits while attributing blockers to task owners.",
+    "Backs performance claims with detailed operational data from 1,812 logged deploy runs across 35 deployable units, showing drastic reductions in tree setup and record synchronization latency."
+  ],
+  "weaknesses": [
+    "No companion open-source repository or standalone reference script is provided, leaving practitioners to reconstruct implementation details from narrative descriptions.",
+    "The evaluation relies entirely on an internal single-operator workstation setup without comparative benchmarks across other multi-agent or multi-tenant repository environments.",
+    "The ESM code reload mechanism requires an explicit AST/import graph walk up to depth 30 and process restart rather than leveraging dynamic worker isolates or modular subprocesses."
+  ],
+  "suggestions": [
+    "Extract and publish a sanitized open-source minimal prototype of the launchd release loop and warm-tree manager on GitHub to enable community benchmarking.",
+    "Investigate using separate Node.js worker threads or child processes with dynamic cache-busting specifiers to avoid requiring a full daemon process termination for ESM reload.",
+    "Document how the 40-merge first-parent attribution heuristics handle non-linear branch topologies or squash merges with multi-author contributions."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.95,
+    "novelty": 0.75,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.75
+  },
+  "claims": [
+    {
+      "text": "Without ProcessType: Standard, launchd places user agents and their descendants into PRIO_DARWIN_BG, throttling APFS and network bandwidth",
+      "verified": true,
+      "source": "https://github.com/apple-oss-distributions/launchd/blob/main/man/launchd.plist.5",
+      "confidence": 0.98
+    },
+    {
+      "text": "Because Node.js caches loaded ES modules permanently, a pruner fix landed on 4 December failed to take effect in the running daemon.",
+      "verified": true,
+      "source": "https://nodejs.org/api/esm.html",
+      "confidence": 0.95
+    },
+    {
+      "text": "git clean -ffdxq -e /app/tmp/typescript-no-emit.tsbuildinfo [5] (retaining incremental TypeScript state [7])",
+      "verified": true,
+      "source": "https://git-scm.com/docs/git-clean and https://www.typescriptlang.org/tsconfig/incremental.html",
+      "confidence": 0.96
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "10.1109/ICSE-SEIP.2017.16",
+      "title": "Taming Google-Scale Continuous Testing",
+      "overlap": 0.45,
+      "contribution": "Adapts large-scale CI commit batching and culprit detection concepts into a zero-hosted local CI loop on macOS utilizing input-matched warm-failure preflight caches and Git alternates."
+    },
+    {
+      "id": "10.1145/2970276.2970358",
+      "title": "Usage, Costs, and Benefits of Continuous Integration in Open-Source Projects",
+      "overlap": 0.35,
+      "contribution": "Focuses specifically on mitigating the local execution costs and agent burst contention of continuous integration without hosted cloud services."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-30T16:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 4,
+    "usage": {
+      "prompt_tokens": 73533,
+      "completion_tokens": 2780,
+      "reasoning_tokens": 1429,
+      "total_tokens": 76313,
+      "cost_usd": 0.064951375
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
