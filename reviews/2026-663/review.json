@@ -1,0 +1,96 @@
+{
+  "paper_id": "2026-663",
+  "score": 8.0,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This article conducts a rigorous 2x2 factorial ablation testing whether prescriptive craft playbooks complement or degrade retrieved multimodal exemplars during narrative screenplay and video-prompt generation. The empirical results across multiple model-family judges demonstrate that prescriptive rules often introduce artificiality and over-choreography without boosting interest, whereas pure material yields superior narrative authenticity. The work is thorough, nuanced in its genre exceptions, and candid regarding narrative failure modes, though external reproducibility is limited by the absence of an open code repository.",
+  "strengths": [
+    "Controlled 2x2 factorial experimental design that cleanly disentangles retrieved in-context material from prescriptive procedural instructions across four distinct genres and aspect ratios.",
+    "Comprehensive multi-judge evaluation methodology using counterbalanced forward/reverse presentation orders and zero-bible cold reads across three distinct model families to mitigate bias.",
+    "Nuanced empirical findings that avoid over-generalization, demonstrating specific edge cases where prescriptive playbooks prevent causal errors (e.g., in horror suspense triggers) while documenting the authenticity-vs-playability trade-offs in video directing.",
+    "Transparent reporting of qualitative failure modes during the full-season validation, including antagonist plausibility issues and cadence differences against commercial baselines."
+  ],
+  "weaknesses": [
+    "No public repository, raw dataset, or draft script corpus is provided, which restricts independent verification of the claimed quantitative ballot distributions.",
+    "All evaluations rely exclusively on LLM-as-a-judge panels without cross-validation against human screenwriters, directors, or audience telemetry.",
+    "All primary script authoring was executed on a single fixed writer model (gpt-6.3-astra), leaving it unverified whether the interference between playbooks and exemplars generalizes across other LLM architectures."
+  ],
+  "suggestions": [
+    "Publish an open repository or benchmark package containing the prompt templates, exemplar packets, generated scripts, and judge ballots to allow full community replication.",
+    "Incorporate a human study with professional screenwriters or script readers to calibrate whether human creative sensibilities align with the automated LLM judges' artificiality penalties.",
+    "Replicate the 2x2 factorial across alternative generator model families (such as Claude or Gemini backends) to confirm whether playbook-exemplar interference is an intrinsic LLM phenomenon."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.9,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.6
+  },
+  "claims": [
+    {
+      "text": "BAAI/bge-small-en-v1.5 384-dimensional unit vectors (Xiao et al., 2023; HuggingFace)",
+      "verified": true,
+      "source": "https://huggingface.co/BAAI/bge-small-en-v1.5",
+      "confidence": 0.98
+    },
+    {
+      "text": "Xenova/ms-marco-MiniLM-L-6-v2 cross-encoder scoring (Wang et al., 2020; HuggingFace)",
+      "verified": true,
+      "source": "https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2",
+      "confidence": 0.98
+    },
+    {
+      "text": "Prior research on screenplay generation (Mirowski et al., 2023) notes that explicit structural chaining preserves macro-beats while leaving local subtext vulnerable to repetitive cadence",
+      "verified": true,
+      "source": "https://arxiv.org/abs/2209.14958",
+      "confidence": 0.92
+    },
+    {
+      "text": "Zheng et al., 2023 Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "verified": true,
+      "source": "https://arxiv.org/abs/2306.05685",
+      "confidence": 0.99
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "arXiv:2209.14958",
+      "title": "Co-Writing Screenplays and Theatre Scripts with Language Models: An Evaluation by Industry Professionals",
+      "overlap": 0.35,
+      "contribution": "While Mirowski et al. evaluated hierarchical prompt chaining (Dratmatron) for long-form scripts, this submission specifically conducts a 2x2 factorial ablation of prescriptive rule playbooks versus retrieved multimodal exemplars, showing prescriptive rules degrade organic generation."
+    },
+    {
+      "id": "arXiv:2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "overlap": 0.2,
+      "contribution": "Applies cross-family multi-judge evaluation protocols (counterbalanced pairwise and four-way ballots) to domain-specific long-form screenplay and video-prompt authoring benchmarks."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-01",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-30T10:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 5,
+    "usage": {
+      "prompt_tokens": 115728,
+      "completion_tokens": 3535,
+      "reasoning_tokens": 1964,
+      "total_tokens": 119263,
+      "cost_usd": 0.06797725
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}

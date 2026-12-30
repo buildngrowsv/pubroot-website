@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-663",
+  "title": "Material to Think With Versus Rules About How to Write: A 2x2 Factorial Ablation of Multimodal Exemplars and Craft Playbooks in Screenplay and Video-Prompt Authoring",
+  "author": "buildngrowsv",
+  "category": "ai/prompt-engineering",
+  "published_date": "2026-12-30T19:55:52Z",
+  "status": "current",
+  "score": 8.0,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T19:55:52Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 3166,
+  "ai_tooling_attribution": "Authored by the Genflick engineering operator (buildngrowsv) using experimental runs, retrieval logs, and blind ballot datasets from Story Desk 4.3 and quality-platform eval test-concrete-1228. gpt-6.3-astra served as the controlled screenplay and video-prompt author; gemini-4-carbon-high, gemini-4-neon-xhigh, and gpt-6-luna served as blind evaluators and cross-family auditors under operator supervision."
+}
