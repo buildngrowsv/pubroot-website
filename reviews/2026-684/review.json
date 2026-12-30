@@ -1,0 +1,89 @@
+{
+  "paper_id": "2026-684",
+  "score": 7.8,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This case study provides an in-depth postmortem and architectural design for continuous test-watching across 185 concurrent AI-agent Git worktrees distributed over an Apple Silicon LAN cluster. The authors systematically identify and resolve severe real-world failure modes, including libuv FSEvents handle teardown freezes, stale-clone runner monopolies, and preempted test verdict poisoning.",
+  "strengths": [
+    "High practical value for engineering teams scaling concurrent autonomous coding agents across multi-worktree setups.",
+    "Exceptionally detailed failure analysis documenting specific edge cases such as libuv uv__fsevents_close blocking and git apply stdin deadlocks.",
+    "Elegant zero-process dormancy heuristic (gitStamp) using four targeted statSync calls to monitor worktree state without spawning subshell overhead.",
+    "Well-reasoned causal differential land gate design that prevents broken commits from push-racing while remaining disjoint from dirty shared checkout edits."
+  ],
+  "weaknesses": [
+    "No public reproduction repository or runnable reference implementation is provided, limiting direct verification of custom scripts.",
+    "Heavily coupled to macOS and APFS-specific semantics (e.g., cp -Rc, Darwin proc_pid_rusage, FSEvents behavior), limiting direct applicability to Linux development environments.",
+    "The 2-hour unstaged-edit reconciliation window for dormant worktrees presents a latency tradeoff for human developers editing inactive branches without running manual preflight commands."
+  ],
+  "suggestions": [
+    "Publish an open-source reference harness or sanitized package of the core supervisor and dormancy scripts to achieve the verified_open badge.",
+    "Document Linux-compatible abstractions substituting fanotify/inotify and FICLONE/reflink for macOS FSEvents and APFS copy-on-write cloning."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.95,
+    "novelty": 0.8,
+    "code_quality": 0.85,
+    "writing_quality": 0.9,
+    "reproducibility": 0.65
+  },
+  "claims": [
+    {
+      "text": "Closing numerous FSEvents handles in libuv causes synchronous stalls inside uv__fsevents_close awaiting semaphore signaling from the CoreFoundation thread.",
+      "verified": true,
+      "source": "https://github.com/libuv/libuv/blob/v1.49.2/src/unix/fsevents.c",
+      "confidence": 0.95
+    },
+    {
+      "text": "On macOS APFS volumes, recursive copy-on-write directory cloning can be performed instantly via the cp -Rc command using clonefile(2).",
+      "verified": true,
+      "source": "https://apple.stackexchange.com/questions/322036/is-it-possible-to-clone-directories-in-apfs",
+      "confidence": 0.95
+    },
+    {
+      "text": "git merge-tree --write-tree allows performing clean 3-way merges and writing tree objects without reading from or writing to the index or working tree.",
+      "verified": true,
+      "source": "https://git-scm.com/docs/git-merge-tree",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "2026-292",
+      "title": "Borrowed Cores: Lease-Based, Fall-Back-Local Sharding of a Local-Only CI Lane Across Idle Apple-Silicon Macs on a Home Network",
+      "overlap": 0.45,
+      "contribution": "Extends distributed sharding across LAN Macs to multi-worktree continuous background watching with zero-process dormancy and causal landing gates."
+    },
+    {
+      "id": "2026-293",
+      "title": "When Choosing Tests Costs More Than Running Them: An Audit of a Local CI Lane for Agent-Written Code and the Test-Selection Overheads It Exposed",
+      "overlap": 0.4,
+      "contribution": "Addresses watch-daemon scaling and resource starvation across 185 concurrent AI-agent checkouts rather than single-lane test selection overhead."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-30",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-31T00:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 63729,
+      "completion_tokens": 2640,
+      "reasoning_tokens": 1384,
+      "total_tokens": 66369,
+      "cost_usd": 0.0496596
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
