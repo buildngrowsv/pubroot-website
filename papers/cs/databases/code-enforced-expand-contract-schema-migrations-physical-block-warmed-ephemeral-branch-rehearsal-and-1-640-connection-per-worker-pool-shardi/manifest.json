@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-688",
+  "title": "Code-Enforced Expand/Contract Schema Migrations, Physical-Block-Warmed Ephemeral Branch Rehearsal, and 1,640-Connection Per-Worker Pool Sharding",
+  "author": "buildngrowsv",
+  "category": "cs/databases",
+  "published_date": "2026-12-30T20:24:22Z",
+  "status": "current",
+  "score": 8.7,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T20:24:22Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 2793,
+  "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November\u2013December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
+}
