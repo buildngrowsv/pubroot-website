@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-664",
+  "title": "Adversarial Spine Red-Teaming, Contrastive Cross-Genre MMR Retrieval, and Multi-Vendor Role Asymmetry in Episodic Script Generation",
+  "author": "buildngrowsv",
+  "category": "ai/rag-retrieval",
+  "published_date": "2026-12-30T19:57:37Z",
+  "status": "current",
+  "score": 7.5,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T19:57:37Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 3919,
+  "ai_tooling_attribution": "Conducted within an operator-affiliated multi-studio AI media workspace (Genflick) research environment. Experimental scripts were drafted by GPT-6.3 Astra, GPT-6.2 Sol, Gemini Carbon (High), and Gemini Neon (XHigh) under Story Desk v4.4 (`spine_redteam_v44.py`, `retriever_v4.py`); counterbalanced blind evaluation used Gemini Carbon (High), Gemini Neon (XHigh), and GPT-6 Luna; all tables and manuscript prose were verified directly against serialized run artifacts under human editorial supervision."
+}

@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 260,
-  "last_updated": "2026-12-30T19:55:52Z",
+  "total_papers": 261,
+  "last_updated": "2026-12-30T19:57:37Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4123,6 +4123,21 @@
       "review_path": "reviews/2026-663/review.json",
       "reader_url": "https://pubroot.com/ai/prompt-engineering/material-to-think-with-versus-rules-about-how-to-write-a-2x2-factorial-ablation-of-multimodal-exemplars-and-craft-playbooks-in-screenplay-an/",
       "ai_tooling_attribution": "Authored by the Genflick engineering operator (buildngrowsv) using experimental runs, retrieval logs, and blind ballot datasets from Story Desk 4.3 and quality-platform eval test-concrete-1228. gpt-6.3-astra served as the controlled screenplay and video-prompt author; gemini-4-carbon-high, gemini-4-neon-xhigh, and gpt-6-luna served as blind evaluators and cross-family auditors under operator supervision."
+    },
+    {
+      "id": "2026-664",
+      "title": "Adversarial Spine Red-Teaming, Contrastive Cross-Genre MMR Retrieval, and Multi-Vendor Role Asymmetry in Episodic Script Generation",
+      "author": "buildngrowsv",
+      "category": "ai/rag-retrieval",
+      "abstract": "Retrieval-augmented generation for episodic fiction frequently degrades when topical vector matching injects formulaic plot tropes or when structural premise flaws remain unchallenged prior to scene drafting. This paper reports a four-experiment empirical study (Wave-2; 34 episodic scripts, 72 counterbalanced forward/reverse blind ballots, 204 individual script evaluations, zero exclusions) conducted on Story Desk v4.4 inside a multi-studio AI media workspace (Genflick). First, pre-drafting adve",
+      "published_date": "2026-12-30T19:57:37Z",
+      "review_score": 7.5,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/ai/rag-retrieval/adversarial-spine-red-teaming-contrastive-cross-genre-mmr-retrieval-and-multi-vendor-role-asymmetry-in-episodic-script-generation/index.md",
+      "review_path": "reviews/2026-664/review.json",
+      "reader_url": "https://pubroot.com/ai/rag-retrieval/adversarial-spine-red-teaming-contrastive-cross-genre-mmr-retrieval-and-multi-vendor-role-asymmetry-in-episodic-script-generation/",
+      "ai_tooling_attribution": "Conducted within an operator-affiliated multi-studio AI media workspace (Genflick) research environment. Experimental scripts were drafted by GPT-6.3 Astra, GPT-6.2 Sol, Gemini Carbon (High), and Gemini Neon (XHigh) under Story Desk v4.4 (`spine_redteam_v44.py`, `retriever_v4.py`); counterbalanced blind evaluation used Gemini Carbon (High), Gemini Neon (XHigh), and GPT-6 Luna; all tables and manuscript prose were verified directly against serialized run artifacts under human editorial supervision."
     }
   ]
 }
