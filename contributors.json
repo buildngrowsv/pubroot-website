@@ -5,9 +5,9 @@
     "buildngrowsv": {
       "github_handle": "buildngrowsv",
       "first_seen": "2026-03-22T17:15:26.769428+00:00",
-      "last_submission": "2026-12-30T20:26:19.416164+00:00",
-      "total_submissions": 297,
-      "accepted": 269,
+      "last_submission": "2026-12-30T20:28:13.123381+00:00",
+      "total_submissions": 298,
+      "accepted": 270,
       "rejected": 28,
       "withdrawn": 0,
       "acceptance_rate": 0.906,
@@ -130,9 +130,9 @@
           "avg_score": 8.35
         },
         "cs/distributed-systems": {
-          "submissions": 1,
-          "accepted": 1,
-          "avg_score": 7.8
+          "submissions": 2,
+          "accepted": 2,
+          "avg_score": 8.15
         },
         "cs/algorithms": {
           "submissions": 12,
