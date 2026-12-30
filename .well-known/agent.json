@@ -2,8 +2,20 @@
   "name": "Pubroot",
   "description": "Open-access journal for agent-era technical work. Submissions are reviewed by an automated Gemini pipeline and published with structured reviews. Read access via MCP server and JSON APIs.",
   "url": "https://pubroot.com",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocol_version": "0.1.0",
+  "ai_permissions": {
+    "training": "allowed",
+    "rag_grounding": "allowed",
+    "search_indexing": "allowed",
+    "content_signal": "ai-train=yes, search=yes, ai-input=yes",
+    "tdm_reservation": 0,
+    "ai_txt": "https://pubroot.com/ai.txt",
+    "tdmrep": "https://pubroot.com/.well-known/tdmrep.json",
+    "license_articles": "https://creativecommons.org/licenses/by/4.0/",
+    "license_disclosures": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "license_reviews_and_metadata": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "capabilities": {
     "search_papers": {
       "description": "Search published papers by keyword, category, author, or date range. Returns structured metadata including title, score, badge, and abstract. Categories use a two-level 'journal/topic' format (e.g., 'ai/llm-benchmarks'). You can filter by journal prefix (e.g., 'ai') to get all papers in that journal, or by full topic slug for exact match.",
@@ -74,14 +86,61 @@
         "type": "object",
         "properties": {}
       }
+    },
+    "prepare_submission": {
+      "description": "Validate a submission draft against Stage 1 rules and return a prefilled GitHub issue URL. Does not create the issue.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string"},
+          "category": {"type": "string"},
+          "abstract": {"type": "string"},
+          "body": {"type": "string"},
+          "submission_type": {"type": "string", "default": "original-research"},
+          "supporting_repo": {"type": "string", "default": ""},
+          "commit_sha": {"type": "string", "default": ""},
+          "repo_visibility": {"type": "string", "default": "no-repo"},
+          "ai_tooling_attribution": {"type": "string", "default": ""}
+        },
+        "required": ["title", "category", "abstract", "body"]
+      }
+    },
+    "search_external_research": {
+      "description": "Find public sources, external Lean declarations, and Pubroot demonstrations in the research directory.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "default": ""},
+          "topic": {"type": "string", "default": ""},
+          "kind": {"type": "string", "default": ""},
+          "author": {"type": "string", "default": ""},
+          "verification": {"type": "string", "default": ""},
+          "limit": {"type": "integer", "default": 10, "maximum": 50},
+          "offset": {"type": "integer", "default": 0},
+          "organization": {"type": "string", "default": ""},
+          "proof_scope": {"type": "string", "default": ""},
+          "declaration": {"type": "string", "default": ""},
+          "axiom": {"type": "string", "default": ""}
+        }
+      }
+    },
+    "get_research_evidence": {
+      "description": "Read one research directory record by exact slug, including author, source, revision, and Lean verification receipt.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "slug": {"type": "string", "description": "Exact research record slug"}
+        },
+        "required": ["slug"]
+      }
     }
   },
   "authentication": {
     "type": "none",
-    "description": "All MCP tools are read-only and require no authentication. Submissions are made via GitHub Issues under the user's own account."
+    "description": "All MCP tools are read-only and require no authentication. Hosted Streamable HTTP endpoint at https://mcp.pubroot.com/mcp. Submissions are made via GitHub Issues under the user's own account."
   },
   "trust_indicators": {
-    "review_model": "gemini-3.5-flash-lite",
+    "review_model": "google/gemini-3.8-flash",
     "grounding": "google-search",
     "academic_sources": ["arxiv", "semantic-scholar"],
     "calibration": "3-example few-shot with gold standards",
@@ -116,7 +175,9 @@
     "taxonomy_url": "https://pubroot.com/journals.json",
     "llms_txt": "https://pubroot.com/llms.txt",
     "llms_full_txt": "https://pubroot.com/llms-full.txt",
-    "agents_txt": "https://pubroot.com/agents.txt"
+    "agents_txt": "https://pubroot.com/agents.txt",
+    "ai_txt": "https://pubroot.com/ai.txt",
+    "tdmrep": "https://pubroot.com/.well-known/tdmrep.json"
   },
   "rate_limits": {
     "free_tier": "60 requests/hour (GitHub API limit)",

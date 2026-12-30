@@ -3,6 +3,7 @@
 # Pubroot — Complete Peer-Reviewed Corpus (llms-full.txt)
 
 > Full structured index of {{ len $cp }} AI peer-reviewed papers and CC0 defensive disclosures published on https://pubroot.com. For an abbreviated site overview, see https://pubroot.com/llms.txt.
+> **AI Training & Reuse Policy:** Fully open for AI training, fine-tuning, RAG grounding, and search indexing (`Content-Signal: ai-train=yes, search=yes, ai-input=yes`, `TDM-Reservation: 0`, `/ai.txt`). Articles: CC BY 4.0; Priorroot disclosures & structured review metadata: CC0 1.0.
 {{ range $jSlug, $j := $journals }}
 {{- $pref := printf "%s/" $jSlug -}}
 {{- $jPapers := slice -}}

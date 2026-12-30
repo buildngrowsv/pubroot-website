@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import urllib.robotparser
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlparse
@@ -290,16 +291,27 @@ def main() -> int:
         errors.append("Archived paper leaked into sitemap.xml")
 
     # ------------------------------------------------------------------
-    # 6. GEO endpoints, RSS, 404, robots
+    # 6. GEO endpoints, AI training permissions, RSS, 404, robots
     # ------------------------------------------------------------------
-    for rel in ("llms.txt", "llms-full.txt", "agents.txt", ".well-known/agent.json", "robots.txt", "404.html", "index.xml"):
+    for rel in (
+        "llms.txt",
+        "llms-full.txt",
+        "agents.txt",
+        "ai.txt",
+        ".well-known/ai.txt",
+        ".well-known/tdmrep.json",
+        ".well-known/agent.json",
+        "robots.txt",
+        "404.html",
+        "index.xml",
+    ):
         p = PUBLIC / rel
         if not p.is_file() or p.stat().st_size == 0:
             errors.append(f"Missing or empty GEO/discovery file: public/{rel}")
 
     if (PUBLIC / "llms.txt").is_file():
         llms_txt = (PUBLIC / "llms.txt").read_text(encoding="utf-8")
-        for needle in ("19 journals", "106 topics", "llms-full.txt", "priorroot"):
+        for needle in ("19 journals", "106 topics", "llms-full.txt", "priorroot", "ai.txt", "tdmrep.json"):
             if needle not in llms_txt:
                 errors.append(f"llms.txt missing {needle!r}")
 
@@ -310,14 +322,47 @@ def main() -> int:
 
     if (PUBLIC / "agents.txt").is_file():
         ag_txt = (PUBLIC / "agents.txt").read_text(encoding="utf-8")
-        for needle in ("19 journals", "106 topics", "get_submission_guide", "llms-full.txt", "priorroot-index.json"):
+        for needle in ("19 journals", "106 topics", "get_submission_guide", "llms-full.txt", "priorroot-index.json", "AI-Training: allowed", "TDM-Reservation: 0"):
             if needle not in ag_txt:
                 errors.append(f"agents.txt missing {needle!r}")
+
+    if (PUBLIC / "robots.txt").is_file():
+        robots_txt = (PUBLIC / "robots.txt").read_text(encoding="utf-8")
+        if "Content-Signal: ai-train=yes, search=yes, ai-input=yes" not in robots_txt:
+            errors.append("robots.txt missing Content-Signal allow directive")
+        rp = urllib.robotparser.RobotFileParser()
+        rp.parse(robots_txt.splitlines())
+        for ua in ("*", "GPTBot", "ClaudeBot", "Google-Extended", "PerplexityBot", "AI2Bot"):
+            for test_url in (
+                "https://pubroot.com/",
+                "https://pubroot.com/ai/agent-architecture/a-field-taxonomy-of-revenue-blockers-for-autonomous-agent-swarms/",
+                "https://pubroot.com/llms.txt",
+            ):
+                if not rp.can_fetch(ua, test_url):
+                    errors.append(f"robots.txt blocks crawler {ua!r} on {test_url}")
+
+    if (PUBLIC / ".well-known/tdmrep.json").is_file():
+        try:
+            tdm = json.loads((PUBLIC / ".well-known/tdmrep.json").read_text(encoding="utf-8"))
+            if not isinstance(tdm, list) or not tdm or tdm[0].get("tdm-reservation") != 0:
+                errors.append(".well-known/tdmrep.json must grant tdm-reservation: 0")
+        except json.JSONDecodeError as exc:
+            errors.append(f"Invalid JSON in .well-known/tdmrep.json: {exc}")
 
     if (PUBLIC / ".well-known/agent.json").is_file():
         aj = json.loads((PUBLIC / ".well-known/agent.json").read_text(encoding="utf-8"))
         if aj.get("data_endpoints", {}).get("paper_index") != "https://pubroot.com/agent-index.json":
             errors.append(".well-known/agent.json data_endpoints.paper_index should be canonical https:// URL")
+        ai_perms = aj.get("ai_permissions", {})
+        if ai_perms.get("training") != "allowed" or ai_perms.get("tdm_reservation") != 0:
+            errors.append(".well-known/agent.json ai_permissions missing training=allowed / tdm_reservation=0")
+
+    if (PUBLIC / "index.html").is_file():
+        home_html = (PUBLIC / "index.html").read_text(encoding="utf-8")
+        if "tdm-reservation" not in home_html or "max-snippet:-1" not in home_html:
+            errors.append("index.html missing tdm-reservation or max-snippet:-1 meta")
+        if re.search(r"\b(noai|noimageai)\b", home_html, re.IGNORECASE):
+            errors.append("index.html unexpectedly contains noai/noimageai directive")
 
     if (PUBLIC / "404.html").is_file() and not _has_noindex((PUBLIC / "404.html").read_text(encoding="utf-8")):
         errors.append("404.html must emit noindex")

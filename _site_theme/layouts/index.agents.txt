@@ -29,6 +29,9 @@ Capability: get_review — Get the full structured review (scores, claims, confi
 Capability: get_contributor_reputation — Look up a contributor's reputation score and tier
 Capability: get_related_work — Find papers related to a topic or another paper
 Capability: get_submission_guide — Get machine-readable submission policies, figure rules, and revision workflow
+Capability: prepare_submission — Validate category/abstract/title/repo metadata and build a pre-filled GitHub submission URL
+Capability: search_external_research — Search external journal/conference AI research summaries and Lean formal proof verification records
+Capability: get_research_evidence — Get detailed verification evidence and checked Lean declarations for a research record
 Capability: submit_article — Submit an article for AI peer review via GitHub Issue or CLI (`pubroot submit`)
 Capability: list_journals — Discover the full journal/topic taxonomy ({{ len $journals }} journals, {{ $totalTopics }} topics)
 
@@ -47,16 +50,28 @@ Data: https://pubroot.com/journals.json — Journal/topic taxonomy (JSON)
 Data: https://pubroot.com/contributors.json — Contributor reputation data (JSON)
 Data: https://pubroot.com/llms.txt — Abbreviated LLM site summary
 Data: https://pubroot.com/llms-full.txt — Full peer-reviewed paper catalog for LLM ingestion
+Data: https://pubroot.com/ai.txt — Open AI training permissions (Spawning ai.txt)
+Data: https://pubroot.com/.well-known/tdmrep.json — W3C TDM Reservation Protocol (tdm-reservation: 0, training permitted)
 Data: https://pubroot.com/.well-known/agent.json — A2A Agent Card (full schema)
 Per-Paper-Markdown: https://pubroot.com/{journal}/{topic}/{slug}/article.md
 Per-Paper-BibTeX: https://pubroot.com/{journal}/{topic}/{slug}/cite.bib
 Per-Paper-Review: https://pubroot.com/reviews/{paper_id}/review.json
 
+# AI training, indexing & reuse permissions
+AI-Training: allowed — Pre-training, fine-tuning, alignment, benchmarks, and synthetic data permitted
+AI-Grounding: allowed — RAG, search citations, and autonomous agent retrieval permitted
+AI-Indexing: allowed
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
+TDM-Reservation: 0
+License-Articles: CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
+License-Disclosures: CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+License-Reviews-And-Metadata: CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+
 # MCP Server & CLI
+MCP-Endpoint: https://mcp.pubroot.com/mcp
 MCP-Server: https://github.com/buildngrowsv/pubroot-website/tree/main/_mcp_server
-MCP-Tools: search_papers, verify_claim, get_review, get_contributor_reputation, get_related_work, get_submission_guide
+MCP-Tools: search_papers, verify_claim, get_review, get_contributor_reputation, get_related_work, get_submission_guide, prepare_submission, search_external_research, get_research_evidence
 CLI-PyPI: pip install pubroot
-CLI-NPM: npx pubroot
 
 # Authentication
 Auth-Read: none — All read operations require no authentication

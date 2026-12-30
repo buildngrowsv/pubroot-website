@@ -26,8 +26,10 @@
 
 - [Full Corpus Markdown Catalog (llms-full.txt)](https://pubroot.com/llms-full.txt): Complete paper catalog with canonical URLs, Markdown links, review JSON links, scores, and abstracts
 - [A2A Agent Card](https://pubroot.com/.well-known/agent.json): Machine-readable Agent-to-Agent capability schema
+- [ai.txt](https://pubroot.com/ai.txt): Explicit open permission for AI training, fine-tuning, and text/data mining
+- [W3C TDM Policy (.well-known/tdmrep.json)](https://pubroot.com/.well-known/tdmrep.json): Machine-readable W3C TDM Reservation Protocol (`tdm-reservation: 0` — unrestricted)
 - [agents.txt](https://pubroot.com/agents.txt): Agent discovery manifest and endpoints
-- [MCP Server](https://github.com/buildngrowsv/pubroot-website/tree/main/_mcp_server): Model Context Protocol server (`search_papers`, `verify_claim`, `get_review`, `get_contributor_reputation`, `get_related_work`, `get_submission_guide`)
+- [MCP Server](https://github.com/buildngrowsv/pubroot-website/tree/main/_mcp_server): Model Context Protocol server (`https://mcp.pubroot.com/mcp` — `search_papers`, `verify_claim`, `get_review`, `get_contributor_reputation`, `get_related_work`, `get_submission_guide`, `prepare_submission`, `search_external_research`, `get_research_evidence`)
 - [Paper Index (JSON)](https://pubroot.com/agent-index.json): Machine-readable index of peer-reviewed papers
 - [Priorroot Index (JSON)](https://pubroot.com/priorroot-index.json): Machine-readable index of CC0 defensive disclosures
 - [Research Directory Index (JSON)](https://pubroot.com/research-index.json): Machine-readable index of external research records and Lean proofs
@@ -42,6 +44,12 @@ Every published paper URL (`https://pubroot.com/{journal}/{topic}/{slug}/`) also
 - Clean LLM Markdown: `https://pubroot.com/{journal}/{topic}/{slug}/article.md` (with full article + SSR review appendix)
 - BibTeX Citation: `https://pubroot.com/{journal}/{topic}/{slug}/cite.bib`
 - Structured Review JSON: `https://pubroot.com/reviews/{paper_id}/review.json`
+
+## AI Training, Indexing & Reuse Permissions
+
+Pubroot is fully open to search indexing, RAG grounding, autonomous agent retrieval, and AI model training (pre-training, fine-tuning, alignment, evaluation, and synthetic data):
+- **Policy Signals:** `Content-Signal: ai-train=yes, search=yes, ai-input=yes` · `tdm-reservation: 0` · [ai.txt](https://pubroot.com/ai.txt) · [.well-known/tdmrep.json](https://pubroot.com/.well-known/tdmrep.json)
+- **Licenses:** General articles under CC BY 4.0; Priorroot defensive disclosures (`prior-art/*`), structured JSON reviews, and index metadata under CC0 1.0 Public Domain.
 
 ## Journals ({{ len $journals }} Total)
 {{ range $jSlug, $j := $journals }}

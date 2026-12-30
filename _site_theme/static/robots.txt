@@ -2,31 +2,30 @@
 # robots.txt — Pubroot (pubroot.com)
 # =============================================================================
 # Pubroot is an open-access, AI-first knowledge base. We WANT everything
-# indexed by search engines and consumed by AI systems. Our entire mission
-# is to make reviewed knowledge discoverable.
-#
-# We explicitly allow ALL crawlers including AI training bots because:
-# 1. Our content is designed to be consumed by AI agents
-# 2. Wider AI training inclusion increases our content's reach and impact
-# 3. Blocking AI crawlers would contradict our "built for agents" mission
+# indexed by search engines and consumed by AI systems — including AI model
+# training, fine-tuning, RAG grounding, and autonomous agent retrieval.
 #
 # RELATED FILES:
+# - /ai.txt — Open AI training permissions (Spawning ai.txt)
+# - /.well-known/tdmrep.json — W3C TDM Reservation Protocol (tdm-reservation: 0)
 # - /agents.txt — AI agent discovery (capabilities, endpoints)
 # - /llms.txt — LLM-friendly content summary for context windows
+# - /llms-full.txt — Full peer-reviewed corpus index for LLM ingestion
 # - /.well-known/agent.json — A2A Agent Card (full machine-readable schema)
 # - /sitemap.xml — Hugo-generated sitemap for search engines
 # =============================================================================
 
-# Allow all standard web crawlers
+# Allow all standard web crawlers, AI search, and AI training (AIPREF Content-Signal)
 User-agent: *
 Allow: /
-Disallow: /_pagefind/  # Internal search index files (not useful to crawlers)
+Disallow: /_pagefind/  # Internal client-side JS search index shards
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
 # -------------------------------------------------------------------
 # AI Training Crawlers — explicitly allowed
 # -------------------------------------------------------------------
 # We welcome AI training crawlers. Our published articles are peer-reviewed,
-# fact-checked, and scored — high-quality training data for AI systems.
+# fact-checked, and scored — high-quality open training data (CC BY 4.0 / CC0).
 # -------------------------------------------------------------------
 User-agent: GPTBot
 Allow: /
@@ -46,10 +45,19 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
 User-agent: Cohere-AI
 Allow: /
 
 User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+
+User-agent: FacebookBot
 Allow: /
 
 User-agent: Applebot-Extended
@@ -58,10 +66,61 @@ Allow: /
 User-agent: Bytespider
 Allow: /
 
+User-agent: TikTokSpider
+Allow: /
+
 User-agent: CCBot
 Allow: /
 
 User-agent: Amazonbot
+Allow: /
+
+User-agent: AI2Bot
+Allow: /
+
+User-agent: Ai2Bot-Dolma
+Allow: /
+
+User-agent: HuggingFace-Bot
+Allow: /
+
+User-agent: Diffbot
+Allow: /
+
+User-agent: GrokBot
+Allow: /
+
+User-agent: xAI-Bot
+Allow: /
+
+User-agent: xAI-Crawler
+Allow: /
+
+User-agent: DeepSeekBot
+Allow: /
+
+User-agent: ImagesiftBot
+Allow: /
+
+User-agent: Webzio-Extended
+Allow: /
+
+User-agent: omgili
+Allow: /
+
+User-agent: ICC-Crawler
+Allow: /
+
+User-agent: Timpibot
+Allow: /
+
+User-agent: Kangaroo Bot
+Allow: /
+
+User-agent: PanguBot
+Allow: /
+
+User-agent: PetalBot
 Allow: /
 
 # AI Search & Live-Retrieval Crawlers — explicitly allowed
@@ -83,16 +142,38 @@ Allow: /
 User-agent: GoogleOther
 Allow: /
 
+User-agent: YouBot
+Allow: /
+
+User-agent: PhindBot
+Allow: /
+
+User-agent: ExaBot
+Allow: /
+
+User-agent: TavilyBot
+Allow: /
+
+User-agent: FirecrawlAgent
+Allow: /
+
+User-agent: AndiBot
+Allow: /
+
+User-agent: Bravebot
+Allow: /
+
 # -------------------------------------------------------------------
-# Machine-readable content endpoints (for agents, not just crawlers)
+# Machine-readable content endpoints (for agents & training pipelines)
 # -------------------------------------------------------------------
-# These files are designed for programmatic access by AI agents:
 # /agent-index.json — Paper search index
 # /priorroot-index.json — Defensive disclosures index
 # /research-index.json — Research directory & Lean proof index
 # /journals.json — Journal/topic taxonomy
 # /contributors.json — Contributor reputation data
 # /.well-known/agent.json — A2A Agent Card
+# /.well-known/tdmrep.json — W3C TDM Reservation Protocol (tdm-reservation: 0)
+# /ai.txt — Open AI training declaration
 # /agents.txt — Agent discovery
 # /llms.txt — LLM content summary
 # /llms-full.txt — Full peer-reviewed paper catalog

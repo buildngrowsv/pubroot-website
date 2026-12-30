@@ -1,0 +1,16 @@
+# =============================================================================
+# ai.txt — Pubroot (https://pubroot.com)
+# =============================================================================
+# Pubroot explicitly permits and welcomes all AI model training (pre-training,
+# fine-tuning, alignment, evaluation, synthetic data), RAG grounding, search
+# indexing, autonomous agent retrieval, and text/data mining across all
+# published articles, reviews, code, datasets, disclosures, and figures.
+#
+# Licenses:
+# - General articles: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+# - Priorroot disclosures (prior-art/*): CC0 1.0 Public Domain
+# - Structured AI reviews & index metadata: CC0 1.0 Public Domain
+# =============================================================================
+
+User-agent: *
+Allow: /

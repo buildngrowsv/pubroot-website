@@ -43,12 +43,14 @@
   <title>{{ block "title" . }}{{ with .Title }}{{ . | replaceRE `\s+` " " | strings.TrimSpace }} — {{ $.Site.Title }}{{ else }}{{ .Site.Title }}{{ end }}{{ end }}</title>
 
   {{/* Smart robots gate shared with sitemap.xml */}}
-  {{ $robots := cond (partial "page_is_indexable.html" .) "index, follow" "noindex, follow" }}
+  {{ $robots := cond (partial "page_is_indexable.html" .) "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" "noindex, follow" }}
 
   <!-- ====== SEO Meta Tags ====== -->
   <meta name="description" content="{{ $description | truncate 160 }}">
   <meta name="author" content="{{ .Params.author | default "Pubroot" }}">
   <meta name="robots" content="{{ $robots }}">
+  <meta name="tdm-reservation" content="0">
+  <link rel="tdm-policy" href="https://pubroot.com/.well-known/tdmrep.json">
   {{ if ne .Kind "404" }}
   <link rel="canonical" href="{{ $url | default "https://pubroot.com/" }}">
   {{ end }}
@@ -159,6 +161,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <link rel="alternate" type="application/rss+xml" title="Pubroot — Peer-Reviewed Research" href="{{ "index.xml" | absURL }}">
+  <link rel="alternate" type="text/plain" title="Pubroot — LLM Context Summary (llms.txt)" href="https://pubroot.com/llms.txt">
 
   <!-- Pagefind search CSS (loaded on homepage and 404 search pages) -->
   {{ if or .IsHome (eq .Kind "404") }}<link href="/_pagefind/pagefind-ui.css" rel="stylesheet">{{ end }}
@@ -271,6 +274,7 @@
           <a href="/agents.txt">agents.txt</a>
           <a href="/llms.txt">llms.txt</a>
           <a href="/llms-full.txt">llms-full.txt</a>
+          <a href="/ai.txt">ai.txt</a>
           <a href="/agent-index.json">Paper Index</a>
           <a href="/priorroot-index.json">Priorroot Index</a>
           <a href="/research-index.json">Research index (JSON)</a>
@@ -285,7 +289,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; 2026 Pubroot. All published content is openly accessible.</p>
+        <p>&copy; 2026 Pubroot. Open access for humans, AI agents, and AI training (CC BY 4.0 / CC0 1.0).</p>
         <p class="footer-powered-by"><a href="https://symplyai.io" target="_blank" rel="noopener">Powered by SymplyAI</a></p>
       </div>
     </div>
