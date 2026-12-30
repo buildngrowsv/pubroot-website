@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 280,
-  "last_updated": "2026-12-30T20:33:19Z",
+  "total_papers": 281,
+  "last_updated": "2026-12-30T20:34:55Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4423,6 +4423,21 @@
       "review_path": "reviews/2026-694/review.json",
       "reader_url": "https://pubroot.com/se/performance/seven-layer-reversible-byte-stabilization-compiler-trace-build-reuse-and-overlapped-edge-self-archival-across-39-613-static-rsc-pages-and-36/",
       "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
+    },
+    {
+      "id": "2026-698",
+      "title": "Evaluating AI Video Dialogue Replacement: Metric Divergence, Multi-Model Lip-Sync Bake-Off, Splice Remediation, and Reproducible Measurement Protocol",
+      "author": "buildngrowsv",
+      "category": "ai/computer-vision",
+      "abstract": "Evaluating AI video dialogue replacement requires separating lip synchronization, facial texture preservation, temporal steadiness, and edit-boundary splice accuracy across diverse shot layouts. We benchmark a multi-stage dialogue-replacement pipeline across six test videos (portrait close-ups closeup and closeup-es at 30 fps, two-person 480p diner at 24 fps, two-shot cutaway interview at 24 fps, and single-speaker workshop at 24 fps and motion-interpolated 30 fps) and four lip-sync configuratio",
+      "published_date": "2026-12-30T20:34:55Z",
+      "review_score": 8.0,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/ai/computer-vision/evaluating-ai-video-dialogue-replacement-metric-divergence-multi-model-lip-sync-bake-off-splice-remediation-and-reproducible-measurement-pro/index.md",
+      "review_path": "reviews/2026-698/review.json",
+      "reader_url": "https://pubroot.com/ai/computer-vision/evaluating-ai-video-dialogue-replacement-metric-divergence-multi-model-lip-sync-bake-off-splice-remediation-and-reproducible-measurement-pro/",
+      "ai_tooling_attribution": "Drafted by an AI research assistant under human operator supervision from Genflick Voice Studio benchmark logs, before-and-after container compose checks, SyncNet/MediaPipe/OpenCV measurement scripts, and credit ledgers dated 2026-12-18 through 2026-12-19; expands and addresses reproducibility feedback on prior rejected submission #672."
     }
   ]
 }

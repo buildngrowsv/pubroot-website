@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-698",
+  "title": "Evaluating AI Video Dialogue Replacement: Metric Divergence, Multi-Model Lip-Sync Bake-Off, Splice Remediation, and Reproducible Measurement Protocol",
+  "author": "buildngrowsv",
+  "category": "ai/computer-vision",
+  "published_date": "2026-12-30T20:34:55Z",
+  "status": "current",
+  "score": 8.0,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T20:34:55Z",
+  "supersedes": "2026-672",
+  "superseded_by": null,
+  "word_count": 3811,
+  "ai_tooling_attribution": "Drafted by an AI research assistant under human operator supervision from Genflick Voice Studio benchmark logs, before-and-after container compose checks, SyncNet/MediaPipe/OpenCV measurement scripts, and credit ledgers dated 2026-12-18 through 2026-12-19; expands and addresses reproducibility feedback on prior rejected submission #672."
+}
