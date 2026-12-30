@@ -4,27 +4,44 @@
   <article class="container wall-case">
     <a class="journal-link" href="/wall-of-shame/"><span aria-hidden="true">←</span> Wall of Shame</a>
     <header>
-      {{ partial "wall-category.html" $case }}
+      <div class="wall-case-meta">
+        {{ partial "wall-category.html" $case }}
+        <span class="wall-pill wall-pill-outcome{{ if eq $case.status "Board finding" }} wall-pill-board{{ end }}">{{ $case.outcome }}</span>
+        {{ if $case.objection }}<span class="wall-pill wall-pill-disputed">Disputed</span>{{ end }}
+        {{ with $case.tool }}<span class="wall-pill wall-pill-ai">AI · {{ . }}</span>{{ end }}
+      </div>
       <h1>{{ .Title }}</h1>
       <p>{{ .Description }}</p>
+      {{ with $case.clue }}<div class="wall-clue case-clue"><span>Key detail</span> {{ . }}</div>{{ end }}
     </header>
     <div class="wall-detail">
       <section>
-        <h2>What AI helped identify</h2>
+        <h2>{{ $case.finding_heading | default (cond (isset $case "tool") "How AI figured in the case" "How the issue came to light") }}</h2>
         <p>{{ $case.finding }}</p>
         <h2>{{ $case.outcome }}</h2>
         <p>{{ $case.resolution }}</p>
+        {{ with $case.response }}
+        <div class="notice-callout notice-response case-response">
+          <strong>{{ if $case.objection }}Disputed{{ else }}Recorded response{{ end }}</strong>
+          <span>{{ . }}</span>
+        </div>
+        {{ end }}
         <div class="wall-credit">
-          <p>Pubroot AI summary · Sources checked <time datetime="{{ $case.checked }}">{{ time.Format "2 January 2006" $case.checked }}</time></p>
-          {{ if eq $case.status "Reported" }}<p>This entry makes no finding of misconduct.</p>{{ end }}
+          <p>Pubroot editorial summary · Sources checked <time datetime="{{ $case.checked }}">{{ time.Format "2 January 2006" $case.checked }}</time></p>
+          {{ if eq $case.status "Reported" }}<p>This entry summarizes public allegations and notices and makes no formal finding of misconduct.</p>{{ end }}
           <a class="journal-link" href="{{ .Site.Params.github_repo }}/issues/new?template=wall-of-shame.yml&amp;paper={{ .Permalink | urlquery }}">Suggest a correction <span aria-hidden="true">↗</span></a>
         </div>
       </section>
-      <aside aria-label="Sources">
+      <aside class="wall-docket" aria-label="Case docket and sources">
+        <div class="docket-grid">
+          <div><span>Offense</span><strong>{{ index hugo.Data.wall.categories $case.category }}</strong></div>
+          <div><span>Status</span><strong>{{ $case.outcome }}</strong></div>
+          {{ with $case.tool }}<div><span>AI role</span><strong>{{ . }}</strong></div>{{ end }}
+        </div>
         <div class="journal-label">Original paper</div>
         <a class="wall-original" href="{{ $case.original }}" rel="external">{{ $case.paper }}&nbsp;<span aria-hidden="true">↗</span></a>
         <p>{{ $case.venue }} · {{ $case.year }}</p>
-        <p>{{ replace (replace $case.original "https://doi.org/" "DOI ") "https://arxiv.org/abs/" "arXiv " }}</p>
+        <p class="docket-doi">{{ replace (replace $case.original "https://doi.org/" "DOI ") "https://arxiv.org/abs/" "arXiv " }}</p>
         <div class="journal-label">Public report</div>
         <a href="{{ $case.story.url }}" rel="external">{{ $case.story.name }}&nbsp;<span aria-hidden="true">↗</span></a>
         <p><time datetime="{{ $case.story.date }}">{{ time.Format "2 January 2006" $case.story.date }}</time></p>
@@ -33,5 +50,37 @@
         {{ with $case.additional }}<a href="{{ .url }}" rel="external">{{ .name }}&nbsp;<span aria-hidden="true">↗</span></a>{{ end }}
       </aside>
     </div>
+
+    {{ $others := slice }}
+    {{ range .CurrentSection.RegularPages.ByWeight }}
+      {{ if and (ne .RelPermalink $.RelPermalink) (lt (len $others) 3) }}
+        {{ $others = $others | append . }}
+      {{ end }}
+    {{ end }}
+    {{ if $others }}
+    <section class="wall-more" aria-labelledby="wall-more-heading">
+      <div class="wall-more-head">
+        <h2 id="wall-more-heading">More Case Dossiers</h2>
+        <a class="journal-link" href="/wall-of-shame/">Browse all cases <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="wall-grid wall-grid-more">
+        {{ range $others }}
+          {{ $rec := .Params.record }}
+          <article class="wall-card">
+            <div class="wall-top">
+              {{ partial "wall-category.html" $rec }}
+              <time datetime="{{ $rec.story.date }}">{{ time.Format "2 Jan 2006" $rec.story.date }}</time>
+            </div>
+            <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+            <p>{{ $rec.summary }}</p>
+            <footer>
+              <span>{{ $rec.venue }} · {{ $rec.year }}</span>
+              <span class="wall-arrow" aria-hidden="true">→</span>
+            </footer>
+          </article>
+        {{ end }}
+      </div>
+    </section>
+    {{ end }}
   </article>
 {{ end }}

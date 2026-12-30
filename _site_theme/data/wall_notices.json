@@ -3,6 +3,11 @@
   "snapshot": "2026-12-29",
   "sha256": "ee0e2ede128c088fe07fe89652c5f28c4fd4b0135d2a8c52161e3c304c967916",
   "categories": {
+    "peer-review": [
+      "compromised peer review",
+      "subverted editorial oversight",
+      "stolen peer-review material"
+    ],
     "falsification": [
       "data fabrication or falsification",
       "image fabrication or falsification",
@@ -29,26 +34,32 @@
   },
   "feeds": {
     "retractions": {
-      "count": 17590,
+      "count": 23432,
       "url": "/wall-data/retractions.json",
-      "sha256": "5ee4f748150dd0caa87de22c9ead8f6deffc126d6c7328cb3bb5cf1b12c71d3f"
+      "sha256": "10b907cf212dd530f87de86e6e0e98c1ab7f838d15484e50a9fe35bc5fe29f92"
     },
     "concerns": {
-      "count": 88,
+      "count": 256,
       "url": "/wall-data/concerns.json",
-      "sha256": "8041a96caf603126fab4917335488c01f5bfcc63f7ae2c27faf941a9b9747073"
+      "sha256": "31959b930158bb315610a1a4c35f0190458d38650d734ec5c8d63ce695b80ee2"
     }
   },
-  "total": 17679,
+  "total": 23695,
   "counts": {
-    "falsification": 1558,
-    "manipulation": 1243,
+    "peer-review": 10120,
+    "falsification": 1559,
+    "manipulation": 1245,
     "plagiarism": 3587,
     "forgery": 641,
-    "paper-mills": 11467
+    "paper-mills": 11468
   },
   "overlap": [
+    "ai-references-rigged-review",
+    "editor-approved-own-papers",
+    "fake-cornell-phd-letters",
+    "frontiers-collusion-network",
     "saponin-figures",
-    "shared-blots"
+    "shared-blots",
+    "tin-man-april-fools"
   ]
 }

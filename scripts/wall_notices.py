@@ -25,8 +25,13 @@ SKIP = {"EOC Lifted", "No Further Action", "Temporary Removal", "Retract and Rep
         "Doing the Right Thing", "Notice - Lack of", "Notice - Limited or No Information",
         "Notice - Unable to Access via current resources"}
 # Exact Retraction Watch reasons only. A notice type, investigation, unreliable
-# result, duplication or compromised review by itself never qualifies a paper.
+# result, duplication or generic concern by itself never qualifies a paper.
 ISSUES = {
+    "peer-review": {
+        "Compromised Peer Review": "compromised peer review",
+        "Rogue Editor": "subverted editorial oversight",
+        "Taken via Peer Review": "stolen peer-review material",
+    },
     "falsification": {
         "Falsification/Fabrication of Data": "data fabrication or falsification",
         "Falsification/Fabrication of Image": "image fabrication or falsification",
@@ -52,12 +57,13 @@ ISSUES = {
 REASONS = {key: label for values in ISSUES.values() for key, label in values.items()}
 # Context can explain a qualifying record but can never qualify one on its own.
 CONTEXT = {
-    "Compromised Peer Review": "compromised peer review",
     "Duplication of/in Image": "duplicated images",
     "Duplication of Data": "duplicated data",
     "Original Data and/or Images not Provided and/or not Available": "unavailable source data or images",
     "Concerns/Issues about Referencing/Attributions": "questions about citations or attribution",
     "Concerns/Issues about Authorship/Affiliation": "questions about authorship or affiliations",
+    "Conflict of Interest": "undisclosed conflicts of interest",
+    "Computer-Aided Content or Computer-Generated Content": "computer-generated or AI-assisted content",
 }
 CLEARED = re.compile(
     r"reinstat|retracted in error|retraction (?:was )?reversed|no (?:evidence of )?misconduct|exonerat|unfounded",

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        This issue is public. Focus on a specific paper and public evidence. Omit personal information, private correspondence and speculation about intent. Cite a specific allegation or finding of fabrication, falsification, manipulation, plagiarism, forgery or paper mill involvement. An error, AI flag or retraction alone does not qualify. Suggestions require editorial review.
+        This issue is public. Focus on a specific paper and public evidence. Omit personal information, private correspondence and speculation about intent. Cite a specific allegation or finding of compromised peer review or subverted editorial oversight, fabrication, falsification, manipulation, plagiarism, forgery or paper mill involvement. An error, AI flag or retraction alone does not qualify. Suggestions require editorial review.
   - type: dropdown
     id: request
     attributes:

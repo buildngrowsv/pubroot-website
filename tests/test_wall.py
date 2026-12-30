@@ -27,9 +27,14 @@ def record(number, kind, **kwargs):
 class TestWall(TestCase):
     def test_case_sources(self):
         seen = set()
+        self.assertGreaterEqual(len(WALL["cases"]), 14)
         for case in WALL["cases"]:
             self.assertIn(case["category"], WALL["categories"])
-            self.assertTrue(all(case[key].strip() for key in ("paper", "finding", "resolution", "tool")))
+            self.assertTrue(all(case[key].strip() for key in ("paper", "finding", "resolution")))
+            if "tool" in case:
+                self.assertTrue(case["tool"].strip())
+            if case.get("objection"):
+                self.assertTrue(case.get("response"))
             sources = {case["original"], case["story"]["url"], case["evidence"]["url"]}
             self.assertEqual(len(sources), 3)
             self.assertTrue(all(url.startswith("https://") for url in sources))
@@ -46,7 +51,10 @@ class TestWall(TestCase):
         self.assertFalse((THEME / "static/wall-data/flags.json").exists())
         self.assertEqual(WALL["categories"].keys(), archive.ISSUES.keys())
         self.assertEqual(META["categories"], {k: list(v.values()) for k, v in archive.ISSUES.items()})
-        self.assertEqual(set(archive.ISSUES), {"falsification", "manipulation", "plagiarism", "forgery", "paper-mills"})
+        self.assertEqual(
+            set(archive.ISSUES),
+            {"peer-review", "falsification", "manipulation", "plagiarism", "forgery", "paper-mills"},
+        )
         allowed = set(archive.REASONS.values())
         groups = {}
         for kind, feed in META["feeds"].items():
@@ -63,7 +71,6 @@ class TestWall(TestCase):
                 if row.get("objection"):
                     self.assertTrue(row["response"])
                 if row.get("groupNote"):
-                    self.assertIn("paper mill involvement", row["issues"])
                     self.assertTrue(row.get("report") in wall_summaries.BATCH_REPORTS
                                     or row["notice"] in wall_summaries.BATCH_NOTICES)
                 if "discussion" in row:
@@ -94,8 +101,32 @@ class TestWall(TestCase):
         self.assertIn("Figure 1B", pepper["explanation"])
         self.assertTrue(pepper["objection"])
         self.assertEqual(pepper["basis"], "case")
+        griep = by_doi["10.1177/10596011231208924"]
+        self.assertEqual(griep["basis"], "case")
+        self.assertIn("editor-in-chief", griep["headline"])
+        jmg = by_doi["10.1136/jmedgenet-2018-105439"]
+        self.assertIn("improbable device use", jmg["headline"])
         with self.assertRaisesRegex(ValueError, "updated journal notice"):
             wall_summaries.add_details({"retractions": [dict(pepper, notice="10.1000/later")]})
+
+    def test_peer_review_fraud_and_every_category_covered(self):
+        case_cats = {case["category"] for case in WALL["cases"]}
+        self.assertEqual(case_cats, set(WALL["categories"]))
+
+        both, = archive.select(
+            [record(1, "Retraction", Reason="Rogue Editor;Compromised Peer Review;Paper Mill;")],
+            date(2026, 1, 1),
+        )["retractions"]
+        self.assertIn("compromised peer review", both["headline"])
+        self.assertEqual(both["explanation"].count("subverted editorial handling"), 1)
+        self.assertIn("paper mill involvement", both["explanation"])
+
+        conflicted, = archive.select(
+            [record(2, "Retraction", Reason="Rogue Editor;Conflict of Interest;")],
+            date(2026, 1, 1),
+        )["retractions"]
+        self.assertIn("conflicted editor", conflicted["headline"])
+        self.assertNotIn("The record also notes undisclosed conflicts of interest", conflicted["explanation"])
 
     def test_notice_pointers_do_not_infer_findings(self):
         abstract = "The editor asked a question about western blots in Fig. 2A."
@@ -140,9 +171,11 @@ class TestWall(TestCase):
                    "Lack of IRB/IACUC Approval and/or Compliance", "Misconduct by Author",
                    "Misconduct - Official Investigation(s) and/or Finding(s)",
                    "Computer-Aided Content or Computer-Generated Content", "Euphemisms for Plagiarism",
-                   "Concerns/Issues about Peer Review", "Compromised Peer Review", *archive.CONTEXT]
+                   "Concerns/Issues about Peer Review", "Conflict of Interest", *archive.CONTEXT]
         for kind in archive.KINDS:
             for reason in [*generic, ";".join(generic), "Error in Image;Manipulation of Images",
+                           "Error by Journal/Publisher;Compromised Peer Review",
+                           "Error by Journal/Publisher;Rogue Editor",
                            "Paper Mill;Notice - Limited or No Information", "Doing the Right Thing;Plagiarism of Text"]:
                 row = record(1, kind, Reason=reason + ";")
                 self.assertFalse(any(archive.select([row], date(2026, 1, 1)).values()), reason)
@@ -153,10 +186,10 @@ class TestWall(TestCase):
     def test_qualifying_offenses_and_distinct_counts(self):
         for kind, feed in archive.KINDS.items():
             for reason, label in archive.REASONS.items():
-                row = record(1, kind, Reason=reason + ";Compromised Peer Review;")
+                row = record(1, kind, Reason=reason + ";Conflict of Interest;")
                 entry, = archive.select([row], date(2026, 1, 1))[feed]
                 self.assertEqual(entry["issues"], [label])
-                self.assertEqual(entry["context"], ["compromised peer review"])
+                self.assertEqual(entry["context"], ["undisclosed conflicts of interest"])
         row = record(1, "Retraction", Reason="Paper Mill;Manipulation of Images;Manipulation of Data;")
         groups = archive.select([row], date(2026, 1, 1))
         catalog = archive.catalog(groups, [{"slug": "case", "original": "https://doi.org/10.1000/TEST",

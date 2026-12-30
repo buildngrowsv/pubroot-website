@@ -109,5 +109,92 @@
     "headline": "Retraction Watch flagged a possible link to a paper mill",
     "explanation": "A paper mill supplies manuscripts for others to publish under their names. Research Square withdrew this preprint on mortality trends, citing concerns about its integrity. The public withdrawal statement does not identify a specific transaction.",
     "evidence": "https://labs.sciety.org/articles/by?article_doi=10.21203%2Frs.3.rs-9597215%2Fv2"
+  },
+  "10.1177/10596011231208924": {
+    "notice": "10.1177/10596011261465651",
+    "headline": "Sage retracted eight papers coauthored by the journal’s own editor-in-chief for compromised peer review",
+    "explanation": "Sage pulled eight articles coauthored by former Group & Organization Management editor-in-chief Yannick Griep after finding compromised peer review during his tenure, months after Radboud University found data fabrication in another of his papers.",
+    "response": "Yannick Griep did not respond to Retraction Watch’s request for comment."
+  },
+  "10.1136/jmedgenet-2018-105439": {
+    "notice": "10.1136/jmg-2026-56-1-2019ret",
+    "headline": "Guest editor stacked reviewers from one university and tools flagged ‘improbable device use’",
+    "explanation": "BMJ’s Journal of Medical Genetics retracted seven of eight papers in a special issue after finding the guest editor clustered reviewers at Nanjing University and forensic tools flagged device sharing between supposedly independent participants.",
+    "response": "None of the corresponding authors responded to Retraction Watch; the publisher declined to name the guest editor citing legal concerns."
+  },
+  "10.1016/j.compbiomed.2023.107410": {
+    "notice": "10.1016/j.compbiomed.2026.111990",
+    "headline": "Former co-editor-in-chief’s COVID-19 ML paper retracted over authorship swaps and transactional citations",
+    "explanation": "An independent ethics advisor requested retraction among 13 Computers in Biology and Medicine articles—including four coauthored by former co-editor-in-chief Huiling Chen—citing suspicious authorship changes and irrelevant citations to authors and peer reviewers.",
+    "response": "Huiling Chen told Retraction Watch peer reviewers had requested extra context and disputed the proportionality of retraction.",
+    "objection": true
+  },
+  "10.1016/j.scitotenv.2023.161811": {
+    "notice": "10.1016/j.scitotenv.2026.182155",
+    "headline": "Editor with coauthor ties handled the paper before mega-journal’s Web of Science delisting",
+    "explanation": "Retracted among 165 Science of the Total Environment articles after Clarivate delisted the journal, citing an associate editor’s ongoing co-publication collaboration with authors alongside unapproved authorship issues.",
+    "response": "Retraction Watch records an objection from at least one author."
+  },
+  "10.1016/j.ijbiomac.2025.143027": {
+    "notice": "10.1016/j.ijbiomac.2026.153489",
+    "headline": "Special issue retracted in 120-paper wave for ‘systematic, coordinated’ review manipulation",
+    "explanation": "Elsevier retracted more than 120 guest-edited special-issue articles in International Journal of Biological Macromolecules after an audit uncovered systematic manipulation of peer review alongside image and authorship concerns."
+  },
+  "10.1520/jte20230019": {
+    "notice": "10.1520/jte20269995",
+    "headline": "Vendor caught irregular peer-review patterns across 147 special-section articles",
+    "explanation": "ASTM International retracted 147 Journal of Testing and Evaluation papers after an external vendor noticed irregular patterns in special-issue peer review that investigators found had compromised the review process."
+  },
+  "10.1111/are.15829": {
+    "notice": "10.1155/are/9821056",
+    "headline": "Troubled fish-oil paper linked to paper mill after coauthor with 18 retractions changed name",
+    "explanation": "Aquaculture Research cited missing raw data, ethics-approval gaps and authorship concerns alongside suspected paper-mill ties; sleuth Nick Wise had earlier matched Facebook authorship-for-sale ads to coauthor Abduladheem Turki Jalil, who later began publishing under a different surname."
+  },
+  "10.1016/j.envres.2023.116671": {
+    "notice": "10.1016/j.envres.2025.121995",
+    "headline": "Solo submission listed an unverifiable company and added coauthors during revision",
+    "explanation": "Retracted among roughly 60 Elsevier articles where initial submissions claimed affiliations with unverified Caucasus-region companies, added new first and corresponding authors during review, and here contained manipulated nanoparticle images.",
+    "response": "The authors did not respond to the journal."
+  },
+  "10.1002/2014ja019950": {
+    "notice": "10.1029/jgra.70671",
+    "headline": "University inquiry found solar-physics simulation plots were likely fabricated",
+    "explanation": "JGR: Space Physics retracted this study after a second University of Sydney investigation concluded several figures were likely fabricated, following an earlier finding that the researcher used Adobe Photoshop to alter simulation images."
+  },
+  "10.1016/j.psj.2025.105050": {
+    "notice": "10.1016/j.psj.2026.107589",
+    "headline": "Three chicken-supplement papers shared identical numerical tables across studies",
+    "explanation": "Poultry Science retracted three articles by the same research group after finding identical values repeated across multiple tables and citing data fabrication.",
+    "response": "Corresponding author Ahmed Elolimy told Retraction Watch he and his coauthors strongly dispute the allegations and retraction decisions.",
+    "objection": true
+  },
+  "10.1016/j.jfca.2025.107299": {
+    "notice": "10.1016/j.jfca.2025.107906",
+    "headline": "University suspended professor after finding fabricated claims in salmon-sashimi paper",
+    "explanation": "An Iwate University investigation found the first author and two coauthors lacked experimental records and fabricated experimental conditions—recording a different freezing instrument model—leading to a one-month suspension of supervising professor Chunhong Yuan."
+  },
+  "10.1038/s41586-023-05771-9": {
+    "notice": "10.1038/s41586-026-10104-7",
+    "headline": "Francis Crick Institute inquiry found manipulated cell and ADCC data in 192-citation Nature paper",
+    "explanation": "Nature retracted the lung-cancer immunotherapy study after the Francis Crick Institute found co-first author Kevin Ng was responsible for manipulated data in Figure 5c, probable manipulation in Figures 5d–e and unverifiable source data in Figure 3c.",
+    "response": "The senior Crick corresponding authors agreed to the retraction; Kevin Ng did not respond to Retraction Watch.",
+    "evidence": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12851933/"
+  },
+  "10.1126/scitranslmed.abc6894": {
+    "notice": "10.1126/scitranslmed.aeh3593",
+    "headline": "Three-university probe found image falsification in ‘game-changer’ breast cancer paper",
+    "explanation": "A joint research misconduct investigation by Indiana University, Ohio State University and the University of Maryland determined that falsification occurred in creating Figure S9C of the 2021 immunotherapy study.",
+    "response": "Retraction Watch records an objection from at least one author; Indiana University confirmed senior author Xiongbin Lu is no longer employed there."
+  },
+  "10.1124/jpet.110.165605": {
+    "notice": "10.1016/j.jpet.2026.103834",
+    "headline": "Society flagged 15 papers by pharmacologist facing €2M embezzlement probe",
+    "explanation": "ASPET retracted this spinal-cord paper for duplicated and manipulated images as part of coordinated editorial actions across 15 studies coauthored by University of Messina professor Salvatore Cuzzocrea, who is under criminal investigation in Italy over research reimbursements."
+  },
+  "10.1136/bmjopen-2021-058801": {
+    "notice": "10.1136/bmjopen-2021-058801ret",
+    "headline": "Researcher added an unwitting coauthor and misstated affiliations in cancer interview study",
+    "explanation": "Oncologist Gabe Sonke notified BMJ Open he had been named as an author without his knowledge and affiliations were misrepresented; after neither the Netherlands Cancer Institute nor the University of Amsterdam could vouch for the work, the editor retracted it.",
+    "evidence": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13728881/"
   }
 }

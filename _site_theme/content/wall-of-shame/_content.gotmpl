@@ -1,7 +1,7 @@
 {{/* Keep the archive, individual case pages and JSON feed on the same reviewed records. */}}
 {{ $seen := newScratch }}
 {{ range $i, $case := hugo.Data.wall.cases }}
-  {{ range slice "headline" "paper" "venue" "year" "summary" "tool" "finding" "outcome" "resolution" "checked" }}
+  {{ range slice "headline" "paper" "venue" "year" "summary" "finding" "outcome" "resolution" "checked" }}
     {{ if not (index $case .) }}{{ errorf "Wall case %v needs %s" $i . }}{{ end }}
   {{ end }}
   {{ if or (not (findRE "^[a-z0-9]+(-[a-z0-9]+)*$" .slug)) (not (index hugo.Data.wall.categories .category)) }}

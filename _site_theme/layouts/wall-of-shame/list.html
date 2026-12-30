@@ -8,9 +8,9 @@
   <div class="container wall">
     <header class="wall-intro">
       <div>
-        <div class="wall-kicker">Research fraud</div>
+        <div class="wall-kicker">Research fraud &amp; rigged peer review</div>
         <h1>Wall of <span>Shame</span></h1>
-        <p>Explore {{ partial "wall-count.html" . }} papers linked to research fraud allegations or findings. See what was reported, any recorded objections and what the evidence shows.</p>
+        <p>Explore {{ partial "wall-count.html" . }} papers flagged for compromised peer review, subverted editors, fabrication, manipulated figures, plagiarism, forged credentials or paper mills—with the exact allegations, evidence and recorded disputes up front.</p>
         <div class="wall-actions">
           <a href="{{ .Site.Params.github_repo }}/issues/new?template=wall-of-shame.yml" class="wall-suggest"><span aria-hidden="true">+</span> Suggest a case</a>
           <a class="journal-link" href="#criteria">How we choose cases <span aria-hidden="true">↓</span></a>
@@ -19,43 +19,86 @@
       <img src="/img/wall-review.svg" width="450" height="258" alt="">
     </header>
 
+    <section class="wall-ledger" aria-label="Archive overview">
+      <button type="button" class="ledger-card" data-quick-reset="true">
+        <span class="ledger-label">Flagged papers</span>
+        <strong class="ledger-value">{{ partial "wall-count.html" . }}</strong>
+        <span class="ledger-meta">Snapshot {{ time.Format "2 Jan 2006" $notices.snapshot }} · {{ $notices.feeds.concerns.count }} warnings</span>
+      </button>
+      <button type="button" class="ledger-card ledger-peer" data-quick-category="peer-review">
+        <span class="ledger-label">Peer-review fraud</span>
+        <strong class="ledger-value">{{ index $notices.counts "peer-review" | lang.FormatNumber 0 }}</strong>
+        <span class="ledger-meta">Compromised review &amp; rogue editors</span>
+      </button>
+      <button type="button" class="ledger-card ledger-mills" data-quick-category="paper-mills">
+        <span class="ledger-label">Paper mills</span>
+        <strong class="ledger-value">{{ index $notices.counts "paper-mills" | lang.FormatNumber 0 }}</strong>
+        <span class="ledger-meta">Sold authorship &amp; mill batches</span>
+      </button>
+      <button type="button" class="ledger-card ledger-spotlights" data-quick-view="detailed">
+        <span class="ledger-label">Investigated spotlights</span>
+        <strong class="ledger-value" id="detailed-count">{{ add (len $cases) 32 }}</strong>
+        <span class="ledger-meta">{{ len $cases }} case dossiers + notice breakdowns</span>
+      </button>
+    </section>
+
     <div class="wall-tools" hidden>
       <div role="group" aria-label="Filter by offense" class="wall-filters">
         <button type="button" data-category="" aria-pressed="true">All cases <span>{{ partial "wall-count.html" . }}</span></button>
-        {{ range slice "falsification" "manipulation" "plagiarism" "forgery" "paper-mills" }}
+        {{ range slice "peer-review" "falsification" "manipulation" "plagiarism" "forgery" "paper-mills" }}
           <button type="button" data-category="{{ . }}" aria-pressed="false">{{ index hugo.Data.wall.categories . }} <span>{{ index $notices.counts . | lang.FormatNumber 0 }}</span></button>
         {{ end }}
       </div>
       <div class="wall-controls">
         <div role="status" class="wall-status"></div>
-        <select aria-label="Filter cases">
+        <button type="button" id="wall-reset" class="wall-reset" hidden>Reset filters</button>
+        <select id="wall-view" aria-label="Filter cases">
           <option value="">All records</option>
+          <option value="cases">Editorial dossiers</option>
           <option value="detailed">Detailed cases</option>
-          <option value="ai">AI case files</option>
+          <option value="ai">AI-linked cases</option>
+          <option value="rings">Peer-review rings</option>
           <option value="reporting">With reporting</option>
           <option value="objections">Author objections</option>
           <option value="concerns">Journal warnings</option>
           <option value="retractions">Retracted papers</option>
         </select>
+        <select id="wall-sort" aria-label="Sort cases">
+          <option value="">Spotlights first</option>
+          <option value="latest">Newest notice date</option>
+        </select>
         <label class="wall-search">
           <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
             <circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/>
           </svg>
-          <input type="search" placeholder="Search cases" aria-label="Search cases by paper, journal, DOI or topic">
+          <input type="search" placeholder="Search DOIs, scandals, journals" aria-label="Search cases by paper, journal, DOI or topic">
         </label>
       </div>
     </div>
     <script id="wall-sources" type="application/json">{{ $notices | jsonify | safeJS }}</script>
-    <noscript><p>Showing AI case files. Download the full set of reported issues from journal notices below.</p></noscript>
+    <noscript><p>Showing editorial dossiers. Download the full set of reported issues from journal notices below.</p></noscript>
     <div class="wall-grid">
-      {{ range $cases }}
-        {{ $case := .Params.record }}
-        <article class="wall-card" data-original="{{ $case.original }}" data-category="{{ $case.category }}" data-search="{{ $case.paper }} {{ $case.original }} {{ $case.tool }} {{ $case.finding }} {{ $case.resolution }} {{ $case.story.name }} {{ $case.outcome }}">
+      {{ range $i, $page := $cases }}
+        {{ $case := $page.Params.record }}
+        <article class="wall-card{{ if eq $i 0 }} wall-card-lead{{ end }}"
+          data-original="{{ $case.original }}"
+          data-category="{{ $case.category }}"
+          data-date="{{ $case.story.date }}"
+          data-outcome="{{ $case.outcome }}"
+          data-ai="{{ if $case.tool }}true{{ end }}"
+          data-objection="{{ if $case.objection }}true{{ end }}"
+          data-search="{{ $case.paper }} {{ $case.original }} {{ $case.clue }} {{ $case.tool }} {{ $case.finding }} {{ $case.resolution }} {{ $case.response }} {{ $case.story.name }} {{ $case.outcome }} {{ $case.venue }} {{ $case.year }}">
           <div class="wall-top">
             {{ partial "wall-category.html" $case }}
             <time datetime="{{ $case.story.date }}" title="Public report">{{ time.Format "2 Jan 2006" $case.story.date }}</time>
           </div>
-          <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+          <div class="wall-badges">
+            <span class="wall-pill wall-pill-outcome{{ if eq $case.status "Board finding" }} wall-pill-board{{ end }}">{{ $case.outcome }}</span>
+            {{ if $case.objection }}<span class="wall-pill wall-pill-disputed">Disputed</span>{{ end }}
+            {{ with $case.tool }}<span class="wall-pill wall-pill-ai">AI · {{ . }}</span>{{ end }}
+          </div>
+          <h2><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h2>
+          {{ with $case.clue }}<div class="wall-clue"><span>Key detail</span> {{ . }}</div>{{ end }}
           <p>{{ $case.summary }}</p>
           <footer>
             <span>{{ $case.venue }} · {{ $case.year }}</span>
@@ -71,7 +114,7 @@
       <button class="journal-link" type="button" id="next">Next →</button>
     </nav>
     <div id="wall-error" hidden>
-      <p>Only the AI case files are available. The rest of the archive could not load.</p>
+      <p>Only the editorial dossiers are available. The rest of the archive could not load.</p>
       <button type="button" class="journal-link">Retry</button>
     </div>
     <div class="wall-empty" hidden>
@@ -81,9 +124,9 @@
     <section id="criteria" aria-labelledby="criteria-heading">
       <h2 id="criteria-heading">How we choose cases</h2>
       <div>
-        <p>We include papers when a public source identifies suspected or documented fabrication, falsification, manipulation of data, images or results, plagiarism, false authorship or affiliations, or paper mill involvement. A retraction, failed replication, error or AI match alone does not qualify.</p>
-        <p><strong>AI case files</strong> explain what the tool identified, how people checked it and what investigators concluded. Pubroot AI summarizes the linked sources. We label a board finding only when the decision documents it.</p>
-        <p><strong>Case summaries</strong> draw on the individual notice and linked reporting. <strong>Reported allegations</strong> explain the issues coded for that paper by Retraction Watch. Where available, we include figure references from the notice. A group investigation may describe warning signs that apply to only some of the papers.</p>
+        <p>We include papers when a public source identifies suspected or documented compromised peer review, subverted editorial oversight, fabrication, falsification, manipulation of data, images or results, plagiarism, false authorship or affiliations, or paper mill involvement. A retraction, failed replication, clerical error or AI match alone does not qualify.</p>
+        <p><strong>Editorial dossiers</strong> document the headline misconduct allegations, forensic clues, how AI figured in the conduct or detection, and how authors and journals responded. We label a board finding only when an institutional decision formally documents misconduct.</p>
+        <p><strong>Investigated notices</strong> draw on individual retraction notices and linked investigative reporting. <strong>Reported allegations</strong> explain the issues coded for that paper by Retraction Watch. Where available, we include figure references from the notice. A group investigation may describe warning signs that apply to only some of the papers.</p>
         <p>Our classifications come from the <a href="{{ $notices.source }}">Retraction Watch Database via Crossref</a> as of {{ time.Format "2 January 2006" $notices.snapshot }}. Its <a href="https://retractionwatch.com/retraction-watch-database-user-guide/retraction-watch-database-user-guide-appendix-b-reasons/">classifications</a> can include suspicions identified by Retraction Watch itself. A paper mill sells or produces manuscripts for others to publish under their names.</p>
         <p>We show the latest eligible notice and exclude known reinstatements, lifted warnings and records also coded as errors. A journal action alone establishes no misconduct. Reports may cover multiple papers. Check each source for responses and later decisions. A paper can appear in several categories and counts once in the total.</p>
         <div class="wall-actions">
@@ -96,4 +139,4 @@
     </section>
   </div>
 {{ end }}
-{{ define "scripts" }}<script defer src="/js/wall.js?v=3"></script>{{ end }}
+{{ define "scripts" }}<script defer src="/js/wall.js?v=4"></script>{{ end }}
