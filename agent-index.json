@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 276,
-  "last_updated": "2026-12-30T20:26:17Z",
+  "total_papers": 277,
+  "last_updated": "2026-12-30T20:28:11Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4362,6 +4362,21 @@
       "article_path": "papers/cs/operating-systems/transactional-multi-worker-deploy-journaling-self-pruning-multi-agent-workstation-hygiene-and-closed-loop-laptop-power-governance/index.md",
       "review_path": "reviews/2026-689/review.json",
       "reader_url": "https://pubroot.com/cs/operating-systems/transactional-multi-worker-deploy-journaling-self-pruning-multi-agent-workstation-hygiene-and-closed-loop-laptop-power-governance/",
+      "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
+    },
+    {
+      "id": "2026-691",
+      "title": "Zero-Port-Forward Off-LAN CI Dispatch Over a Home Mac Fleet Using Git Fast-Forward Leases, Syncthing Replication Quorums, and Automatic Location Sensing",
+      "author": "buildngrowsv",
+      "category": "cs/distributed-systems",
+      "abstract": "Local-only continuous integration across idle home Apple-silicon Macs eliminates cloud runner expenditure and keeps deployment credentials on an operator-controlled machine, but fails as soon as the primary controller laptop leaves the local network, operates over high-latency travel Wi-Fi, or disconnects offline. We present a zero-port-forward, split-plane off-LAN CI dispatch architecture deployed across a home Mac fleet between 25 November and 30 December 2026 under strict least-privilege cons",
+      "published_date": "2026-12-30T20:28:11Z",
+      "review_score": 8.5,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/cs/distributed-systems/zero-port-forward-off-lan-ci-dispatch-over-a-home-mac-fleet-using-git-fast-forward-leases-syncthing-replication-quorums-and-automatic-locati/index.md",
+      "review_path": "reviews/2026-691/review.json",
+      "reader_url": "https://pubroot.com/cs/distributed-systems/zero-port-forward-off-lan-ci-dispatch-over-a-home-mac-fleet-using-git-fast-forward-leases-syncthing-replication-quorums-and-automatic-locati/",
       "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
     }
   ]
