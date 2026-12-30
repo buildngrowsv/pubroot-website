@@ -27,11 +27,13 @@
     const rows = await response.json()
     if (rows.length !== feed.count) throw new Error('Notice count mismatch')
     for (const row of rows) {
+      if (!row.headline || !row.explanation) throw new Error('Missing case explanation')
       row.kind = kind
       row.topics = row.issues.map(issue => topics.get(issue))
       if (!row.topics.length || row.topics.includes(undefined)) throw new Error('Unknown issue')
       row.search = normalize([row.title, row.journal, row.year, row.date, row.doi, row.notice,
-        labels[kind], ...row.issues, ...row.topics, ...(row.context || [])].join(' '))
+        row.headline, row.explanation, row.response, row.groupNote, row.figure, labels[kind],
+        ...row.issues, ...row.topics, ...(row.context || [])].join(' '))
     }
     return rows
   }
@@ -79,22 +81,49 @@
 
   function renderNotice(row) {
     const article = document.createElement('article')
-    const heading = document.createElement('h2')
+    const main = document.createElement('div')
     const paper = 'https://doi.org/' + row.doi
-    heading.append(link(row.title, paper))
-    const issue = element('div', 'Reported by Retraction Watch · ' + reasons.format(row.issues))
-    const source = element('div', row.journal + ' · ' + row.year)
-    const date = dateFormat.format(new Date(row.date))
-    const outcome = row.kind === 'concerns' ? 'The journal issued an expression of concern' : 'The journal retracted the paper'
-    const details = row.context ? ' The record also notes ' + reasons.format(row.context) + '.' : ''
-    const summary = element('p', outcome + ' on ' + date + '.' + details +
-      (row.objection ? ' Retraction Watch records an author objection.' : ''))
-    const actions = document.createElement('div')
-    actions.className = 'wall-actions'
-    actions.append(link('Original paper ↗', paper), link('Journal notice ↗', 'https://doi.org/' + row.notice))
-    if (row.report) actions.append(link('Public reporting ↗', row.report))
-    actions.append(link('Case link', '?q=' + encodeURIComponent(row.doi)))
-    article.append(issue, heading, source, summary, actions)
+    const url = '?q=' + encodeURIComponent(row.doi)
+    const label = element('div', row.basis === 'case' ? 'Case summary' : 'Reported allegation')
+    label.className = 'notice-label'
+    label.append(element('span', reasons.format(row.issues)))
+    const heading = document.createElement('h2')
+    heading.append(link(row.headline, url))
+    main.append(label, heading, element('p', row.explanation))
+    if (row.figure) main.append(element('p', row.figure))
+    if (row.groupNote) {
+      const group = element('p', '')
+      group.append(element('strong', 'Wider investigation. '), row.groupNote)
+      main.append(group)
+    }
+    if (row.response) {
+      const reply = element('p', '')
+      reply.className = 'notice-response'
+      reply.append(element('strong', row.objection ? 'Disputed' : 'Response'), row.response)
+      main.append(reply)
+    }
+
+    const citation = document.createElement('div')
+    citation.className = 'notice-citation'
+    const action = row.kind === 'concerns' ? labels.concerns : row.journal === 'Research Square' ? 'Withdrawn' : 'Retracted'
+    citation.append(element('div', action + ' · ' + dateFormat.format(new Date(row.date))),
+      link(row.title + '\u00a0↗', paper), element('div', row.journal + ' · ' + row.year))
+    const links = document.createElement('div')
+    links.className = 'wall-actions'
+    links.append(link((row.journal === 'Research Square' ? 'Withdrawal' : 'Journal notice') + ' ↗', 'https://doi.org/' + row.notice))
+    if (row.evidence) {
+      const host = new URL(row.evidence).hostname
+      const description = host === 'pmc.ncbi.nlm.nih.gov' ? 'Full notice on PMC' :
+        host === 'forbetterscience.com' ? 'Figure comparison' :
+        host === 'labs.sciety.org' ? 'Withdrawal statement' : 'Full notice'
+      links.append(link(description + ' ↗', row.evidence))
+    }
+    if (row.discussion) links.append(link('PubPeer discussion ↗', row.discussion))
+    if (row.report) links.append(link('Public reporting ↗', row.report))
+    if (row.basis === 'record') links.append(link('Retraction Watch data ↗', notices.source))
+    links.append(link('Case link', url))
+    main.append(links)
+    article.append(main, citation)
     return article
   }
 
@@ -120,6 +149,7 @@
     let rows = records
     if (category) rows = rows.filter(row => row.topics.includes(category))
     if (view.value === 'ai') rows = rows.filter(row => row.card)
+    else if (view.value === 'detailed') rows = rows.filter(row => row.basis === 'case' || row.card)
     else if (view.value === 'reporting') rows = rows.filter(row => row.report || row.card)
     else if (view.value === 'objections') rows = rows.filter(row => row.objection)
     else if (view.value) rows = rows.filter(row => row.kind === view.value)

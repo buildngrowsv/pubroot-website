@@ -9,6 +9,11 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
+if __package__:
+    from . import wall_summaries
+else:
+    import wall_summaries
+
 ROOT = Path(__file__).resolve().parents[1] / "_site_theme"
 SOURCE = "https://gitlab.com/crossref/retraction-watch-data"
 KINDS = {"Retraction": "retractions", "Expression of concern": "concerns"}
@@ -132,6 +137,11 @@ def select(rows, cutoff):
         report = report_url(row["URLS"])
         if report:
             entry["report"] = report
+        discussion = re.fullmatch(r"see also: (https://pubpeer[.]com/publications/[a-f0-9]{30})/?;?",
+                                  row["Notes"].strip(), re.I)
+        if discussion:
+            entry["discussion"] = discussion[1]
+        wall_summaries.describe(entry, reasons)
         groups[kind].append(entry)
     return groups
 
@@ -166,6 +176,7 @@ def main():
         groups = select(csv.DictReader(handle), cutoff)
     if not all(groups.values()):
         raise ValueError("Incomplete source, refusing to replace the archive")
+    wall_summaries.add_details(groups)
     meta = dict(source=SOURCE, snapshot=cutoff.isoformat(), sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                 categories={group: list(values.values()) for group, values in ISSUES.items()}, feeds={})
     wall = json.loads((ROOT / "data/wall.json").read_text(encoding="utf-8"))

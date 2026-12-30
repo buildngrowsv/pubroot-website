@@ -30,6 +30,7 @@
         <div role="status" class="wall-status"></div>
         <select aria-label="Filter cases">
           <option value="">All records</option>
+          <option value="detailed">Detailed cases</option>
           <option value="ai">AI case files</option>
           <option value="reporting">With reporting</option>
           <option value="objections">Author objections</option>
@@ -82,7 +83,8 @@
       <div>
         <p>We include papers when a public source identifies suspected or documented fabrication, falsification, manipulation of data, images or results, plagiarism, false authorship or affiliations, or paper mill involvement. A retraction, failed replication, error or AI match alone does not qualify.</p>
         <p><strong>AI case files</strong> explain what the tool identified, how people checked it and what investigators concluded. Pubroot AI summarizes the linked sources. We label a board finding only when the decision documents it.</p>
-        <p><strong>Reported issues</strong> come from the <a href="{{ $notices.source }}">Retraction Watch Database via Crossref</a> as of {{ time.Format "2 January 2006" $notices.snapshot }}. Its <a href="https://retractionwatch.com/retraction-watch-database-user-guide/retraction-watch-database-user-guide-appendix-b-reasons/">classifications</a> can include suspicions identified by Retraction Watch itself. A paper mill sells or produces manuscripts for others to publish under their names.</p>
+        <p><strong>Case summaries</strong> draw on the individual notice and linked reporting. <strong>Reported allegations</strong> explain the issues coded for that paper by Retraction Watch. Where available, we include figure references from the notice. A group investigation may describe warning signs that apply to only some of the papers.</p>
+        <p>Our classifications come from the <a href="{{ $notices.source }}">Retraction Watch Database via Crossref</a> as of {{ time.Format "2 January 2006" $notices.snapshot }}. Its <a href="https://retractionwatch.com/retraction-watch-database-user-guide/retraction-watch-database-user-guide-appendix-b-reasons/">classifications</a> can include suspicions identified by Retraction Watch itself. A paper mill sells or produces manuscripts for others to publish under their names.</p>
         <p>We show the latest eligible notice and exclude known reinstatements, lifted warnings and records also coded as errors. A journal action alone establishes no misconduct. Reports may cover multiple papers. Check each source for responses and later decisions. A paper can appear in several categories and counts once in the total.</p>
         <div class="wall-actions">
           <a class="journal-link" href="{{ .Site.Params.github_repo }}/issues/new?template=wall-of-shame.yml">Submit a correction <span aria-hidden="true">↗</span></a>
@@ -94,4 +96,4 @@
     </section>
   </div>
 {{ end }}
-{{ define "scripts" }}<script defer src="/js/wall.js?v=2"></script>{{ end }}
+{{ define "scripts" }}<script defer src="/js/wall.js?v=3"></script>{{ end }}

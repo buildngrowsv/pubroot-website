@@ -1,0 +1,113 @@
+{
+  "10.3390/nano9020187": {
+    "notice": "10.3390/nano16231541",
+    "headline": "Figure 4 showed signs of editing and repeated images",
+    "explanation": "Nanomaterials editors also spotted images from two earlier papers that described different experimental conditions. Without the underlying data, they could not verify the results.",
+    "response": "The authors cooperated with the investigation and offered no comment on the retraction.",
+    "evidence": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13810444/"
+  },
+  "10.1016/j.anl.2025.12.003": {
+    "notice": "10.1016/j.anl.2026.08.004",
+    "headline": "Editors flagged fabricated data and one author listed under two names",
+    "explanation": "The editors cited evidence of fabricated data in the sleep apnea study. They also found inaccurate citations for numerical results and unauthorized changes to the author list after acceptance.",
+    "response": "The authors disputed both the retraction and the reasons the editors gave.",
+    "evidence": "https://www.sciencedirect.com/science/article/pii/S0385814626001240"
+  },
+  "10.1016/j.jenvman.2023.119759": {
+    "notice": "10.1016/j.jenvman.2026.131377",
+    "headline": "Two treatment photos appeared to show the same pepper plant",
+    "explanation": "A reader questioned whether the salt-only and combined-treatment panels in Figure 1B showed the same plant. Editors could not verify when or where the photos came from, even after the authors replaced the figure.",
+    "response": "The authors said they had submitted the wrong figure by mistake. They disputed the retraction.",
+    "evidence": "https://forbetterscience.com/2026/11/20/schneider-shorts-20-11-2026-publication-ethics-and-strategies-for-successful-scientific-publishing/",
+    "objection": true
+  },
+  "10.1007/s40519-026-01843-7": {
+    "notice": "10.1007/s40519-026-01916-7",
+    "headline": "The paper named a researcher as an author without her permission",
+    "explanation": "The publisher found that the researcher had no role in the diet study. The paper also misstated her affiliation and claimed a Berlin hospital had participated. The authors could not document appropriate ethics approval.",
+    "evidence": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13731507/"
+  },
+  "10.1016/j.celrep.2025.116179": {
+    "notice": "10.1016/j.celrep.2026.118127",
+    "headline": "Data points were changed to make the results look more convincing",
+    "explanation": "According to the journal, a coauthor discovered that the first author had changed measurements to reduce variation and improve statistical significance. The changes affected cell experiments. The journal said the main conclusions from the animal work were unaffected."
+  },
+  "10.1126/scitranslmed.abn3715": {
+    "notice": "10.1126/scitranslmed.aem5154",
+    "headline": "Investigators found invented data in one figure and falsified images in another",
+    "explanation": "An institutional investigation found fabrication in the vaccine study. The journal said that missing samples and raw data left other experiments impossible to check.",
+    "response": "The lead author acknowledged fabricating data during the investigation."
+  },
+  "10.3390/nano11071775": {
+    "notice": "10.3390/nano16191262",
+    "headline": "Editors spotted signs of improper editing in Figure 5",
+    "explanation": "The journal found signs of editing in a key image used to support the findings about nickel nanowires. Editors said the unresolved issue undermined their confidence in the results.",
+    "evidence": "https://www.mdpi.com/2079-4991/16/19/1262",
+    "response": "The journal said the authors did not answer its questions about how the image had been edited."
+  },
+  "10.1016/j.compbiomed.2023.106997": {
+    "notice": "10.1016/j.compbiomed.2026.111964",
+    "headline": "The heart attack study repeated substantial parts of two earlier papers",
+    "explanation": "Elsevier investigators traced the overlap to a 2021 paper in Experimental Eye Research and a 2017 paper in an allergy and immunology journal. The editors found the explanation inadequate.",
+    "response": "The authors disputed the grounds for retraction.",
+    "evidence": "https://www.sciencedirect.com/science/article/pii/S0010482526005305/pdf"
+  },
+  "10.1080/21655979.2022.2070584": {
+    "notice": "10.1080/21655979.2026.2730049",
+    "headline": "Two sets of images appeared to come from unrelated studies",
+    "explanation": "Editors said every panel in Figure 2d resembled images in a 2018 article. Protein blots in Figure 4 also looked like those in a 2020 study. Editors questioned changes to the author list during review.",
+    "response": "The authors supplied original data, but the editors said it did not resolve the concerns.",
+    "evidence": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13641585/"
+  },
+  "10.1080/21655979.2022.2059937": {
+    "notice": "10.1080/21655979.2026.2728885",
+    "headline": "A depression study appeared to reuse a panel from another experiment",
+    "explanation": "Editors linked the second panel of Figure 3b to an image labeled as a test of a different microRNA in Figure 4A of a 2021 paper.",
+    "evidence": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13641605/",
+    "response": "The authors did not respond to the journal."
+  },
+  "10.1080/21655979.2022.2031409": {
+    "notice": "10.1080/21655979.2026.2728872",
+    "headline": "One protein band appeared under two different labels",
+    "explanation": "Editors said the band labeled nuclear p65 in Figure 4b resembled one labeled CD63/M1 in another paper. The authors did not provide the original measurements.",
+    "response": "The authors agreed to the retraction.",
+    "evidence": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13641606/"
+  },
+  "10.1080/21655979.2022.2071009": {
+    "notice": "10.1080/21655979.2026.2730737",
+    "headline": "A protein band appeared to be flipped and relabeled",
+    "explanation": "Editors said the caspase 6 band in Figure 6b looked like a mirror image of a band labeled aggrecan in a different article. They also identified apparent matches between panels in Figure 1 and an earlier rat study.",
+    "evidence": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13641517/",
+    "response": "The authors did not respond."
+  },
+  "10.1080/21655979.2022.2068922": {
+    "notice": "10.1080/21655979.2026.2729939",
+    "headline": "A cancer study panel appeared to match parts of two other papers",
+    "explanation": "Editors traced portions of the TU686 cell image in Figure 5d to panels published in 2020 and 2021 under different experimental labels.",
+    "response": "The authors supplied data and answered questions. The editors said the concerns remained unresolved.",
+    "evidence": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13641463/"
+  },
+  "10.1080/21655979.2022.2069358": {
+    "notice": "10.1080/21655979.2026.2729943",
+    "headline": "An image appeared under different experimental labels in two papers",
+    "explanation": "Editors said the image in Figure 4i of the endometrial cancer study resembled a panel in Figure 7C of an unrelated 2021 paper.",
+    "evidence": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13641627/",
+    "response": "The authors did not respond."
+  },
+  "10.3892/ijo.2016.3483": {
+    "notice": "10.3892/ijo.2025.5816",
+    "headline": "Different experiments appeared to share the same tissue image",
+    "explanation": "Editors found that two panels in Figure 6C overlapped. A reader also spotted similar protein bands in Figures 4A and 4B, which compared time points and treatments respectively. The journal issued a warning while it investigated."
+  },
+  "10.3892/ol.2015.2873": {
+    "notice": "10.3892/ol.2025.15305",
+    "headline": "The same area appeared in two images of a wound healing test",
+    "explanation": "A reader spotted overlap between the 24-hour panels in Figures 3A and 4C. Editors also noted that similar cell migration data appeared years later in other groups’ papers. The notice leaves the source of the overlap unresolved."
+  },
+  "10.21203/rs.3.rs-9597215/v1": {
+    "notice": "10.21203/rs.3.rs-9597215/v2",
+    "headline": "Retraction Watch flagged a possible link to a paper mill",
+    "explanation": "A paper mill supplies manuscripts for others to publish under their names. Research Square withdrew this preprint on mortality trends, citing concerns about its integrity. The public withdrawal statement does not identify a specific transaction.",
+    "evidence": "https://labs.sciety.org/articles/by?article_doi=10.21203%2Frs.3.rs-9597215%2Fv2"
+  }
+}

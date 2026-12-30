@@ -16,6 +16,15 @@ Review [reader suggestions and corrections](https://github.com/buildngrowsv/pubr
 2. Add or update the case in `_site_theme/data/wall.json`. Keep the slug stable. Set the category and status. Use `Reported` for an allegation. Reserve `Board finding` for a documented decision. Include any dispute, the scope of the finding and cleared parties. Keep private communications and unreviewed leads out of the theme.
 3. Check editorial entries again on each refresh. Remove cases if the evidence is withdrawn or the allegation is cleared. Rebuild the feeds after changing case files so the counts and overlaps stay accurate.
 
+## Writing the allegation first
+
+The headline describes the conduct. Keep the title, journal and date in the citation. Explain which evidence raised the issue, what it meant for the study and how the authors responded. Attribute claims to the source and avoid inferring intent.
+
+- For a paper-specific summary, add the normalized original DOI to `research/wall-details.json` with the notice DOI, headline, explanation and any response or additional evidence URL. Mark objections explicitly. Check the linked notice and reporting. The importer stops if the notice changes or the paper no longer qualifies.
+- The remaining records use `scripts/wall_summaries.py` to explain the Retraction Watch classifications. Keep batch findings separate from individual allegations. The feed distinguishes `basis=case` from `basis=record`. The detailed filter also includes editorial case files.
+- To refresh figure pointers, run `python3 scripts/wall_figures.py "$work/figures.json"` after generating the new feeds. Review the changes against `research/wall-figures.json`, update that file and rebuild. This optional step queries [Europe PMC](https://europepmc.org/RestfulWebService) by notice DOI. It extracts a figure number and, when available, a nearby method name from indexed abstracts. A cited figure can belong to a comparison article. The pointer never determines eligibility or identifies a figure as falsified.
+- Only a single PubPeer discussion URL in a supported Retraction Watch note becomes a link. Comments are leads. They do not qualify a paper.
+
 ## Refreshing the archive
 
 The [Retraction Watch Database via Crossref](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/) is imported as a snapshot. The December 29, 2026 revision is `c29e8d8790038536954bad885ab7a6227262c24c`. From the repository root run

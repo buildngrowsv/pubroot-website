@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from unittest import TestCase
 
-from scripts import wall_candidates, wall_notices as archive
+from scripts import wall_candidates, wall_figures, wall_notices as archive, wall_summaries
 
 THEME = Path(__file__).resolve().parents[1] / "_site_theme"
 WALL = json.loads((THEME / "data/wall.json").read_text())
@@ -56,6 +56,18 @@ class TestWall(TestCase):
             self.assertEqual(len(rows), feed["count"])
             for row in rows:
                 self.assertTrue(row["title"] and row["journal"] and row["issues"])
+                self.assertIn(row["basis"], {"case", "record"})
+                self.assertNotIn(row["headline"], [row["title"], *row["issues"]])
+                self.assertGreater(len(row["explanation"]), 30)
+                self.assertNotIn("The journal retracted the paper on", row["explanation"])
+                if row.get("objection"):
+                    self.assertTrue(row["response"])
+                if row.get("groupNote"):
+                    self.assertIn("paper mill involvement", row["issues"])
+                    self.assertTrue(row.get("report") in wall_summaries.BATCH_REPORTS
+                                    or row["notice"] in wall_summaries.BATCH_NOTICES)
+                if "discussion" in row:
+                    self.assertRegex(row["discussion"], r"^https://pubpeer[.]com/publications/[0-9a-fA-F]{30}$")
                 self.assertEqual(archive.doi(row["doi"]), row["doi"])
                 self.assertNotIn(row["doi"], seen)
                 seen.add(row["doi"])
@@ -71,6 +83,42 @@ class TestWall(TestCase):
         overlap = [case["slug"] for case in WALL["cases"]
                    if case["original"].lower().removeprefix("https://doi.org/") in seen]
         self.assertCountEqual(overlap, META["overlap"])
+
+    def test_case_summaries_follow_the_right_paper_and_notice(self):
+        by_doi = {r["doi"]: r for r in json.loads((THEME / "static/wall-data/retractions.json").read_text())}
+        self.assertIn("Figure 4", by_doi["10.3390/nano9020187"]["headline"])
+        apnea = by_doi["10.1016/j.anl.2025.12.003"]
+        self.assertIn("two names", apnea["headline"])
+        self.assertIn("disputed", apnea["response"])
+        pepper = by_doi["10.1016/j.jenvman.2023.119759"]
+        self.assertIn("Figure 1B", pepper["explanation"])
+        self.assertTrue(pepper["objection"])
+        self.assertEqual(pepper["basis"], "case")
+        with self.assertRaisesRegex(ValueError, "updated journal notice"):
+            wall_summaries.add_details({"retractions": [dict(pepper, notice="10.1000/later")]})
+
+    def test_notice_pointers_do_not_infer_findings(self):
+        abstract = "The editor asked a question about western blots in Fig. 2A."
+        self.assertEqual(wall_figures.pointer(abstract), {"figure": "2A", "topic": "western blots"})
+        self.assertIsNone(wall_figures.pointer("The original study discusses Fig. 2."))
+        self.assertIsNone(wall_figures.pointer("The editors withdrew the article."))
+        paper = {"doi": "10.1000/paper", "notice": "10.1000/notice"}
+        self.assertFalse(wall_figures.index([paper, dict(paper, doi="10.1000/other")],
+                                           {paper["notice"]: abstract}))
+
+    def test_issue_explanations_keep_group_evidence_separate(self):
+        article = record(1, "Retraction", Reason="Paper Mill;Compromised Peer Review;",
+                         RetractionDOI="10.1177/10641246251331509")
+        item, = archive.select([article], date(2026, 1, 1))["retractions"]
+        self.assertEqual(item["basis"], "record")
+        self.assertIn("review", item["headline"])
+        self.assertIn("across the group", item["groupNote"])
+        self.assertNotIn("coordination", item["explanation"])
+        regular, = archive.select([record(1, "Expression of concern", Reason="Plagiarism of Text;")],
+                                   date(2026, 1, 1))["concerns"]
+        self.assertIn("copied passages", regular["headline"])
+        self.assertNotIn("groupNote", regular)
+        self.assertNotIn("response", regular)
 
     def test_later_action_beats_concern_even_if_notice_lacks_a_doi(self):
         concern = record(1, "Expression of concern")

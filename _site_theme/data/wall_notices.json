@@ -31,12 +31,12 @@
     "retractions": {
       "count": 17590,
       "url": "/wall-data/retractions.json",
-      "sha256": "9f22f67e8d127d7744126c5ef94cb6c42e85a70ebbebf071e647c458d0745d80"
+      "sha256": "5ee4f748150dd0caa87de22c9ead8f6deffc126d6c7328cb3bb5cf1b12c71d3f"
     },
     "concerns": {
       "count": 88,
       "url": "/wall-data/concerns.json",
-      "sha256": "ad0a63664dd06532e24778faaa53eb7c85b8eeb8f8b7d1e188bc474bc4d2e80d"
+      "sha256": "8041a96caf603126fab4917335488c01f5bfcc63f7ae2c27faf941a9b9747073"
     }
   },
   "total": 17679,
