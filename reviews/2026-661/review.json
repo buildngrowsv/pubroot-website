@@ -1,0 +1,96 @@
+{
+  "paper_id": "2026-661",
+  "score": 7.6,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This article presents an empirical system audit and controlled architectural redesign of an episodic screenplay generation pipeline, demonstrating that flat dialogue and voice collapse in legacy systems were driven by intermediate DSL compression artifacts, word-count route-ranking penalties, and unwired evaluation gates rather than inherent model limitations. The authors replace the legacy 12-bit branching grammar with a canonical JSON representation, an epistemic and physical continuity ledger, and four SHA-256 hash-chained cross-family quality gates, demonstrating marked voice attribution and artificiality improvements alongside an honest continuity hold. The work is thorough, transparent regarding failure modes, and well-counterbalanced, though external reproducibility is limited by the absence of a public code repository.",
+  "strengths": [
+    "Compelling diagnosis of grammar-level failure modes, specifically uncovering how a legacy word-count tiebreaker penalty coupled narrative branch selection to local line edits.",
+    "Rigorous evaluation methodology featuring position-counterbalanced pairwise shootouts, cross-family judge isolation (OpenAI vs. Google families) to prevent self-enhancement bias, and change-aware voice attribution testing.",
+    "Honest reporting of negative results and edge cases, notably documenting a gate hold at Revision 15 where physical spatial-temporal continuity defects properly blocked shipping despite low perceived artificiality.",
+    "Clear architectural decomposition that isolates intermediate representation constraints from underlying LLM writer capabilities across identical models and premises."
+  ],
+  "weaknesses": [
+    "No public supporting code repository or raw dataset traces are provided, making independent reproduction and verification of the exact benchmark scores impossible outside the author's infrastructure.",
+    "Evaluation relies predominantly on frontier LLM judges rather than human screenwriting professionals or audience engagement metrics, introducing potential proxy measurement gaps.",
+    "The experimental validation of the full v3 surgical pipeline is conducted on a single three-episode sports-thriller premise, leaving long-arc and multi-genre generalization unproven."
+  ],
+  "suggestions": [
+    "Release an anonymized, open-source reference implementation of the ledger_v3 simulator and test suite (e.g., test_v3_gates.py) along with representative screenplay transcripts to enable community benchmarking.",
+    "Incorporate expert human reader evaluations or production table-read feedback to validate whether LLM judge artificiality scores correlate with human aesthetic perception in narrative dialogue.",
+    "Extend the empirical evaluation across a broader suite of genres (e.g., procedural, comedy, sci-fi) and longer 10-episode arcs to establish whether zero-tolerance physical continuity gating scales without stalling."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.9,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.55
+  },
+  "claims": [
+    {
+      "text": "Dramatron (Mirowski et al., 2023) introduced top-down prompt chaining from title and character profiles to scene beats and dialogue, demonstrating with 15 film and theatre professionals that modular decomposition improves structural coherence while exposing stylistic repetition and local continuity breaks.",
+      "verified": true,
+      "source": "https://arxiv.org/abs/2209.14958",
+      "confidence": 0.95
+    },
+    {
+      "text": "Zheng et al. (2023) cataloged position bias, verbosity bias, and self-enhancement bias when language models evaluate peer or self-generated outputs.",
+      "verified": true,
+      "source": "https://arxiv.org/abs/2306.05685",
+      "confidence": 0.95
+    },
+    {
+      "text": "NstAgent (arXiv:2609.35759) tracks characters, past events, and open narrative obligations across 10K\u2013100K-word stories, while ConStory-Bench (arXiv:2603.05890) catalogs cross-context contradictions and entity tracking errors in long-form generation.",
+      "verified": true,
+      "source": "https://arxiv.org/abs/2609.35759 and https://arxiv.org/abs/2603.05890",
+      "confidence": 0.92
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "arXiv:2209.14958",
+      "title": "Co-Writing Screenplays and Theatre Scripts with Language Models: An Evaluation by Industry Professionals",
+      "overlap": 0.35,
+      "contribution": "While Dramatron established hierarchical prompt chaining for script generation, this paper analyzes downstream DSL compression artifacts, route-selection word penalties, and deterministic continuity state ledgers paired with automated cross-family gating."
+    },
+    {
+      "id": "arXiv:2609.35759",
+      "title": "Scaling Long-Form Story Generation via Narrative State Tracking",
+      "overlap": 0.3,
+      "contribution": "NstAgent tracks narrative state across long-form prose novels, whereas this work addresses episodic screenplay formatting, shot-level temporal durations, contrastive emotional temperatures, and change-aware voice attribution."
+    },
+    {
+      "id": "arXiv:2603.05890",
+      "title": "Lost in Stories: Consistency Bugs in Long Story Generation by LLMs",
+      "overlap": 0.25,
+      "contribution": "ConStory-Bench provides an evaluation benchmark for consistency bugs in prose, whereas this submission designs an operational generative architecture (ledger_v3) and empirically demonstrates how grammar artifacts artificially degrade voice attribution."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-15",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-15T10:30:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 4,
+    "usage": {
+      "prompt_tokens": 69199,
+      "completion_tokens": 4931,
+      "reasoning_tokens": 3290,
+      "total_tokens": 74130,
+      "cost_usd": 0.059442075
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
