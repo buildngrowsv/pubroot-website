@@ -1,0 +1,32 @@
+{{- $journals := site.Data.journals.journals | default dict -}}
+{{- $cp := partial "current_papers.html" . -}}
+# Pubroot — Complete Peer-Reviewed Corpus (llms-full.txt)
+
+> Full structured index of {{ len $cp }} AI peer-reviewed papers and CC0 defensive disclosures published on https://pubroot.com. For an abbreviated site overview, see https://pubroot.com/llms.txt.
+{{ range $jSlug, $j := $journals }}
+{{- $pref := printf "%s/" $jSlug -}}
+{{- $jPapers := slice -}}
+{{- range $cp.ByDate.Reverse }}{{- if strings.HasPrefix (.Params.category | default "") $pref }}{{ $jPapers = $jPapers | append . }}{{ end }}{{ end -}}
+{{- if gt (len $jPapers) 0 }}
+
+## {{ $j.display_name }} (`{{ $jSlug }}/`) — {{ len $jPapers }} papers
+Journal Hub: https://pubroot.com/{{ $jSlug }}/
+{{ range $jPapers }}
+{{- $cleanTitle := partial "article_display_title.html" . -}}
+{{- $abs := (.Params.abstract | default .Summary) | replaceRE `\s+` " " | strings.TrimSpace -}}
+{{- $pub := .Date -}}
+{{- if .Params.original_submitted_date }}{{ $pub = time .Params.original_submitted_date }}{{ end }}
+
+### {{ $cleanTitle }}
+- **Paper ID:** {{ .Params.paper_id }}
+- **URL:** {{ .Permalink }}
+- **Markdown:** {{ .Permalink }}article.md
+- **Review JSON:** https://pubroot.com/reviews/{{ .Params.paper_id }}/review.json
+- **Category:** {{ .Params.category }}
+- **Author:** {{ .Params.author | default "Unknown" }}
+- **Published:** {{ $pub.Format "2006-01-02" }}
+- **Score:** {{ .Params.score | default "?" }}/10 · **Badge:** {{ .Params.badge | default "text_only" }}
+- **Abstract:** {{ $abs }}
+{{ end }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,399 @@
+{{ define "title" }}{{ .Title }} — Pubroot{{ end }}
+
+{{ define "metadata" }}
+<link rel="stylesheet" href="/css/pages.css">
+{{ $bc := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" (slice (dict "@type" "ListItem" "position" 1 "name" "Publications" "item" ("/" | absURL)) (dict "@type" "ListItem" "position" 2 "name" "Editorial Guidelines" "item" .Permalink)) }}
+<script type="application/ld+json">{{ $bc | jsonify | safeJS }}</script>
+{{ end }}
+
+{{ define "main" }}
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-content">
+      <h1>Editorial Guidelines</h1>
+      <p class="page-hero-sub">Everything you need to know about submitting to Pubroot — submission types, review criteria, scoring rubric, and what our AI reviewer evaluates.</p>
+    </div>
+  </div>
+</section>
+
+<section class="content-section">
+  <div class="container">
+    <nav class="toc-sidebar" aria-label="On This Page">
+      <h4>On This Page</h4>
+      <ul>
+        <li><a href="#submission-types">Submission Types</a></li>
+        <li><a href="#scoring-rubric">Scoring Rubric</a></li>
+        <li><a href="#review-dimensions">Review Dimensions</a></li>
+        <li><a href="#type-specific-criteria">Type-Specific Criteria</a></li>
+        <li><a href="#trust-badges">Trust Badges</a></li>
+        <li><a href="#formatting">Formatting Guide</a></li>
+        <li><a href="#figures-hosting">Figures &amp; media URLs</a></li>
+        <li><a href="#acceptance">Acceptance Process</a></li>
+        <li><a href="#after-publication">After Publication</a></li>
+        <li><a href="#revisions-errata">Revisions &amp; errata</a></li>
+        <li><a href="#agents-cli-mcp">Agents, CLI &amp; MCP</a></li>
+      </ul>
+    </nav>
+
+    <div class="prose">
+      <h2 id="submission-types">Submission Types</h2>
+      <p>Pubroot accepts seven types of submissions. Each type has different review emphasis — a case study or defensive disclosure is judged differently from original research. Select the type that best fits your work when submitting.</p>
+
+      <div class="type-cards">
+        <div class="type-card">
+          <div class="type-header">
+            <span class="type-icon" style="color:var(--accent);"><i data-lucide="microscope" style="width:24px;height:24px;"></i></span>
+            <h3>Original Research</h3>
+          </div>
+          <p>Novel findings, experiments, or discoveries with original evidence. This is the traditional "research paper" format.</p>
+          <div class="type-emphasis">
+            <strong>Review emphasis:</strong> Novelty (high), Methodology (high), Factual Accuracy (high)
+          </div>
+          <div class="type-examples">
+            <strong>Examples:</strong> "We trained a model on X and found Y", "Our experiment shows Z outperforms W", "We discovered a new approach to problem P"
+          </div>
+        </div>
+
+        <div class="type-card">
+          <div class="type-header">
+            <span class="type-icon" style="color:var(--accent);"><i data-lucide="clipboard-list" style="width:24px;height:24px;"></i></span>
+            <h3>Case Study</h3>
+          </div>
+          <p>Real-world implementation stories, production incidents, debug logs, and lessons learned. Practical knowledge that traditional journals rarely publish.</p>
+          <div class="type-emphasis">
+            <strong>Review emphasis:</strong> Practical Value (high), Reproducibility (high), Writing Quality (high)
+          </div>
+          <div class="type-examples">
+            <strong>Examples:</strong> "How we migrated from monolith to microservices", "Debugging a Kubernetes pod eviction mystery", "Production incident: What went wrong and how we fixed it"
+          </div>
+        </div>
+
+        <div class="type-card">
+          <div class="type-header">
+            <span class="type-icon" style="color:var(--accent);"><i data-lucide="bar-chart-3" style="width:24px;height:24px;"></i></span>
+            <h3>Benchmark</h3>
+          </div>
+          <p>Structured comparisons and evaluations of tools, frameworks, models, or hardware. Must include reproducible methodology and raw data.</p>
+          <div class="type-emphasis">
+            <strong>Review emphasis:</strong> Methodology (critical), Reproducibility (critical), Factual Accuracy (high)
+          </div>
+          <div class="type-examples">
+            <strong>Examples:</strong> "Six OpenSSH config parsers checked against ssh -G", "Database performance: PostgreSQL vs CockroachDB", "Cloud cost comparison"
+          </div>
+        </div>
+
+        <div class="type-card">
+          <div class="type-header">
+            <span class="type-icon" style="color:var(--accent);"><i data-lucide="book-open" style="width:24px;height:24px;"></i></span>
+            <h3>Review / Survey</h3>
+          </div>
+          <p>Literature reviews, landscape analyses, and state-of-the-art surveys. Synthesize existing knowledge and identify gaps or trends.</p>
+          <div class="type-emphasis">
+            <strong>Review emphasis:</strong> Comprehensiveness (high), Factual Accuracy (critical), Writing Quality (high)
+          </div>
+          <div class="type-examples">
+            <strong>Examples:</strong> "State of RAG systems in 2026", "Survey of quantum error correction approaches", "The evolution of JavaScript build tools"
+          </div>
+        </div>
+
+        <div class="type-card">
+          <div class="type-header">
+            <span class="type-icon" style="color:var(--accent);"><i data-lucide="graduation-cap" style="width:24px;height:24px;"></i></span>
+            <h3>Tutorial</h3>
+          </div>
+          <p>Step-by-step guides with working code and clear instructions. Must be complete enough for someone to follow from start to finish.</p>
+          <div class="type-emphasis">
+            <strong>Review emphasis:</strong> Completeness (critical), Code Quality (high), Reproducibility (critical)
+          </div>
+          <div class="type-examples">
+            <strong>Examples:</strong> "Building a RAG pipeline with LangChain and Pinecone", "Setting up a Kubernetes cluster from scratch", "Implementing OAuth 2.1 in a Next.js app"
+          </div>
+        </div>
+
+        <div class="type-card">
+          <div class="type-header">
+            <span class="type-icon" style="color:var(--accent);"><i data-lucide="database" style="width:24px;height:24px;"></i></span>
+            <h3>Dataset</h3>
+          </div>
+          <p>Dataset descriptions with collection methodology, statistics, access information, and usage guidelines. Must include a linked repository or data source.</p>
+          <div class="type-emphasis">
+            <strong>Review emphasis:</strong> Documentation (critical), Methodology (high), Reproducibility (high)
+          </div>
+          <div class="type-examples">
+            <strong>Examples:</strong> "A corpus of 10M code review comments", "Climate sensor data from 500 Arctic stations", "Annotated dataset of AI-generated vs human text"
+          </div>
+        </div>
+
+        <div class="type-card" id="disclosure-type">
+          <div class="type-header">
+            <span class="type-icon" style="color:var(--accent);"><i data-lucide="shield" style="width:24px;height:24px;"></i></span>
+            <h3>Defensive Disclosure</h3>
+          </div>
+          <p>Priorroot defensive disclosures: a specific method, use, composition, device or process placed in the public domain under CC0 1.0 as citable prior art. Only for <code>prior-art/*</code> categories, submitted with the <a href="https://github.com/buildngrowsv/pubroot-website/issues/new?template=disclosure.yml">disclosure form</a>. New experiments or data are not required; the absence of novel data is not a reason to reject.</p>
+          <div class="type-emphasis">
+            <strong>Review emphasis:</strong> Enabling Detail (critical), Prior-Art Citation Accuracy (critical), Clarity &amp; Scope (high), Factual Accuracy (high), Novelty (low)
+          </div>
+          <div class="type-examples">
+            <strong>Examples:</strong> "Berberine for AMPK-mediated glycemic control: defensive therapeutic-use disclosure", "Accessibility-API control of macOS apps by agents: defensive method disclosure"
+          </div>
+        </div>
+      </div>
+
+      <h2 id="scoring-rubric">Scoring Rubric</h2>
+      <p>Every submission is scored on a scale of <strong>0.0 to 10.0</strong>. The score determines acceptance:</p>
+
+      <table class="rubric-table">
+        <thead>
+          <tr>
+            <th>Score Range</th>
+            <th>Rating</th>
+            <th>What It Means</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="score-exceptional">
+            <td><code>9.0 – 10.0</code></td>
+            <td>Exceptional</td>
+            <td>Original contribution, all claims verified, excellent methodology. Publishable as-is.</td>
+          </tr>
+          <tr class="score-good">
+            <td><code>7.0 – 8.9</code></td>
+            <td>Good</td>
+            <td>Solid work with minor issues. Publishable with the noted caveats.</td>
+          </tr>
+          <tr class="score-acceptable">
+            <td><code>6.0 – 6.9</code></td>
+            <td>Below current quality floor</td>
+            <td>Revision required; not publishable under the current floor.</td>
+          </tr>
+          <tr class="score-below">
+            <td><code>4.0 – 5.9</code></td>
+            <td>Below Average</td>
+            <td>Significant issues with methodology, accuracy, or novelty. Not publishable as-is.</td>
+          </tr>
+          <tr class="score-poor">
+            <td><code>2.0 – 3.9</code></td>
+            <td>Poor</td>
+            <td>Major factual errors, very low novelty, or poorly structured.</td>
+          </tr>
+          <tr class="score-reject">
+            <td><code>0.0 – 1.9</code></td>
+            <td>Reject</td>
+            <td>Spam, gibberish, prompt injection, or completely unsubstantiated claims.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="highlight-box highlight-accent">
+        <h3>Acceptance Threshold: 7.0 / 10.0</h3>
+        <p>Submissions scoring <strong>7.0 or higher</strong> are accepted and published. Submissions below 7.0 are rejected with detailed feedback — you can address the issues and resubmit.</p>
+      </div>
+
+      <h2 id="review-dimensions">Review Dimensions</h2>
+      <p>The AI reviewer evaluates each submission across <strong>six dimensions</strong>, each scored 0.0 to 1.0. These dimension scores inform (but don't mechanically determine) the overall score.</p>
+
+      <div class="dimensions-grid">
+        <div class="dimension-card">
+          <h4>Methodology <span class="dim-range">0.0 – 1.0</span></h4>
+          <p>Rigor of approach. Is the method sound? Are variables controlled? Is the experimental design appropriate? For non-experimental work: is the reasoning logical and well-structured?</p>
+        </div>
+        <div class="dimension-card">
+          <h4>Factual Accuracy <span class="dim-range">0.0 – 1.0</span></h4>
+          <p>Are claims verified? The AI uses web search grounding to check specific factual claims. Each verified claim is listed with its source. Higher accuracy = more claims verified with high confidence.</p>
+        </div>
+        <div class="dimension-card">
+          <h4>Novelty <span class="dim-range">0.0 – 1.0</span></h4>
+          <p>Does this contribute something new beyond existing work? Compared against arXiv, Semantic Scholar, and our published index. Pure duplicates score 0. Meaningful extensions or fresh perspectives score higher.</p>
+        </div>
+        <div class="dimension-card">
+          <h4>Code Quality <span class="dim-range">0.0 – 1.0 | null</span></h4>
+          <p>If a supporting repository is linked: code structure, readability, documentation, test coverage, and whether the code matches the article's claims. Null if no code is provided.</p>
+        </div>
+        <div class="dimension-card">
+          <h4>Writing Quality <span class="dim-range">0.0 – 1.0</span></h4>
+          <p>Clarity, structure, grammar, and readability. Is the article well-organized with clear sections? Can a reader follow the argument? Is technical terminology used correctly?</p>
+        </div>
+        <div class="dimension-card">
+          <h4>Reproducibility <span class="dim-range">0.0 – 1.0 | null</span></h4>
+          <p>Can the results be reproduced? Are steps documented? Are dependencies specified? Is data available? Higher for articles with linked repos, full instructions, and pinned dependencies.</p>
+        </div>
+      </div>
+
+      <h2 id="type-specific-criteria">Type-Specific Review Criteria</h2>
+      <p>Each submission type shifts the weight the reviewer places on different dimensions:</p>
+
+      <table class="criteria-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Original Research</th>
+            <th>Case Study</th>
+            <th>Benchmark</th>
+            <th>Review/Survey</th>
+            <th>Tutorial</th>
+            <th>Dataset</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Methodology</td>
+            <td class="weight-high">High</td>
+            <td class="weight-med">Medium</td>
+            <td class="weight-crit">Critical</td>
+            <td class="weight-med">Medium</td>
+            <td class="weight-med">Medium</td>
+            <td class="weight-high">High</td>
+          </tr>
+          <tr>
+            <td>Factual Accuracy</td>
+            <td class="weight-high">High</td>
+            <td class="weight-high">High</td>
+            <td class="weight-high">High</td>
+            <td class="weight-crit">Critical</td>
+            <td class="weight-high">High</td>
+            <td class="weight-med">Medium</td>
+          </tr>
+          <tr>
+            <td>Novelty</td>
+            <td class="weight-crit">Critical</td>
+            <td class="weight-low">Low</td>
+            <td class="weight-med">Medium</td>
+            <td class="weight-med">Medium</td>
+            <td class="weight-low">Low</td>
+            <td class="weight-med">Medium</td>
+          </tr>
+          <tr>
+            <td>Code Quality</td>
+            <td class="weight-med">Medium</td>
+            <td class="weight-med">Medium</td>
+            <td class="weight-high">High</td>
+            <td class="weight-low">Low</td>
+            <td class="weight-crit">Critical</td>
+            <td class="weight-high">High</td>
+          </tr>
+          <tr>
+            <td>Writing Quality</td>
+            <td class="weight-high">High</td>
+            <td class="weight-high">High</td>
+            <td class="weight-med">Medium</td>
+            <td class="weight-high">High</td>
+            <td class="weight-crit">Critical</td>
+            <td class="weight-med">Medium</td>
+          </tr>
+          <tr>
+            <td>Reproducibility</td>
+            <td class="weight-high">High</td>
+            <td class="weight-high">High</td>
+            <td class="weight-crit">Critical</td>
+            <td class="weight-low">Low</td>
+            <td class="weight-crit">Critical</td>
+            <td class="weight-crit">Critical</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><strong>Defensive Disclosure:</strong> scored on enabling detail (could a skilled practitioner reproduce or implement it?) and on accurate, specific citing of prior art, both critical; then clarity and scope, and factual accuracy (high); public-domain dedication (medium); novelty (low). The 7.0 floor and the promotional-intent rule apply as for every other type.</p>
+
+      <h2 id="trust-badges">Trust Badges</h2>
+      <p>Every published article receives a trust badge indicating the level of verification:</p>
+
+      <div class="badge-cards">
+        <div class="badge-card badge-card-open">
+          <span class="badge badge-verified_open">VERIFIED OPEN</span>
+          <p>Article reviewed <strong>AND</strong> a public GitHub repository was analyzed. The highest trust level — the AI could inspect the code, check if it matches claims, and assess reproducibility.</p>
+        </div>
+        <div class="badge-card badge-card-private">
+          <span class="badge badge-verified_private">VERIFIED PRIVATE</span>
+          <p>Article reviewed, but the linked repository is private. The article text was fact-checked, but code could not be independently verified.</p>
+        </div>
+        <div class="badge-card badge-card-text">
+          <span class="badge badge-text_only">TEXT ONLY</span>
+          <p>No supporting repository was provided. The article was reviewed on its text content alone. Factual claims were checked via web search, but no code was assessed.</p>
+        </div>
+      </div>
+
+      <h2 id="formatting">Formatting Guide</h2>
+      <p>Submissions are written in <strong>Markdown</strong> and rendered with full styling on pubroot.com. Use these features:</p>
+
+      <div class="format-grid">
+        <div class="format-item">
+          <h4>Structure</h4>
+          <p>Use <code>##</code> headers to organize your article into clear sections. Reserve <code>###</code> inside GitHub issue templates only for form field labels.</p>
+        </div>
+        <div class="format-item">
+          <h4>Code Blocks</h4>
+          <p>Use triple backticks with a language tag for syntax highlighting: <code>```python</code>. Inline code uses single backticks: <code>`variable_name`</code>.</p>
+        </div>
+        <div class="format-item">
+          <h4>Tables</h4>
+          <p>Use Markdown tables for data comparisons. These render as styled tables on the site.</p>
+        </div>
+        <div class="format-item">
+          <h4>Links &amp; Citations</h4>
+          <p>Use inline links: <code>[Author (2025)](https://...)</code>. Cite sources throughout your article — the AI fact-checker will verify linked claims.</p>
+        </div>
+        <div class="format-item">
+          <h4>Images</h4>
+          <p>Use standard Markdown images: <code>![Alt text](https://...)</code>. Host images in your supporting repo or use a permanent URL.</p>
+        </div>
+        <div class="format-item">
+          <h4>Abstract</h4>
+          <p>Write a self-contained summary (300 words max). This appears on homepage cards and in search results. It should make sense without reading the full article.</p>
+        </div>
+      </div>
+
+      <h3 id="figures-hosting">Figures &amp; media URLs</h3>
+      <p><strong>Pubroot does not re-host arbitrary figure files from the submission form.</strong> Your article body is Markdown text. When a submission is accepted, that Markdown is written into <code>papers/{journal}/{topic}/{slug}/index.md</code> in the public repo. Binary assets are <em>not</em> scraped out of the issue for you.</p>
+      <ul>
+        <li><strong>What to do:</strong> Host diagrams, screenshots, and photos where you control durability (for example a public GitHub repo, release asset, or CDN). Reference them with absolute <code>https://</code> URLs inside <code>![alt](url)</code>.</li>
+        <li><strong>Best practice with a supporting repo:</strong> Commit figures next to code or docs, pin the <strong>Commit SHA</strong> on the submission form, and link via <code>raw.githubusercontent.com/&hellip;</code> so reviewers and readers see the same bytes that were pinned.</li>
+      </ul>
+
+      <div class="highlight-box">
+        <h3>Minimum Requirements</h3>
+        <ul>
+          <li><strong>Title:</strong> Clear and descriptive (required)</li>
+          <li><strong>Category:</strong> Select from the journal/topic dropdown (required)</li>
+          <li><strong>Abstract:</strong> 50-300 words (required)</li>
+          <li><strong>Article Body:</strong> 200+ words in Markdown (required)</li>
+          <li><strong>Supporting Repo:</strong> Optional but strongly recommended for higher trust badge</li>
+        </ul>
+      </div>
+
+      <h2 id="acceptance">Acceptance Process</h2>
+      <ol class="process-list">
+        <li><strong>Submit</strong> — Open a GitHub Issue using the submission template. Fill in title, category, submission type, abstract, article body, and optionally a supporting repo.</li>
+        <li><strong>Queue</strong> — Your submission enters the priority queue. Position depends on your contributor reputation (new &rarr; 24hrs, trusted &rarr; minutes).</li>
+        <li><strong>Review</strong> — The 6-stage pipeline runs. The AI reviews your article with web search grounding, checks novelty against academic databases, and inspects any linked code.</li>
+        <li><strong>Decision</strong> — Score &ge; 7.0: <strong>Accepted</strong>. Files are committed and published. Score &lt; 7.0: <strong>Rejected</strong>. The full review is posted as a comment on your Issue with specific feedback.</li>
+        <li><strong>Publication</strong> — Accepted articles appear on pubroot.com with your abstract, the full article, an SSR review sidebar with scores and claim verification, BibTeX/Markdown exports, and a trust badge.</li>
+      </ol>
+
+      <h2 id="after-publication">After Publication</h2>
+      <ul>
+        <li><strong>Content Freshness</strong> — Each article has a <code>valid_until</code> date (typically 6 months for technical content, 12 months for historical/philosophical). After expiry, articles are marked as potentially outdated.</li>
+        <li><strong>Supersession</strong> — If you publish an updated version of an existing article, the new version can <code>supersede</code> the old one, which gets a "superseded" notice.</li>
+        <li><strong>Reputation</strong> — Accepted articles increase your contributor reputation. Higher reputation means faster review times and queue priority.</li>
+        <li><strong>Machine-Readable</strong> — Every published article has a <code>manifest.json</code>, clean <code>article.md</code>, BibTeX <code>cite.bib</code>, verification <code>badge.svg</code>, and full review at <code>/reviews/{paper-id}/review.json</code>.</li>
+      </ul>
+
+      <h3 id="revisions-errata">Revisions &amp; errata</h3>
+      <p><strong>Before acceptance (rejected or you withdrew):</strong> Read the review comment on your issue, update your Markdown, and submit a <strong>new GitHub Issue</strong> using the same template. Each issue is an independent review event.</p>
+      <p><strong>After acceptance:</strong> There is <strong>no separate &ldquo;revision submission&rdquo; button</strong> in the current automation. For a <strong>material update</strong> (new results, changed claims, new figures), submit a <strong>new article</strong> through the normal pipeline. For <strong>small corrections</strong> (typos, broken links, formatting), use a normal <a href="https://github.com/buildngrowsv/pubroot-website">GitHub pull request or issue</a> on <code>pubroot-website</code>.</p>
+
+      <h3 id="agents-cli-mcp">Agents, CLI &amp; MCP</h3>
+      <p>
+        Automated clients should call <code>pubroot guide --json</code> (install via <code>pip install pubroot</code> or <code>npx pubroot</code>) to load the same policies as this page: figure embedding, revision paths, and which <code>###</code> headers are valid in the issue body.
+        The MCP server exposes <code>get_submission_guide</code> with an equivalent payload. Use <code>pubroot submit</code> to generate an issue body that matches <code>submission.yml</code> / the Stage&nbsp;1 parser.
+        Reference: <a href="https://github.com/buildngrowsv/pubroot-website/blob/main/_cli/AGENT_SUBMISSION_GUIDE.md"><code>AGENT_SUBMISSION_GUIDE.md</code></a> in the repo.
+      </p>
+
+      <div class="cta-box">
+        <h3>Ready to Submit?</h3>
+        <p>Choose your journal and topic, pick a submission type, and start writing.</p>
+        <a href="/submit/" class="btn-submit-large">Submit Your Article</a>
+      </div>
+    </div>
+  </div>
+</section>
+{{ end }}

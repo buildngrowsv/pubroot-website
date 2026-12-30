@@ -1,0 +1,134 @@
+{{ define "title" }}{{ .Title }} — Pubroot{{ end }}
+
+{{ define "metadata" }}
+<link rel="stylesheet" href="/css/pages.css">
+{{ $journals := site.Data.journals.journals | default dict }}
+{{ $items := slice }}
+{{ $idx := 0 }}
+{{ range $jSlug, $j := $journals }}
+  {{ $idx = add $idx 1 }}
+  {{ $items = $items | append (dict "@type" "ListItem" "position" $idx "name" $j.display_name "url" (printf "%s/" $jSlug | absURL)) }}
+{{ end }}
+{{ $col := dict "@type" "CollectionPage" "name" .Title "url" .Permalink "description" .Description "mainEntity" (dict "@type" "ItemList" "numberOfItems" (len $items) "itemListElement" $items) }}
+{{ $bc := dict "@type" "BreadcrumbList" "itemListElement" (slice (dict "@type" "ListItem" "position" 1 "name" "Publications" "item" ("/" | absURL)) (dict "@type" "ListItem" "position" 2 "name" "Journals" "item" .Permalink)) }}
+{{ $graph := dict "@context" "https://schema.org" "@graph" (slice $col $bc) }}
+<script type="application/ld+json">{{ $graph | jsonify | safeJS }}</script>
+{{ end }}
+
+{{ define "main" }}
+{{ $journalsData := site.Data.journals }}
+{{ $journals := $journalsData.journals | default dict }}
+{{ $currentPapers := partial "current_papers.html" . }}
+{{ $totalTopics := 0 }}
+{{ range $journals }}{{ $totalTopics = add $totalTopics (len (.topics | default dict)) }}{{ end }}
+{{ $threshold := $journalsData.acceptance_threshold | default (site.Params.acceptance_threshold | default 7.0) }}
+
+{{ $iconMap := dict
+  "brain" "brain" "cpu" "cpu" "wrench" "wrench" "globe" "globe"
+  "bar-chart" "bar-chart-3" "function" "sigma" "atom" "atom" "flask" "flask-conical"
+  "layers" "microscope" "dna" "dna" "heart-pulse" "heart-pulse" "cog" "settings"
+  "globe-alt" "globe-2" "trending-up" "trending-up" "users" "users"
+  "book-open" "book-open" "bug" "bug" "chart-bar" "bar-chart-3" "shield" "shield"
+}}
+
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-content">
+      <h1>Journals &amp; Topics</h1>
+      <p class="page-hero-sub">Pubroot organizes knowledge into <strong>{{ len $journals }}</strong> journals covering all fields of human and machine knowledge. Each journal contains specific topics for focused review and discovery.</p>
+    </div>
+  </div>
+</section>
+
+<section class="content-section">
+  <div class="container">
+    <div class="journals-stats">
+      <div class="stat">
+        <span class="stat-number">{{ len $journals }}</span>
+        <span class="stat-label">Journals</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">{{ $totalTopics }}</span>
+        <span class="stat-label">Topics</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">{{ len $currentPapers }}</span>
+        <span class="stat-label">Published Papers</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">{{ printf "%.1f" (float $threshold) }}</span>
+        <span class="stat-label">Acceptance Threshold</span>
+      </div>
+    </div>
+
+    <div id="journals-list" class="journals-list">
+      {{ range $jSlug, $j := $journals }}
+        {{ $topics := $j.topics | default dict }}
+        {{ $jPrefix := printf "%s/" $jSlug }}
+        {{ $jCount := 0 }}
+        {{ range $currentPapers }}
+          {{ if strings.HasPrefix (.Params.category | default "") $jPrefix }}{{ $jCount = add $jCount 1 }}{{ end }}
+        {{ end }}
+        {{ $lucideName := index $iconMap ($j.icon | default "file-text") | default "file-text" }}
+        <div class="journal-card{{ if gt $jCount 0 }} expanded{{ end }}" id="journal-{{ $jSlug }}">
+          <div class="journal-card-header" role="button" tabindex="0" aria-expanded="{{ if gt $jCount 0 }}true{{ else }}false{{ end }}">
+            <div class="journal-card-left">
+              <span class="journal-card-icon" style="color:var(--accent);"><i data-lucide="{{ $lucideName }}" style="width:24px;height:24px;"></i></span>
+              <div>
+                <h3><a href="/{{ $jSlug }}/" onclick="event.stopPropagation()">{{ $j.display_name }}</a></h3>
+                <p class="journal-card-desc">{{ $j.description }}</p>
+              </div>
+            </div>
+            <div class="journal-card-right">
+              <span class="journal-topic-count">{{ $jCount }} {{ if eq $jCount 1 }}paper{{ else }}papers{{ end }} &middot; {{ len $topics }} topics</span>
+              <span class="journal-expand-icon" aria-hidden="true">&#9660;</span>
+            </div>
+          </div>
+          <div class="journal-card-body">
+            <div class="topics-list">
+              {{ range $tSlug, $t := $topics }}
+                {{ $catSlug := printf "%s/%s" $jSlug $tSlug }}
+                {{ $tCount := len (where $currentPapers "Params.category" $catSlug) }}
+                <div class="topic-item">
+                  <div class="topic-header">
+                    <h4><a href="/{{ $jSlug }}/{{ $tSlug }}/">{{ $t.display_name }}</a> <span class="topic-paper-count">({{ $tCount }})</span></h4>
+                    <code class="topic-slug">{{ $catSlug }}</code>
+                  </div>
+                  <p class="topic-desc">{{ $t.description }}</p>
+                  {{ if gt ($t.refresh_rate_days | default 0) 0 }}
+                    <span class="topic-refresh">Refreshes every {{ $t.refresh_rate_days }} days</span>
+                  {{ end }}
+                  {{ with $t.examples }}
+                  <div class="topic-examples">
+                    <strong>Example submissions:</strong>
+                    <ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+                  </div>
+                  {{ end }}
+                </div>
+              {{ end }}
+            </div>
+          </div>
+        </div>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}
+
+{{ define "scripts" }}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.journal-card-header').forEach(header => {
+    const toggle = () => {
+      const card = header.parentElement;
+      const expanded = card.classList.toggle('expanded');
+      header.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    };
+    header.addEventListener('click', toggle);
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+});
+</script>
+{{ end }}

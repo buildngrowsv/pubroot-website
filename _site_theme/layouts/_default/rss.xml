@@ -1,0 +1,52 @@
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{ if .IsHome }}Pubroot — AI Peer-Reviewed Publications{{ else }}{{ .Title }} — Pubroot{{ end }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ (.Params.description | default site.Params.description) | replaceRE `\s+` " " | strings.TrimSpace }}</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    {{- $cp := partial "current_papers.html" . -}}
+    {{- $items := slice -}}
+    {{- if .IsHome -}}
+      {{- $items = first 100 $cp.ByDate.Reverse -}}
+    {{- else if eq .Params.hub_type "journal" -}}
+      {{- $pref := printf "%s/" (.Params.journal_slug | default "") -}}
+      {{- range $cp.ByDate.Reverse -}}
+        {{- if strings.HasPrefix (.Params.category | default "") $pref -}}
+          {{- $items = $items | append . -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $items = first 50 $items -}}
+    {{- else if eq .Params.hub_type "topic" -}}
+      {{- $catSlug := printf "%s/%s" (.Params.journal_slug | default "") (.Params.topic_slug | default "") -}}
+      {{- $items = first 50 (where $cp.ByDate.Reverse "Params.category" $catSlug) -}}
+    {{- else -}}
+      {{- $secPapers := where .RegularPagesRecursive.ByDate.Reverse "Params.paper_id" "!=" nil -}}
+      {{- $secNonCurrent := where $secPapers "Params.status" "in" (slice "archived" "superseded" "retracted" "withdrawn") -}}
+      {{- $items = first 50 ($secPapers | complement $secNonCurrent) -}}
+    {{- end -}}
+    {{- with index $items 0 }}
+    <lastBuildDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</lastBuildDate>
+    {{- end }}
+    {{- with .OutputFormats.Get "RSS" }}
+    {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
+    {{- end }}
+    {{- range $items }}
+      {{- $pub := .Date -}}
+      {{- if .Params.original_submitted_date }}{{ $pub = time .Params.original_submitted_date }}{{ end -}}
+      {{- $desc := (.Params.abstract | default .Summary) | replaceRE `\s+` " " | strings.TrimSpace -}}
+    <item>
+      <title>{{ partial "article_display_title.html" . }}</title>
+      <link>{{ .Permalink }}</link>
+      <pubDate>{{ $pub.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
+      <author>{{ .Params.author | default "Pubroot" }}</author>
+      {{- with .Params.category }}
+      <category>{{ . }}</category>
+      {{- end }}
+      <guid>{{ .Permalink }}</guid>
+      <description>{{ $desc }}</description>
+    </item>
+    {{- end }}
+  </channel>
+</rss>

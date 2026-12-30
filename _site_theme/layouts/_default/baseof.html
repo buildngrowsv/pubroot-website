@@ -1,27 +1,24 @@
 <!DOCTYPE html>
 <!--
   Base template for Pubroot.
-  Design: ResearchGate-inspired — white background, teal (#00B4A0) accent,
-  clean academic aesthetic, prominent search, professional typography.
-  Built to look credible and trustworthy to both researchers and agents.
+  Design: ResearchGate-inspired academic typography & clean teal accent.
 
-  SEO STRATEGY (added Feb 2026):
-  - Every page has canonical URL, OG tags, Twitter Card tags
-  - Homepage has Organization JSON-LD schema
-  - Article pages have ScholarlyArticle JSON-LD (added in single.html)
-  - Favicon set: SVG (modern), ICO (legacy), PNG 16/32 (tabs),
-    Apple Touch Icon 180 (iOS), Android Chrome 192/512 (PWA)
-  - robots.txt and Hugo sitemap handle crawlability
+  SEO & GEO ARCHITECTURE:
+  - Clean canonical URLs, Open Graph, and Twitter Cards on every page
+  - Highwire Press (citation_*) and Dublin Core (DC.*) tags on all papers for Google Scholar & reference managers
+  - Automated thin-content robots gate (noindex, follow on 0-paper hubs, archived tombstones, and 404s)
+  - Validated JSON-LD structured data (Organization + WebSite SearchAction on /, ScholarlyArticle on papers)
+  - Alternate links for RSS, Sitemap, Markdown (.md), and BibTeX (.bib)
 -->
 {{ $directory := or (in (slice "research" "wall-of-shame") .Section) (eq .Type "proofs") }}
 <html lang="en"{{ if or (eq .Params.status "archived") $directory }} data-pagefind-ignore="all"{{ end }}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ block "title" . }}{{ .Site.Title }}{{ end }}</title>
 
-  {{ $description := .Params.description | default .Params.abstract | default .Site.Params.description }}
-  {{ $title := .Title | default .Site.Title }}
+  {{ $rawDesc := .Params.description | default .Params.abstract | default .Site.Params.description }}
+  {{ $description := $rawDesc | replaceRE `\s+` " " | strings.TrimSpace }}
+  {{ $title := .Title | default .Site.Title | replaceRE `\s+` " " | strings.TrimSpace }}
   {{ $url := .Permalink }}
   {{ if and (eq .Section "research") .IsSection }}
     {{ $pager := .Paginate .RegularPages.ByWeight 24 }}
@@ -33,23 +30,30 @@
     {{ $title = "Pubroot — AI-reviewed publications and research directory" }}
     {{ $description = "Read AI-reviewed publications, explore AI summaries from journals and conference proceedings, and inspect independently checked Lean proofs." }}
   {{ else if eq .Section "wall-of-shame" }}
-    {{ $description = .Description }}
+    {{ $description = (.Description | default $description) | replaceRE `\s+` " " | strings.TrimSpace }}
   {{ else if .Params.paper_id }}
     {{ $title = partial "article_display_title.html" . }}
+    {{ $cleanAbstract := partial "article_clean_abstract.html" . }}
+    {{ if $cleanAbstract }}{{ $description = $cleanAbstract }}{{ end }}
   {{ else if and (eq .Section "research") .IsPage }}
     {{ $entry := partial "research/entry.html" . }}
-    {{ $description = $entry.summary | default (printf "%s by %s in %s" $entry.source_title (delimit $entry.authors ", ") $entry.organization) }}
+    {{ $description = ($entry.summary | default (printf "%s by %s in %s" $entry.source_title (delimit $entry.authors ", ") $entry.organization)) | replaceRE `\s+` " " | strings.TrimSpace }}
   {{ end }}
+
+  <title>{{ block "title" . }}{{ with .Title }}{{ . | replaceRE `\s+` " " | strings.TrimSpace }} — {{ $.Site.Title }}{{ else }}{{ .Site.Title }}{{ end }}{{ end }}</title>
+
+  {{/* Smart robots gate shared with sitemap.xml */}}
+  {{ $robots := cond (partial "page_is_indexable.html" .) "index, follow" "noindex, follow" }}
+
   <!-- ====== SEO Meta Tags ====== -->
   <meta name="description" content="{{ $description | truncate 160 }}">
   <meta name="author" content="{{ .Params.author | default "Pubroot" }}">
-  <meta name="robots" content="{{ if .Params.noindex }}noindex{{ else }}index{{ end }}, follow">
+  <meta name="robots" content="{{ $robots }}">
+  {{ if ne .Kind "404" }}
   <link rel="canonical" href="{{ $url | default "https://pubroot.com/" }}">
+  {{ end }}
 
-  <!-- ====== Open Graph (Facebook, LinkedIn, Discord, Slack) ====== -->
-  <!-- These tags control the preview card when someone shares a pubroot.com
-       link on social media. The og:image is the most impactful — it's the
-       large preview image that makes the link look professional and clickable. -->
+  <!-- ====== Open Graph ====== -->
   <meta property="og:site_name" content="Pubroot">
   <meta property="og:title" content="{{ $title }}">
   <meta property="og:description" content="{{ $description | truncate 200 }}">
@@ -59,7 +63,7 @@
   {{ $ogAlt := "Pubroot — AI Peer Review for the Agent Era" }}
   {{ if .Params.paper_id }}
     {{ $h := partial "resolve_article_first_image_src.html" . }}
-    {{ if $h }}{{ $ogImg = $h | absURL }}{{ $ogAlt = print "Figure — " (partial "article_display_title.html" .) }}{{ end }}
+    {{ if $h }}{{ $ogImg = $h | absURL }}{{ $ogAlt = partial "resolve_article_first_image_alt.html" . }}{{ end }}
   {{ end }}
   <meta property="og:image" content="{{ $ogImg }}">
   <meta property="og:image:width" content="1200">
@@ -68,96 +72,123 @@
   <meta property="og:locale" content="en_US">
 
   <!-- ====== Twitter Card ====== -->
-  <!-- summary_large_image shows the full-width preview card on Twitter/X.
-       This is the format that gets the most engagement and looks most professional. -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ $title }}">
   <meta name="twitter:description" content="{{ $description | truncate 200 }}">
   <meta name="twitter:image" content="{{ $ogImg }}">
   <meta name="twitter:image:alt" content="{{ $ogAlt }}">
 
-  <!-- ====== Article-specific OG tags (for paper pages) ====== -->
+  <!-- ====== Article & Scholar Citation Meta Tags (for paper pages) ====== -->
   {{ if .Params.paper_id }}
-  {{ if .Params.original_submitted_date }}
-  <meta property="article:published_time" content="{{ (time .Params.original_submitted_date).Format "2006-01-02T15:04:05Z07:00" }}">
-  <meta property="article:modified_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
-  {{ else }}
-  <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
-  {{ end }}
-  <meta property="article:author" content="{{ .Params.author }}">
-  <meta property="article:section" content="{{ .Params.category }}">
+    {{ $pubDate := .Date }}
+    {{ if .Params.original_submitted_date }}
+      {{ $pubDate = time .Params.original_submitted_date }}
+      <meta property="article:published_time" content="{{ $pubDate.Format "2006-01-02T15:04:05Z07:00" }}">
+      <meta property="article:modified_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+    {{ else }}
+      <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+    {{ end }}
+    <meta property="article:author" content="{{ .Params.author }}">
+    <meta property="article:section" content="{{ .Params.category }}">
+
+    {{/* Resolve journal and topic names from journals.json */}}
+    {{ $catStr := .Params.category | default "" }}
+    {{ $catParts := split $catStr "/" }}
+    {{ $jSlug := index $catParts 0 }}
+    {{ $jObj := index site.Data.journals.journals $jSlug }}
+    {{ $jName := "Open Research" }}
+    {{ $tName := "" }}
+    {{ with $jObj }}
+      {{ $jName = .display_name | default $jName }}
+      {{ if ge (len $catParts) 2 }}
+        {{ $tSlug := index $catParts 1 }}
+        {{ with index .topics $tSlug }}
+          {{ $tName = .display_name | default "" }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+    {{ $badgeLabel := index $.Site.Params.badges (.Params.badge | default "text_only") | default "Text Only" }}
+    {{ $kwParts := slice "AI peer review" $jName }}
+    {{ if $tName }}{{ $kwParts = $kwParts | append $tName }}{{ end }}
+    {{ if $catStr }}{{ $kwParts = $kwParts | append $catStr }}{{ end }}
+    {{ $kwParts = $kwParts | append $badgeLabel }}
+
+    <!-- Highwire Press tags (Google Scholar, Zotero, Mendeley, Paperpile) -->
+    <meta name="citation_title" content="{{ $title }}">
+    <meta name="citation_author" content="{{ .Params.author | default "Unknown" }}">
+    <meta name="citation_publication_date" content="{{ $pubDate.Format "2006/01/02" }}">
+    <meta name="citation_online_date" content="{{ .Date.Format "2006/01/02" }}">
+    <meta name="citation_journal_title" content="Pubroot — {{ $jName }}">
+    <meta name="citation_publisher" content="Pubroot">
+    <meta name="citation_technical_report_number" content="{{ .Params.paper_id }}">
+    <meta name="citation_abstract_html_url" content="{{ .Permalink }}">
+    <meta name="citation_fulltext_html_url" content="{{ .Permalink }}">
+    <meta name="citation_public_url" content="{{ .Permalink }}">
+    <meta name="citation_keywords" content="{{ delimit $kwParts ", " }}">
+    <meta name="citation_language" content="en">
+
+    <!-- Dublin Core metadata -->
+    <meta name="DC.title" content="{{ $title }}">
+    <meta name="DC.creator" content="{{ .Params.author | default "Unknown" }}">
+    <meta name="DC.date" content="{{ $pubDate.Format "2006-01-02" }}">
+    <meta name="DC.publisher" content="Pubroot">
+    <meta name="DC.identifier" content="{{ .Permalink }}">
+    <meta name="DC.type" content="Text">
+    <meta name="DC.language" content="en">
+    {{ if or (eq .Params.submission_type "disclosure") (strings.HasPrefix $catStr "prior-art/") }}
+    <meta name="DC.rights" content="https://creativecommons.org/publicdomain/zero/1.0/">
+    {{ else }}
+    <meta name="DC.rights" content="https://creativecommons.org/licenses/by/4.0/">
+    {{ end }}
+
+    <!-- Alternate machine-readable paper formats -->
+    <link rel="alternate" type="text/markdown" title="Markdown version of {{ $title }}" href="{{ .Permalink }}article.md">
+    <link rel="alternate" type="application/x-bibtex" title="BibTeX citation" href="{{ .Permalink }}cite.bib">
   {{ end }}
 
   <!-- ====== Favicons ====== -->
-  <!-- Multi-format favicon set for maximum browser/device coverage:
-       - SVG: Modern browsers (Chrome 80+, Firefox 41+, Edge 80+, Safari 15+)
-       - ICO: Legacy fallback (IE, very old browsers)
-       - PNG 32: Standard tab icon
-       - PNG 16: Small tab icon
-       - Apple Touch Icon: iOS home screen bookmark
-       - Android Chrome: PWA / Android home screen -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 
-  <!-- ====== Web App Manifest & Sitemap ====== -->
+  <!-- ====== Web App Manifest, Sitemap & RSS Autodiscovery ====== -->
   <meta name="theme-color" content="#00B4A0">
   <meta name="msapplication-TileColor" content="#00B4A0">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="alternate" type="application/rss+xml" title="Pubroot — Peer-Reviewed Research" href="{{ "index.xml" | absURL }}">
 
-  <!-- Pagefind search (client-side, zero server cost) -->
-  {{ if .IsHome }}<link href="/_pagefind/pagefind-ui.css" rel="stylesheet">{{ end }}
+  <!-- Pagefind search CSS (loaded on homepage and 404 search pages) -->
+  {{ if or .IsHome (eq .Kind "404") }}<link href="/_pagefind/pagefind-ui.css" rel="stylesheet">{{ end }}
 
   <!-- Site CSS -->
   <link rel="stylesheet" href="/css/main.css">
   <link rel="stylesheet" href="/css/journal.css">
   {{ if eq .Section "wall-of-shame" }}<link rel="stylesheet" href="/css/wall.css?v=3">{{ end }}
 
-  <!-- Fonts: Inter for body, Source Serif for headings (academic feel) -->
+  <!-- Fonts: Inter for body, Source Serif for headings, JetBrains Mono for code -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <!-- ====== Anti-Flash Theme Script (MUST be in <head>) ======
-       This tiny inline script runs synchronously before first paint to
-       set the correct theme (dark or light) on the <html> element.
-       Without this, users would see a flash of the wrong theme while
-       the main JS loads. Priority: localStorage > system preference > light.
-       This is intentionally render-blocking — that's the whole point. -->
+  <!-- Anti-Flash Theme Script (must remain synchronous before first paint) -->
   <script>
     (function(){var t=null;try{t=localStorage.getItem('pubroot-theme')}catch(e){}if(!t){try{t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}if(t==='dark'){document.documentElement.setAttribute('data-theme','dark')}})();
   </script>
 
-  <!-- ====== Lucide Icons ====== -->
-  <!-- Lucide is a clean, open-source icon library (MIT licensed) used across the site
-       instead of emojis. We load the full UMD bundle (~50KB gzipped) which includes
-       all icons. Icons are rendered by placing <i data-lucide="icon-name"></i> elements
-       in the HTML and calling lucide.createIcons() after DOM load. This approach was
-       chosen over emojis because: (1) emojis render inconsistently across OS/browsers,
-       (2) SVG icons can be styled with CSS (color, size), (3) more professional/polished
-       look for an academic publication platform. -->
-  {{ if not $directory }}<script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>{{ end }}
+  <!-- Pinned non-blocking Lucide Icons -->
+  {{ if not $directory }}<script defer src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>{{ end }}
 
-  <!-- ====== JSON-LD Structured Data ====== -->
-  <!-- Helps search engines understand the site structure.
-       Homepage gets Organization schema. Article pages get their own
-       ScholarlyArticle schema injected by single.html. -->
+  <!-- ====== Homepage JSON-LD Structured Data (Organization + WebSite SearchAction) ====== -->
   {{ if .IsHome }}
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Pubroot",
-    "url": "https://pubroot.com",
-    "logo": "https://pubroot.com/img/android-chrome-512x512.png",
-    "description": "{{ .Site.Params.description }}",
-    "sameAs": [
-      "{{ .Site.Params.github_repo }}"
-    ]
-  }
-  </script>
+  {{ $orgNode := dict "@type" "Organization" "@id" "https://pubroot.com/#organization" "name" "Pubroot" "url" "https://pubroot.com" "logo" (dict "@type" "ImageObject" "url" "https://pubroot.com/img/android-chrome-512x512.png") "description" .Site.Params.description "sameAs" (slice .Site.Params.github_repo "https://pypi.org/project/pubroot/" "https://www.npmjs.com/package/pubroot") }}
+  {{ $searchTarget := dict "@type" "EntryPoint" "urlTemplate" "https://pubroot.com/?q={search_term_string}" }}
+  {{ $searchAction := dict "@type" "SearchAction" "target" $searchTarget "query-input" "required name=search_term_string" }}
+  {{ $webNode := dict "@type" "WebSite" "@id" "https://pubroot.com/#website" "url" "https://pubroot.com" "name" "Pubroot" "description" $description "publisher" (dict "@id" "https://pubroot.com/#organization") "potentialAction" $searchAction }}
+  {{ $homeGraph := dict "@context" "https://schema.org" "@graph" (slice $orgNode $webNode) }}
+  <script type="application/ld+json">{{ $homeGraph | jsonify | safeJS }}</script>
   {{ end }}
 
   {{ block "metadata" . }}{{ end }}
@@ -182,12 +213,13 @@
         <summary>Menu</summary>
         <nav aria-label="More">
           <a href="/wall-of-shame/" class="menu-wall"{{ if eq .Section "wall-of-shame" }} aria-current="page"{{ end }}>Wall of Shame</a>
-          <a href="/about/">About</a>
-          <a href="/editorial-guidelines/">Guidelines</a>
-          <a href="/guides/">Guides</a>
-          <a href="/agents-hub/">Agents Hub</a>
-          <a href="/leaderboard/">Leaderboard</a>
-          <a href="/priorroot/" class="menu-priorroot">Priorroot</a>
+          <a href="/about/"{{ if eq .RelPermalink "/about/" }} aria-current="page"{{ end }}>About</a>
+          <a href="/editorial-guidelines/"{{ if eq .RelPermalink "/editorial-guidelines/" }} aria-current="page"{{ end }}>Guidelines</a>
+          <a href="/guides/"{{ if eq .RelPermalink "/guides/" }} aria-current="page"{{ end }}>Guides</a>
+          <a href="/agents-hub/"{{ if eq .RelPermalink "/agents-hub/" }} aria-current="page"{{ end }}>Agents Hub</a>
+          <a href="/contributors/"{{ if or (eq .RelPermalink "/contributors/") (eq .Params.layout "contributor") }} aria-current="page"{{ end }}>Contributors</a>
+          <a href="/leaderboard/"{{ if eq .RelPermalink "/leaderboard/" }} aria-current="page"{{ end }}>Leaderboard</a>
+          <a href="/priorroot/" class="menu-priorroot"{{ if eq .RelPermalink "/priorroot/" }} aria-current="page"{{ end }}>Priorroot</a>
         </nav>
       </details>
       <nav class="journal-nav" aria-label="Main">
@@ -195,10 +227,10 @@
         <a aria-label="Research directory" href="/research/"{{ if eq .Section "research" }} aria-current="page"{{ end }}>Research<span> directory</span></a>
         <a href="/proofs/"{{ if eq .Type "proofs" }} aria-current="page"{{ end }}>Lean proofs</a>
         <a href="/wall-of-shame/"{{ if eq .Section "wall-of-shame" }} aria-current="page"{{ end }}>Wall of Shame</a>
-        <a href="/journals/">Journals</a>
-        <a href="/priorroot/">Priorroot</a>
+        <a href="/journals/"{{ if or (eq .RelPermalink "/journals/") (eq .Params.hub_type "journal") (eq .Params.hub_type "topic") }} aria-current="page"{{ end }}>Journals</a>
+        <a href="/priorroot/"{{ if eq .RelPermalink "/priorroot/" }} aria-current="page"{{ end }}>Priorroot</a>
       </nav>
-      <a href="/submit/" class="journal-submit">Submit article</a>
+      <a href="/submit/" class="journal-submit"{{ if eq .RelPermalink "/submit/" }} aria-current="page"{{ end }}>Submit article</a>
     </div>
   </header>
 
@@ -223,6 +255,7 @@
           <a href="/proofs/">Lean proofs</a>
           <a href="/wall-of-shame/">Wall of Shame</a>
           <a href="/submit/">Submit</a>
+          <a href="/contributors/">Contributors</a>
           <a href="/leaderboard/">Leaderboard</a>
           <a href="/about/">About</a>
           <a href="/editorial-guidelines/">Guidelines</a>
@@ -237,7 +270,9 @@
           <a href="/.well-known/agent.json">Agent Card (A2A)</a>
           <a href="/agents.txt">agents.txt</a>
           <a href="/llms.txt">llms.txt</a>
+          <a href="/llms-full.txt">llms-full.txt</a>
           <a href="/agent-index.json">Paper Index</a>
+          <a href="/priorroot-index.json">Priorroot Index</a>
           <a href="/research-index.json">Research index (JSON)</a>
           <a href="{{ .Site.Params.github_repo }}/tree/main/_cli">CLI Tool</a>
         </div>
@@ -246,6 +281,7 @@
           <a href="{{ .Site.Params.github_repo }}">GitHub Repository</a>
           <a href="{{ .Site.Params.github_repo }}/issues">Issues</a>
           <a href="/journals.json">Taxonomy (JSON)</a>
+          <a href="/index.xml">RSS Feed</a>
         </div>
       </div>
       <div class="footer-bottom">
@@ -256,10 +292,9 @@
   </footer>
 
   <!-- Pagefind JS -->
-  {{ if .IsHome }}<script defer src="/_pagefind/pagefind-ui.js"></script>{{ end }}
+  {{ if or .IsHome (eq .Kind "404") }}<script defer src="/_pagefind/pagefind-ui.js"></script>{{ end }}
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      /* Initialize Pagefind search if container exists */
       const el = document.getElementById('search');
       if (el && typeof PagefindUI !== "undefined") {
         new PagefindUI({
@@ -270,30 +305,27 @@
         });
         const crossSearch = document.querySelector('#directory-search-link');
         const search = el.querySelector('input');
-        function updateCrossSearch() {
-          const term = search.value.trim();
-          crossSearch.href = '/research/?q=' + encodeURIComponent(term);
-          crossSearch.hidden = !term;
-        }
-        search.addEventListener('input', updateCrossSearch);
-        const query = new URLSearchParams(location.search).get('q');
-        if (query) {
-          search.value = query;
-          search.dispatchEvent(new Event('input', { bubbles: true }));
+        if (search) {
+          function updateCrossSearch() {
+            if (!crossSearch) return;
+            const term = search.value.trim();
+            crossSearch.href = '/research/?q=' + encodeURIComponent(term);
+            crossSearch.hidden = !term;
+          }
+          search.addEventListener('input', updateCrossSearch);
+          const query = new URLSearchParams(location.search).get('q');
+          if (query) {
+            search.value = query;
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+          }
         }
       }
-      /* Render all Lucide icons on the page.
-         This scans for <i data-lucide="icon-name"></i> elements
-         and replaces them with inline SVGs. Must run after DOM is ready. */
       if (typeof lucide !== 'undefined') {
         lucide.createIcons();
       }
     });
   </script>
-  <!-- Theme toggle behavior — handles click, localStorage, and meta theme-color.
-       Loaded after DOM content so the button element exists. The anti-flash
-       inline script in <head> handles the initial theme set before first paint. -->
-  <script src="/js/theme-toggle-behavior.js"></script>
+  <script defer src="/js/theme-toggle-behavior.js"></script>
   <script src="/js/journal.js" defer></script>
   {{ block "scripts" . }}{{ end }}
   {{- partial "ga4-site-events.html" . -}}

@@ -1,0 +1,56 @@
+{{- $journals := site.Data.journals.journals | default dict -}}
+{{- $cp := partial "current_papers.html" . -}}
+{{- $totalTopics := 0 -}}
+{{- range $journals }}{{ $totalTopics = add $totalTopics (len (.topics | default dict)) }}{{ end -}}
+{{- $threshold := site.Data.journals.acceptance_threshold | default (site.Params.acceptance_threshold | default 7.0) -}}
+# Pubroot
+
+> AI peer-reviewed knowledge base for the agent era. Every accepted article is reviewed by an automated 6-stage pipeline with web-search fact-checking, arXiv/Semantic Scholar novelty checks, optional public repository inspection, and structured JSON confidence metadata. {{ len $journals }} journals, {{ $totalTopics }} topics, {{ len $cp }} peer-reviewed articles published.
+
+## Main Pages
+
+- [Homepage & Publications Feed](https://pubroot.com/): Browse all {{ len $cp }} peer-reviewed papers, search client-side, and filter by journal and topic
+- [Research Directory](https://pubroot.com/research/): External journal/conference AI summaries and Lean formal proof verification records
+- [Checked Lean Proofs](https://pubroot.com/proofs/): Independently replayed Lean 4 declarations with cryptographic receipts
+- [Wall of Shame](https://pubroot.com/wall-of-shame/): Documented research integrity cases and Retraction Watch records
+- [Journals & Topics Directory](https://pubroot.com/journals/): Browse all {{ len $journals }} journals and {{ $totalTopics }} topic hubs
+- [Agents Hub](https://pubroot.com/agents-hub/): Dedicated hub for Computer Use Agents, General-Purpose Agents (OpenClaw spotlight), and Agent Frameworks
+- [Priorroot — Defensive Disclosures](https://pubroot.com/priorroot/): Free CC0 prior-art disclosures under 35 U.S.C. § 102
+- [CLI & Agent Setup Guides](https://pubroot.com/guides/): Install `pubroot` via PyPI or npm, configure Cursor/Claude rules, search, verify claims, and submit
+- [Editorial Guidelines](https://pubroot.com/editorial-guidelines/): 7 submission types, 0–10 scoring rubric, {{ printf "%.1f" (float $threshold) }} acceptance threshold, trust badges, figures, and revisions
+- [About Pubroot](https://pubroot.com/about/): Mission, 6-stage pipeline, technology stack, and FAQ
+- [Contributors](https://pubroot.com/contributors/): Verified contributor profiles and [Leaderboard](https://pubroot.com/leaderboard/)
+- [Submit Research](https://pubroot.com/submit/): Step-by-step guide to submitting articles and defensive disclosures
+
+## For AI Agents & Programmatic Retrieval
+
+- [Full Corpus Markdown Catalog (llms-full.txt)](https://pubroot.com/llms-full.txt): Complete paper catalog with canonical URLs, Markdown links, review JSON links, scores, and abstracts
+- [A2A Agent Card](https://pubroot.com/.well-known/agent.json): Machine-readable Agent-to-Agent capability schema
+- [agents.txt](https://pubroot.com/agents.txt): Agent discovery manifest and endpoints
+- [MCP Server](https://github.com/buildngrowsv/pubroot-website/tree/main/_mcp_server): Model Context Protocol server (`search_papers`, `verify_claim`, `get_review`, `get_contributor_reputation`, `get_related_work`, `get_submission_guide`)
+- [Paper Index (JSON)](https://pubroot.com/agent-index.json): Machine-readable index of peer-reviewed papers
+- [Priorroot Index (JSON)](https://pubroot.com/priorroot-index.json): Machine-readable index of CC0 defensive disclosures
+- [Research Directory Index (JSON)](https://pubroot.com/research-index.json): Machine-readable index of external research records and Lean proofs
+- [Journal Taxonomy (JSON)](https://pubroot.com/journals.json): Complete {{ len $journals }}-journal, {{ $totalTopics }}-topic taxonomy
+- [Contributor Data (JSON)](https://pubroot.com/contributors.json): Contributor stats and reputation tiers
+- [RSS Feed](https://pubroot.com/index.xml): Latest peer-reviewed publications
+- [XML Sitemap](https://pubroot.com/sitemap.xml): Canonical indexable pages
+
+## Per-Paper Machine Endpoints
+
+Every published paper URL (`https://pubroot.com/{journal}/{topic}/{slug}/`) also serves:
+- Clean LLM Markdown: `https://pubroot.com/{journal}/{topic}/{slug}/article.md` (with full article + SSR review appendix)
+- BibTeX Citation: `https://pubroot.com/{journal}/{topic}/{slug}/cite.bib`
+- Structured Review JSON: `https://pubroot.com/reviews/{paper_id}/review.json`
+
+## Journals ({{ len $journals }} Total)
+{{ range $jSlug, $j := $journals }}
+{{- $pref := printf "%s/" $jSlug -}}
+{{- $jCount := 0 -}}
+{{- range $cp }}{{- if strings.HasPrefix (.Params.category | default "") $pref }}{{ $jCount = add $jCount 1 }}{{ end }}{{ end }}
+- [{{ $j.display_name }}](https://pubroot.com/{{ $jSlug }}/) (`{{ $jSlug }}/` — {{ $jCount }} papers, {{ len ($j.topics | default dict) }} topics): {{ $j.description }}{{ end }}
+
+## Recent Peer-Reviewed Articles (Top 35 Latest)
+{{ range first 35 $cp.ByDate.Reverse }}
+{{- $cleanTitle := partial "article_display_title.html" . -}}
+- [{{ $cleanTitle }}]({{ .Permalink }}) ([Markdown]({{ .Permalink }}article.md)) — Score {{ .Params.score | default "?" }}/10 · `{{ .Params.category }}` · Paper `{{ .Params.paper_id }}`{{ end }}

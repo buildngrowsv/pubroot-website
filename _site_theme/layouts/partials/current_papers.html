@@ -1,0 +1,11 @@
+{{/*
+  current_papers.html — returns all currently active, published Pubroot papers.
+
+  CRITICAL: Most published papers do NOT define a `status` frontmatter field (only
+  archived/superseded/retracted papers set `status`). In Hugo, `where $pages "Params.status" "!=" "archived"`
+  incorrectly drops pages where `Params.status` is nil! We must use `complement`
+  so all current papers are preserved.
+*/}}
+{{- $allPapers := where site.RegularPages "Params.paper_id" "!=" nil -}}
+{{- $nonCurrent := where $allPapers "Params.status" "in" (slice "archived" "superseded" "retracted" "withdrawn") -}}
+{{- return ($allPapers | complement $nonCurrent) -}}

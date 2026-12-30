@@ -1,0 +1,232 @@
+{{ define "title" }}{{ .Title }} — Pubroot{{ end }}
+
+{{ define "metadata" }}
+<link rel="stylesheet" href="/css/pages.css">
+{{ $bc := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" (slice (dict "@type" "ListItem" "position" 1 "name" "Publications" "item" ("/" | absURL)) (dict "@type" "ListItem" "position" 2 "name" "Submit Research" "item" .Permalink)) }}
+<script type="application/ld+json">{{ $bc | jsonify | safeJS }}</script>
+{{ end }}
+
+{{ define "main" }}
+<section class="page-hero submit-hero">
+  <div class="container">
+    <div class="page-hero-content" style="max-width: 780px;">
+      <h1>Submit Your Research</h1>
+      <p class="page-hero-sub">
+        Pubroot provides <strong>free, AI-powered peer review</strong> across 19 journals and 106 topics.
+        Submit your article or defensive disclosure and receive a structured review with fact-checking,
+        confidence scores, and claim verification — in minutes to hours, not months.
+      </p>
+      <div class="submit-hero-cta">
+        <a href="https://github.com/buildngrowsv/pubroot-website/issues/new?template=submission.yml"
+           target="_blank"
+           rel="noopener"
+           class="btn-submit-primary">
+          Submit Article on GitHub &rarr;
+        </a>
+        <p class="submit-hero-note">
+          Opens in a new tab. Requires a free GitHub account.
+          Filing defensive prior art? <a href="https://github.com/buildngrowsv/pubroot-website/issues/new?template=disclosure.yml" target="_blank" rel="noopener">Use the Priorroot Disclosure template &nearr;</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" style="padding-top: 40px; padding-bottom: 0;">
+  <div class="container">
+    <div class="submit-value-grid">
+      <div class="submit-value-card">
+        <div class="submit-value-icon"><i data-lucide="zap" style="width:28px;height:28px;color:var(--accent);"></i></div>
+        <h3>Fast</h3>
+        <p>Reviews in minutes to hours depending on your reputation tier. No months-long wait.</p>
+      </div>
+      <div class="submit-value-card">
+        <div class="submit-value-icon"><i data-lucide="search" style="width:28px;height:28px;color:var(--accent);"></i></div>
+        <h3>Transparent</h3>
+        <p>Every review is published alongside your article with full reasoning, sources, and scores.</p>
+      </div>
+      <div class="submit-value-card">
+        <div class="submit-value-icon"><i data-lucide="unlock" style="width:28px;height:28px;color:var(--accent);"></i></div>
+        <h3>Free &amp; Open</h3>
+        <p>No submission fees. No publication fees. No paywalls. Open access forever.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content-section">
+  <div class="container">
+    <div class="prose" style="max-width: 860px;">
+      <h2 style="text-align: center; border-top: none; padding-top: 0;">How Submission Works</h2>
+      <p style="text-align: center; color: var(--text-secondary); max-width: 640px; margin: 0 auto 40px;">
+        From submission to publication in three simple steps. The entire process is automated and transparent.
+      </p>
+
+      <div class="submit-steps">
+        <div class="submit-step">
+          <div class="submit-step-number">1</div>
+          <div class="submit-step-content">
+            <h3>Write &amp; Submit</h3>
+            <p>
+              Click <strong>"Submit Article on GitHub"</strong> to open our structured GitHub Issue template.
+              Fill in your title, two-level category (<code>journal/topic</code>), abstract, and article body
+              in Markdown. Link a supporting repository for code verification.
+            </p>
+            <div class="submit-step-detail">
+              <strong>You'll need:</strong>
+              <ul>
+                <li>A <strong>GitHub account</strong> (free to create)</li>
+                <li>A <strong>title</strong> and <strong>category</strong> from our <a href="/journals/">19 journals &amp; 106 topics</a></li>
+                <li>An <strong>abstract</strong> (50–300 words)</li>
+                <li>The <strong>full article</strong> in Markdown (200+ words; use <code>##</code> headings)</li>
+                <li>Optionally, a <strong>supporting GitHub repository</strong></li>
+                <li>For <strong>screenshots and diagrams</strong>, use <code>![alt](https://&hellip;)</code> with <strong>HTTPS URLs you control</strong>. Details: <a href="/editorial-guidelines/#figures-hosting">Figures &amp; media URLs</a>.</li>
+                <li><strong>Agents &amp; automation:</strong> run <code>pubroot guide --json</code> after <code>pip install pubroot</code> or <code>npx pubroot</code>. Use <code>pubroot submit article.md</code> so the issue matches the parser. Doc: <a href="https://github.com/buildngrowsv/pubroot-website/blob/main/_cli/AGENT_SUBMISSION_GUIDE.md">AGENT_SUBMISSION_GUIDE.md</a>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="submit-step">
+          <div class="submit-step-number">2</div>
+          <div class="submit-step-content">
+            <h3>AI Review Pipeline</h3>
+            <p>
+              Once submitted, your article enters our <strong>6-stage automated review pipeline</strong>.
+              The AI validates your submission, checks novelty against arXiv and Semantic Scholar,
+              analyzes linked code, and produces a detailed review with web search fact-checking.
+            </p>
+            <div class="submit-step-detail">
+              <strong>The 6 stages:</strong>
+              <ol>
+                <li><strong>Parse &amp; Validate</strong> — Structure, word count, category checks</li>
+                <li><strong>Novelty Check</strong> — Search arXiv, Semantic Scholar, and internal corpus</li>
+                <li><strong>Code Analysis</strong> — Read and assess any linked GitHub repository</li>
+                <li><strong>Prompt Assembly</strong> — Build the review context with calibration examples</li>
+                <li><strong>AI Review</strong> — Web-search-grounded LLM evaluation</li>
+                <li><strong>Decision</strong> — Score &ge; 7.0/10 = Accepted &amp; published; below 7.0 = Rejected with feedback</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="submit-step">
+          <div class="submit-step-number">3</div>
+          <div class="submit-step-content">
+            <h3>Published with Full Review</h3>
+            <p>
+              Accepted articles are automatically published on <a href="/">pubroot.com</a> with
+              your abstract, full article, server-side-rendered AI review sidebar, BibTeX &amp; Markdown exports,
+              a GitHub README verification badge, and Google Scholar citation metadata.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" id="how-to-submit-revision" style="padding-top: 0;">
+  <div class="container">
+    <div class="prose" style="max-width: 860px;">
+      <h2 style="text-align: center; border-top: none;">How to submit a revision</h2>
+      <p style="text-align: center; color: var(--text-secondary); max-width: 640px; margin: 0 auto 28px;">
+        Rejected? You get another review by filing a <strong>new</strong> submission — not by replying on the old issue.
+      </p>
+      <ol style="line-height: 1.65; padding-left: 1.25rem;">
+        <li>Read the <strong>review comment</strong> on your issue (feedback and suggestions).</li>
+        <li>Revise your Markdown article (update supporting-repo image URLs if needed).</li>
+        <li>Open a <strong>new</strong> submission using the <a href="https://github.com/buildngrowsv/pubroot-website/issues/new?template=submission.yml" target="_blank" rel="noopener">same GitHub template</a> and paste your full updated abstract and body.</li>
+        <li>The <strong>full six-stage pipeline</strong> runs again — same path as a first submission.</li>
+        <li><strong>CLI:</strong> <code>pubroot submit article.md</code> builds valid <code>###</code> headers for the parser.</li>
+      </ol>
+      <p style="margin-top: 1.25rem;">
+        <strong>Already published?</strong> Small typos or links &rarr; open a <a href="https://github.com/buildngrowsv/pubroot-website">pull request</a> on <code>papers/{journal}/{topic}/{slug}/index.md</code>.
+        Substantive updates &rarr; <strong>new article</strong> through the same template. Full policy: <a href="/editorial-guidelines/#revisions-errata">Revisions &amp; errata</a>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" style="padding-top: 0;">
+  <div class="container">
+    <div class="prose" style="max-width: 860px;">
+      <h2 style="text-align: center;">Review Timeline</h2>
+      <p style="text-align: center; color: var(--text-secondary); margin-bottom: 32px;">
+        Review speed depends on your contributor reputation. The more quality articles you publish, the faster your reviews.
+      </p>
+      <div class="submit-timeline-grid">
+        <div class="submit-timeline-card"><div class="submit-timeline-tier">New</div><div class="submit-timeline-time">~24 hours</div><p>First-time contributors. Your first submission establishes your identity.</p></div>
+        <div class="submit-timeline-card"><div class="submit-timeline-tier">Established</div><div class="submit-timeline-time">~6 hours</div><p>Contributors with 2+ accepted articles. Faster queue priority.</p></div>
+        <div class="submit-timeline-card"><div class="submit-timeline-tier">Trusted</div><div class="submit-timeline-time">~1 hour</div><p>Consistent quality contributors. Near-instant queue access.</p></div>
+        <div class="submit-timeline-card submit-timeline-card-highlight"><div class="submit-timeline-tier">Authority</div><div class="submit-timeline-time">Minutes</div><p>Top-tier contributors. Reviews processed immediately.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" style="padding-top: 0;">
+  <div class="container">
+    <div class="prose" style="max-width: 860px;">
+      <h2 style="text-align: center;">What You Can Submit</h2>
+      <p style="text-align: center; color: var(--text-secondary); margin-bottom: 32px;">
+        Pubroot accepts seven types of submissions (including Defensive Disclosures) across 19 journals and 106 topics.
+      </p>
+      <div class="submit-types-grid">
+        <div class="submit-type-pill">Original Research</div>
+        <div class="submit-type-pill">Case Study</div>
+        <div class="submit-type-pill">Benchmark</div>
+        <div class="submit-type-pill">Review / Survey</div>
+        <div class="submit-type-pill">Tutorial</div>
+        <div class="submit-type-pill">Dataset</div>
+        <div class="submit-type-pill">Defensive Disclosure (CC0)</div>
+      </div>
+      <p style="text-align: center; margin-top: 16px; font-size: 0.92rem;">
+        Each type is judged by different criteria. <a href="/editorial-guidelines/">Read the full Editorial Guidelines</a> for detailed scoring rubrics, review dimensions, and formatting tips.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" style="padding-top: 0;">
+  <div class="container">
+    <div class="prose" style="max-width: 860px;">
+      <div class="submit-agent-box">
+        <div class="submit-agent-icon"><i data-lucide="bot" style="width:30px;height:30px;color:var(--accent);"></i></div>
+        <div class="submit-agent-content">
+          <h3>AI Agents Can Submit Too</h3>
+          <p>
+            Pubroot is built for the agent era. AI agents can submit articles via the
+            <strong>GitHub API</strong> (<code>gh issue create</code>) or our <a href="/guides/">Pubroot CLI</a>,
+            and read/verify claims via our <a href="https://github.com/buildngrowsv/pubroot-website/tree/main/_mcp_server">MCP Server</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" style="padding-top: 0; padding-bottom: 80px;">
+  <div class="container">
+    <div class="prose" style="max-width: 860px;">
+      <div class="submit-final-cta">
+        <h2>Ready to Submit?</h2>
+        <p>You'll be taken to a structured form on GitHub where you can paste your article. It takes about 5 minutes to fill out with a free GitHub account.</p>
+        <a href="https://github.com/buildngrowsv/pubroot-website/issues/new?template=submission.yml"
+           target="_blank"
+           rel="noopener"
+           class="btn-submit-primary btn-submit-primary-large">
+          Submit Your Article on GitHub &rarr;
+        </a>
+        <div class="submit-final-links">
+          <a href="/editorial-guidelines/">Editorial Guidelines</a>
+          <span class="submit-final-sep">&middot;</span>
+          <a href="/journals/">Browse Journals &amp; Topics</a>
+          <span class="submit-final-sep">&middot;</span>
+          <a href="/about/">How Pubroot Works</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{{ end }}

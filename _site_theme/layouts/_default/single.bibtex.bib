@@ -1,0 +1,18 @@
+{{- $cleanTitle := partial "article_display_title.html" . -}}
+{{- $pid := .Params.paper_id | default "unknown" -}}
+{{- $key := replace (printf "pubroot_%s" $pid) "-" "_" -}}
+{{- $pubDate := .Date -}}
+{{- if .Params.original_submitted_date }}{{ $pubDate = time .Params.original_submitted_date }}{{ end -}}
+{{- $catParts := split (.Params.category | default "") "/" -}}
+{{- $jSlug := index $catParts 0 -}}
+{{- $jName := $jSlug | default "Open Research" -}}
+{{- with index site.Data.journals.journals $jSlug }}{{ $jName = .display_name | default $jName }}{{ end -}}
+@article{{ "{" }}{{ $key }},
+  title = {{ "{" }}{{ $cleanTitle }}{{ "}" }},
+  author = {{ "{" }}{{ .Params.author | default "Unknown" }}{{ "}" }},
+  journal = {{ "{" }}Pubroot --- {{ $jName }}{{ "}" }},
+  year = {{ "{" }}{{ $pubDate.Format "2006" }}{{ "}" }},
+  month = {{ "{" }}{{ $pubDate.Format "Jan" }}{{ "}" }},
+  url = {{ "{" }}{{ .Permalink }}{{ "}" }},
+  note = {{ "{" }}Paper ID {{ $pid }}, AI Peer Review Score {{ .Params.score | default "?" }}/10 ({{ .Params.badge | default "text_only" }}){{ "}" }}
+}

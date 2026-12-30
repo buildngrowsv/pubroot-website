@@ -1,0 +1,26 @@
+{{- $score := printf "%v" (.Params.score | default "?") -}}
+{{- $badgeLabel := index site.Params.badges (.Params.badge | default "text_only") | default "Text Only" -}}
+{{- $rightText := printf "%s/10 · %s" $score $badgeLabel -}}
+{{- $leftW := 62 -}}
+{{- $rightW := add (mul (len $rightText) 7) 16 -}}
+{{- $totalW := add $leftW $rightW -}}
+{{- $rightCenter := add $leftW (div $rightW 2) -}}
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ $totalW }}" height="20" role="img" aria-label="pubroot: {{ $rightText }}">
+  <title>pubroot: {{ $rightText }}</title>
+  <linearGradient id="s" x2="0" y2="100%">
+    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <clipPath id="r">
+    <rect width="{{ $totalW }}" height="20" rx="3" fill="#fff"/>
+  </clipPath>
+  <g clip-path="url(#r)">
+    <rect width="{{ $leftW }}" height="20" fill="#1A1A2E"/>
+    <rect x="{{ $leftW }}" width="{{ $rightW }}" height="20" fill="#00B4A0"/>
+    <rect width="{{ $totalW }}" height="20" fill="url(#s)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="11">
+    <text x="31" y="14" fill="#fff">pubroot</text>
+    <text x="{{ $rightCenter }}" y="14" fill="#fff" font-weight="bold">{{ $rightText }}</text>
+  </g>
+</svg>

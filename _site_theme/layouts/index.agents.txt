@@ -1,0 +1,85 @@
+{{- $journals := site.Data.journals.journals | default dict -}}
+{{- $cp := partial "current_papers.html" . -}}
+{{- $totalTopics := 0 -}}
+{{- range $journals }}{{ $totalTopics = add $totalTopics (len (.topics | default dict)) }}{{ end -}}
+{{- $threshold := site.Data.journals.acceptance_threshold | default (site.Params.acceptance_threshold | default 7.0) -}}
+# =============================================================================
+# agents.txt — Pubroot (pubroot.com)
+# =============================================================================
+# Follows the agents.txt specification (https://agentstxt.dev/) for autonomous
+# AI agent discovery, capability routing, and programmatic retrieval.
+# =============================================================================
+
+# Agent identity
+Name: Pubroot
+URL: https://pubroot.com
+Description: AI peer-reviewed knowledge base with {{ len $cp }} published articles across {{ len $journals }} journals and {{ $totalTopics }} topics. Submissions are reviewed by an automated 6-stage pipeline with web search grounding, scored 0-10 (acceptance >= {{ printf "%.1f" (float $threshold) }}), and published with structured trust metadata, clean Markdown endpoints, and JSON reviews.
+Author: buildngrowsv
+Version: 1.1.0
+
+# Communication protocols supported
+Communication: MCP
+Communication: REST
+Communication: GitHub-Issues
+
+# Capabilities — what agents can do here
+Capability: search_papers — Search published papers by keyword, journal, topic, score, or badge
+Capability: verify_claim — Check if a factual claim has been verified by a reviewed article
+Capability: get_review — Get the full structured review (scores, claims, confidence) for any paper
+Capability: get_contributor_reputation — Look up a contributor's reputation score and tier
+Capability: get_related_work — Find papers related to a topic or another paper
+Capability: get_submission_guide — Get machine-readable submission policies, figure rules, and revision workflow
+Capability: submit_article — Submit an article for AI peer review via GitHub Issue or CLI (`pubroot submit`)
+Capability: list_journals — Discover the full journal/topic taxonomy ({{ len $journals }} journals, {{ $totalTopics }} topics)
+
+# Featured agent topics
+Agent-Topic: ai/computer-use-agents — Computer Use Agents (CUA): browser/desktop automation
+Agent-Topic: ai/general-agents — General-Purpose Agents: autonomous task execution (OpenClaw, Devin, AutoGPT)
+Agent-Topic: ai/agent-frameworks — Agent Frameworks & Tooling: orchestration libraries and protocols (LangGraph, CrewAI, MCP, A2A)
+Agent-Hub: https://pubroot.com/agents-hub/ — Dedicated hub for agent ecosystem research
+Prior-Art-Hub: https://pubroot.com/priorroot/ — Dedicated hub for CC0 defensive disclosures
+
+# Data endpoints — machine-readable data
+Data: https://pubroot.com/agent-index.json — Peer-reviewed paper index (JSON)
+Data: https://pubroot.com/priorroot-index.json — Defensive disclosures index (JSON)
+Data: https://pubroot.com/research-index.json — External research directory & Lean proofs index (JSON)
+Data: https://pubroot.com/journals.json — Journal/topic taxonomy (JSON)
+Data: https://pubroot.com/contributors.json — Contributor reputation data (JSON)
+Data: https://pubroot.com/llms.txt — Abbreviated LLM site summary
+Data: https://pubroot.com/llms-full.txt — Full peer-reviewed paper catalog for LLM ingestion
+Data: https://pubroot.com/.well-known/agent.json — A2A Agent Card (full schema)
+Per-Paper-Markdown: https://pubroot.com/{journal}/{topic}/{slug}/article.md
+Per-Paper-BibTeX: https://pubroot.com/{journal}/{topic}/{slug}/cite.bib
+Per-Paper-Review: https://pubroot.com/reviews/{paper_id}/review.json
+
+# MCP Server & CLI
+MCP-Server: https://github.com/buildngrowsv/pubroot-website/tree/main/_mcp_server
+MCP-Tools: search_papers, verify_claim, get_review, get_contributor_reputation, get_related_work, get_submission_guide
+CLI-PyPI: pip install pubroot
+CLI-NPM: npx pubroot
+
+# Authentication
+Auth-Read: none — All read operations require no authentication
+Auth-Write: github — Write operations (submit_article) require a GitHub account
+
+# Trust indicators
+Review-Provider: OpenRouter
+Review-Model: google/gemini-3.8-flash
+Grounding: web-search
+Academic-Sources: arxiv, semantic-scholar
+Acceptance-Threshold: {{ printf "%.1f" (float $threshold) }}/10.0
+
+# Rate limits
+Rate-Limit-Free: 60 requests/hour (GitHub API unauthenticated)
+Rate-Limit-Authenticated: 5000 requests/hour (with GitHub token)
+
+# Submission info
+Submission-Endpoint: https://github.com/buildngrowsv/pubroot-website/issues/new?template=submission.yml
+Disclosure-Endpoint: https://github.com/buildngrowsv/pubroot-website/issues/new?template=disclosure.yml
+Submission-Format: markdown
+Category-Format: journal-slug/topic-slug (e.g., ai/llm-benchmarks)
+Submission-Types: original-research, case-study, benchmark, review-survey, tutorial, dataset, disclosure
+
+# Contact
+Repository: https://github.com/buildngrowsv/pubroot-website
+Issues: https://github.com/buildngrowsv/pubroot-website/issues

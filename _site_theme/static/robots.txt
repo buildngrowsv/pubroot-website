@@ -64,16 +64,38 @@ Allow: /
 User-agent: Amazonbot
 Allow: /
 
+# AI Search & Live-Retrieval Crawlers — explicitly allowed
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: GoogleOther
+Allow: /
+
 # -------------------------------------------------------------------
 # Machine-readable content endpoints (for agents, not just crawlers)
 # -------------------------------------------------------------------
-# These JSON files are designed for programmatic access by AI agents:
+# These files are designed for programmatic access by AI agents:
 # /agent-index.json — Paper search index
+# /priorroot-index.json — Defensive disclosures index
+# /research-index.json — Research directory & Lean proof index
 # /journals.json — Journal/topic taxonomy
 # /contributors.json — Contributor reputation data
 # /.well-known/agent.json — A2A Agent Card
 # /agents.txt — Agent discovery
 # /llms.txt — LLM content summary
+# /llms-full.txt — Full peer-reviewed paper catalog
 # -------------------------------------------------------------------
 
 # Hugo generates sitemap.xml automatically

@@ -1,0 +1,25 @@
+{{/*
+  paper_supporting_repo.html — looks up supporting_repo URL for a paper_id
+  from agent_index or priorroot_index data files.
+*/}}
+{{- $pid := .Params.paper_id | default "" -}}
+{{- $repo := "" -}}
+{{- if $pid -}}
+  {{- with site.Data.agent_index.papers -}}
+    {{- range . -}}
+      {{- if eq (.id | default "") $pid -}}
+        {{- $repo = .supporting_repo | default "" -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $repo -}}
+    {{- with site.Data.priorroot_index.papers -}}
+      {{- range . -}}
+        {{- if eq (.id | default "") $pid -}}
+          {{- $repo = .supporting_repo | default "" -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $repo -}}

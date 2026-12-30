@@ -1,0 +1,19 @@
+{{/*
+  resolve_article_first_image_alt.html — descriptive alt text for paper hero/thumbnail images.
+
+  Extracts the alt text from the first Markdown image `![alt](url)` in .RawContent.
+  Falls back to "Figure — <clean title>" when empty or when `thumbnail` frontmatter
+  is used without inline Markdown alt text.
+*/}}
+{{- $alt := "" -}}
+{{- $matches := findRESubmatch `!\[([^\]]*)\]\(([^)]+)\)` .RawContent -}}
+{{- if $matches -}}
+  {{- $first := index $matches 0 -}}
+  {{- if ge (len $first) 2 -}}
+    {{- $alt = index $first 1 | replaceRE `\s+` " " | strings.TrimSpace -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $alt -}}
+  {{- $alt = printf "Figure — %s" (partial "article_display_title.html" .) -}}
+{{- end -}}
+{{- return $alt -}}

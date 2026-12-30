@@ -1,0 +1,11 @@
+{{/*
+  article_clean_abstract.html — clean collapsed abstract/summary text.
+
+  Collapses embedded newlines/whitespace and strips matching outer quotation
+  marks stored in legacy YAML frontmatter (e.g. abstract: "\"...\"").
+*/}}
+{{- $a := (.Params.abstract | default .Summary | default "") | replaceRE `\s+` " " | strings.TrimSpace -}}
+{{- if and (strings.HasPrefix $a `"`) (strings.HasSuffix $a `"`) (gt (len $a) 1) -}}
+  {{- $a = strings.TrimPrefix `"` $a | strings.TrimSuffix `"` | strings.TrimSpace -}}
+{{- end -}}
+{{- return $a -}}

@@ -1,0 +1,42 @@
+{{/*
+  page_is_indexable.html — single source of truth for robots indexation and sitemap.xml inclusion.
+
+  Returns true if the page should be indexed (`index, follow`) and included in sitemap.xml,
+  or false if it should emit `noindex, follow` and be excluded from sitemap.xml.
+*/}}
+{{- $indexable := true -}}
+{{- if or .Params.noindex (in (slice "404" "taxonomy" "term") .Kind) (eq (.Params.type | default "") "policy") -}}
+  {{- $indexable = false -}}
+{{- else if .Params.paper_id -}}
+  {{- if in (slice "archived" "superseded" "retracted" "withdrawn") (.Params.status | default "") -}}
+    {{- $indexable = false -}}
+  {{- end -}}
+{{- else if or (eq (.Layout | default "") "contributor") (eq (.Params.layout | default "") "contributor") -}}
+  {{- $cp := partial "current_papers.html" . -}}
+  {{- $authorPapers := where $cp "Params.author" (.Params.github_handle | default "") -}}
+  {{- if eq (len $authorPapers) 0 -}}
+    {{- $indexable = false -}}
+  {{- end -}}
+{{- else if and .IsSection (not (in (slice "research" "wall-of-shame") .Section)) -}}
+  {{- $cp := partial "current_papers.html" . -}}
+  {{- $hubCount := 0 -}}
+  {{- if eq .Params.hub_type "journal" -}}
+    {{- $prefix := printf "%s/" (.Params.journal_slug | default "") -}}
+    {{- range $cp -}}
+      {{- if strings.HasPrefix (.Params.category | default "") $prefix -}}{{- $hubCount = add $hubCount 1 -}}{{- end -}}
+    {{- end -}}
+  {{- else if eq .Params.hub_type "topic" -}}
+    {{- $catSlug := printf "%s/%s" (.Params.journal_slug | default "") (.Params.topic_slug | default "") -}}
+    {{- $hubCount = len (where $cp "Params.category" $catSlug) -}}
+  {{- else if eq .Params.hub_type "contributors_index" -}}
+    {{- $hubCount = len (site.Data.contributors.contributors | default dict) -}}
+  {{- else -}}
+    {{- $secPapers := where .RegularPagesRecursive "Params.paper_id" "!=" nil -}}
+    {{- $secNonCurrent := where $secPapers "Params.status" "in" (slice "archived" "superseded" "retracted" "withdrawn") -}}
+    {{- $hubCount = len ($secPapers | complement $secNonCurrent) -}}
+  {{- end -}}
+  {{- if eq $hubCount 0 -}}
+    {{- $indexable = false -}}
+  {{- end -}}
+{{- end -}}
+{{- return $indexable -}}

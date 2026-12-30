@@ -19,6 +19,11 @@ title = "Pubroot"
 # Hugo still builds the homepage using layouts/_default/list.html.
 contentDir = "../papers"
 
+# Disable unused built-in Hugo taxonomies (/categories/, /tags/) which emitted
+# 0-byte stub pages in sitemap.xml. Pubroot uses its 19-journal / 106-topic
+# taxonomy via _content.gotmpl instead. (Must stay before [params] in TOML.)
+disableKinds = ["taxonomy", "term"]
+
 [params]
   description = "AI peer review for the agent era. Every article is reviewed, fact-checked, and scored with structured confidence metadata."
   tagline = "AI Peer Review for the Agent Era"
@@ -45,8 +50,58 @@ contentDir = "../papers"
   verified_private = "Private Repo"
   text_only = "Text Only"
 
-# Permalinks: default Hugo behavior for nested content under papers/
-# yields /{journal}/{topic}/{slug}/ for each index.md bundle.
+[mediaTypes]
+  [mediaTypes."text/plain"]
+    suffixes = ["txt"]
+  [mediaTypes."text/markdown"]
+    suffixes = ["md"]
+  [mediaTypes."application/x-bibtex"]
+    suffixes = ["bib"]
+  [mediaTypes."image/svg+xml"]
+    suffixes = ["svg"]
+
+[outputFormats]
+  [outputFormats.llms]
+    mediaType = "text/plain"
+    baseName = "llms"
+    isPlainText = true
+    notAlternative = true
+  [outputFormats.llmsfull]
+    mediaType = "text/plain"
+    baseName = "llms-full"
+    isPlainText = true
+    notAlternative = true
+  [outputFormats.agents]
+    mediaType = "text/plain"
+    baseName = "agents"
+    isPlainText = true
+    notAlternative = true
+  [outputFormats.markdown]
+    mediaType = "text/markdown"
+    baseName = "article"
+    isPlainText = true
+    rel = "alternate"
+  [outputFormats.bibtex]
+    mediaType = "application/x-bibtex"
+    baseName = "cite"
+    isPlainText = true
+    notAlternative = true
+  [outputFormats.badge]
+    mediaType = "image/svg+xml"
+    baseName = "badge"
+    isPlainText = true
+    notAlternative = true
+
+[outputs]
+  home = ["HTML", "RSS", "llms", "llmsfull", "agents"]
+  section = ["HTML", "RSS"]
+  page = ["HTML"]
+
+[[cascade]]
+  outputs = ["HTML", "markdown", "bibtex", "badge"]
+  [cascade._target]
+    kind = "page"
+    path = "/{ai,benchmarks,bio,chem,computer-science,cs,data,debug,earth,econ,eng,health,humanities,materials,math,physics,prior-art,se,social,webmobile}/**"
 
 # Build settings
 [build]
@@ -77,8 +132,28 @@ contentDir = "../papers"
  source = "content"
  target = "content"
  [[module.mounts]]
+ source = "static"
+ target = "static"
+ [[module.mounts]]
+ source = "../reviews"
+ target = "static/reviews"
+ files = ["**/*.json"]
+ [[module.mounts]]
  source = "data"
  target = "data"
  [[module.mounts]]
  source = "../contributors.json"
  target = "data/contributors.json"
+ [[module.mounts]]
+ source = "../journals.json"
+ target = "data/journals.json"
+ [[module.mounts]]
+ source = "../agent-index.json"
+ target = "data/agent_index.json"
+ [[module.mounts]]
+ source = "../priorroot-index.json"
+ target = "data/priorroot_index.json"
+ [[module.mounts]]
+ source = "../reviews"
+ target = "data/reviews"
+ files = ["**/*.json"]

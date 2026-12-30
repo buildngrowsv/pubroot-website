@@ -1,0 +1,33 @@
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {{- $seen := newScratch -}}
+  {{- $corePaths := slice "/about/" "/editorial-guidelines/" "/journals/" "/guides/" "/agents-hub/" "/priorroot/" "/submit/" "/leaderboard/" "/contributors/" "/research/" "/proofs/" "/wall-of-shame/" -}}
+  {{- range site.Pages -}}
+    {{- if and .Permalink (not ($seen.Get .Permalink)) (partial "page_is_indexable.html" .) -}}
+      {{- $seen.Set .Permalink true -}}
+      {{- $priority := "0.6" -}}
+      {{- $freq := "monthly" -}}
+      {{- if .IsHome -}}
+        {{- $priority = "1.0" -}}
+        {{- $freq = "daily" -}}
+      {{- else if in $corePaths .RelPermalink -}}
+        {{- $priority = "0.8" -}}
+        {{- $freq = "weekly" -}}
+      {{- else if .Params.paper_id -}}
+        {{- $priority = "0.8" -}}
+        {{- $freq = "monthly" -}}
+      {{- else if .IsSection -}}
+        {{- $priority = "0.7" -}}
+        {{- $freq = "weekly" -}}
+      {{- end -}}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- if not .Lastmod.IsZero }}
+    <lastmod>{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }}</lastmod>
+    {{- end }}
+    <changefreq>{{ $freq }}</changefreq>
+    <priority>{{ $priority }}</priority>
+  </url>
+    {{- end -}}
+  {{- end }}
+</urlset>

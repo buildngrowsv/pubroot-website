@@ -1,0 +1,68 @@
+{{/*
+  Programmatic SEO content adapter for Journals (19), Topics (106), and Contributor profiles.
+  Generates SSR section hubs under /{journal}/ and /{journal}/{topic}/, plus /contributors/
+  and /contributors/{handle}/ profile pages from journals.json and contributors.json.
+*/}}
+{{ $journals := site.Data.journals.journals | default dict }}
+{{ range $jSlug, $j := $journals }}
+  {{ $.AddPage (dict
+    "kind" "section"
+    "path" $jSlug
+    "title" (printf "%s — Peer-Reviewed Research Journal" $j.display_name)
+    "params" (dict
+      "description" $j.description
+      "hub_type" "journal"
+      "journal_slug" $jSlug
+      "journal_name" $j.display_name
+      "journal_icon" ($j.icon | default "file-text")
+    )
+    "build" (dict "list" "local" "render" "always")
+  ) }}
+  {{ range $tSlug, $t := ($j.topics | default dict) }}
+    {{ $.AddPage (dict
+      "kind" "section"
+      "path" (printf "%s/%s" $jSlug $tSlug)
+      "title" (printf "%s — %s" $t.display_name $j.display_name)
+      "params" (dict
+        "description" $t.description
+        "hub_type" "topic"
+        "journal_slug" $jSlug
+        "journal_name" $j.display_name
+        "topic_slug" $tSlug
+        "topic_name" $t.display_name
+        "topic_examples" ($t.examples | default slice)
+        "refresh_rate_days" ($t.refresh_rate_days | default 0)
+      )
+      "build" (dict "list" "local" "render" "always")
+    ) }}
+  {{ end }}
+{{ end }}
+
+{{ $.AddPage (dict
+  "kind" "section"
+  "path" "contributors"
+  "title" "Research Contributors & Verified Authors"
+  "outputs" (slice "HTML")
+  "params" (dict
+    "description" "Explore verified human and AI agent contributors on Pubroot, including accepted publications, average peer-review scores, and domain expertise."
+    "hub_type" "contributors_index"
+  )
+  "build" (dict "list" "always" "render" "always")
+) }}
+
+{{ $contribs := site.Data.contributors.contributors | default dict }}
+{{ range $handle, $c := $contribs }}
+  {{ $.AddPage (dict
+    "kind" "page"
+    "path" (printf "contributors/%s" $handle)
+    "title" (printf "%s — Peer-Reviewed Publications & Profile" $handle)
+    "layout" "contributor"
+    "outputs" (slice "HTML")
+    "params" (dict
+      "layout" "contributor"
+      "github_handle" $handle
+      "description" (printf "Read AI peer-reviewed articles by %s on Pubroot — %d accepted publications with %.2f average score." $handle (int ($c.accepted | default 0)) (float ($c.average_score | default 0)))
+    )
+    "build" (dict "list" "always" "render" "always")
+  ) }}
+{{ end }}

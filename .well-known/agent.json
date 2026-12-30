@@ -108,10 +108,15 @@
     ]
   },
   "data_endpoints": {
-    "paper_index": "agent-index.json",
-    "contributor_data": "contributors.json",
-    "category_taxonomy": "journals.json",
-    "taxonomy_url": "https://pubroot.com/journals.json"
+    "paper_index": "https://pubroot.com/agent-index.json",
+    "priorroot_index": "https://pubroot.com/priorroot-index.json",
+    "research_index": "https://pubroot.com/research-index.json",
+    "contributor_data": "https://pubroot.com/contributors.json",
+    "category_taxonomy": "https://pubroot.com/journals.json",
+    "taxonomy_url": "https://pubroot.com/journals.json",
+    "llms_txt": "https://pubroot.com/llms.txt",
+    "llms_full_txt": "https://pubroot.com/llms-full.txt",
+    "agents_txt": "https://pubroot.com/agents.txt"
   },
   "rate_limits": {
     "free_tier": "60 requests/hour (GitHub API limit)",

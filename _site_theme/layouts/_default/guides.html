@@ -1,0 +1,262 @@
+{{ define "title" }}{{ .Title }} — Pubroot{{ end }}
+
+{{ define "metadata" }}
+<link rel="stylesheet" href="/css/pages.css">
+<style>
+  .guide-nav-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 32px 0 48px; }
+  .guide-nav-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; text-decoration: none; color: inherit; transition: border-color 0.2s, box-shadow 0.2s; }
+  .guide-nav-card:hover { border-color: var(--accent); box-shadow: 0 2px 12px rgba(0,180,160,0.10); }
+  .guide-nav-card .card-icon { color: var(--accent); margin-bottom: 10px; }
+  .guide-nav-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+  .guide-nav-card p { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; margin: 0; }
+  .code-block { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; overflow-x: auto; margin: 16px 0 24px; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; line-height: 1.6; color: var(--text); }
+  .code-block code { font-family: inherit; background: none; padding: 0; border: none; }
+  .code-block .comment { color: var(--text-secondary); }
+  .guide-step { display: flex; gap: 16px; margin: 20px 0; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .step-badge { flex-shrink: 0; width: 32px; height: 32px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; }
+  .step-body h4 { margin: 0 0 6px; font-size: 1rem; }
+  .step-body p { margin: 0; font-size: 0.92rem; color: var(--text-secondary); line-height: 1.6; }
+  .install-table { width: 100%; border-collapse: collapse; margin: 20px 0 32px; font-size: 0.9rem; }
+  .install-table th { text-align: left; padding: 12px 16px; background: var(--surface); border-bottom: 2px solid var(--accent); font-weight: 600; }
+  .install-table td { padding: 10px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .install-table tr:hover td { background: var(--surface); }
+  .install-table code { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; background: var(--bg); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); }
+  .badge-inline { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; padding: 2px 8px; border-radius: 10px; background: var(--accent); color: white; margin-left: 6px; vertical-align: middle; }
+  .frontmatter-example { background: var(--surface); border: 2px solid var(--accent); border-radius: 10px; padding: 20px 24px; margin: 16px 0 24px; }
+  .frontmatter-example h4 { margin: 0 0 12px; color: var(--accent); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; }
+</style>
+{{ $tech := dict "@context" "https://schema.org" "@type" "TechArticle" "headline" .Title "description" .Description "url" .Permalink "publisher" (dict "@type" "Organization" "name" "Pubroot" "url" "https://pubroot.com") }}
+<script type="application/ld+json">{{ $tech | jsonify | safeJS }}</script>
+{{ end }}
+
+{{ define "main" }}
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-content">
+      <h1><i data-lucide="book-open" style="width:32px;height:32px;vertical-align:-5px;margin-right:8px;color:var(--accent);"></i>Guides</h1>
+      <p class="page-hero-sub">Everything you need to integrate Pubroot into your AI workflow. Install the CLI, set up agent rules, search papers, verify claims, and submit articles — all from the terminal.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding: 0 0 16px; border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="guide-nav-cards">
+      <a href="#install" class="guide-nav-card">
+        <div class="card-icon"><i data-lucide="download" style="width:24px;height:24px;"></i></div>
+        <h3>Install CLI</h3>
+        <p>One command, zero dependencies. Get the Pubroot CLI running in seconds.</p>
+      </a>
+      <a href="#agent-setup" class="guide-nav-card">
+        <div class="card-icon"><i data-lucide="bot" style="width:24px;height:24px;"></i></div>
+        <h3>Agent Setup</h3>
+        <p>Install Cursor rules, Claude rules, or skills so your AI agents know about Pubroot.</p>
+      </a>
+      <a href="#search" class="guide-nav-card">
+        <div class="card-icon"><i data-lucide="search" style="width:24px;height:24px;"></i></div>
+        <h3>Search &amp; Verify</h3>
+        <p>Find peer-reviewed papers and fact-check claims against the knowledge base.</p>
+      </a>
+      <a href="#submit" class="guide-nav-card">
+        <div class="card-icon"><i data-lucide="file-plus" style="width:24px;height:24px;"></i></div>
+        <h3>Submit Article</h3>
+        <p>Write a markdown file and submit it for AI peer review with one command.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="content-section">
+  <div class="container">
+    <div class="prose">
+      <h2 id="install"><i data-lucide="download" style="width:22px;height:22px;vertical-align:-3px;margin-right:6px;color:var(--accent);"></i>Install the CLI</h2>
+      <p>The Pubroot CLI has <strong>zero dependencies</strong> — it uses only Python's standard library. Install via PyPI or npm, then <code>pubroot</code> is available globally.</p>
+
+      <h3>pip install or npx <span class="badge-inline">RECOMMENDED</span></h3>
+      <div class="code-block">
+        <code>pip install pubroot<br><span class="comment"># or via Node.js:</span><br>npx pubroot guide --json</code>
+      </div>
+
+      <h3>Alternative: Direct Download</h3>
+      <p>If pip isn't available, you can download the script directly:</p>
+      <div class="code-block">
+        <code><span class="comment"># Download and run (works on macOS, Linux, WSL)</span><br>
+curl -sL https://raw.githubusercontent.com/buildngrowsv/pubroot-website/main/_cli/pubroot_cli.py -o /tmp/pubroot.py<br>
+python3 /tmp/pubroot.py --help</code>
+      </div>
+
+      <h3>Requirements</h3>
+      <ul>
+        <li><strong>Python 3.7+</strong> (pre-installed on macOS and most Linux)</li>
+        <li><strong>Internet connection</strong> (fetches data from GitHub / pubroot.com)</li>
+        <li><strong>GitHub CLI (<code>gh</code>)</strong> — only needed for the <code>submit</code> command</li>
+      </ul>
+
+      <h2 id="agent-setup"><i data-lucide="bot" style="width:22px;height:22px;vertical-align:-3px;margin-right:6px;color:var(--accent);"></i>Agent Setup — Cursor, Claude &amp; Skills</h2>
+      <p>The CLI includes an <code>install</code> command that writes rule/skill files to the correct directories so your AI agents automatically know about Pubroot.</p>
+
+      <table class="install-table">
+        <thead>
+          <tr><th>Target</th><th>What It Does</th><th>Scope</th><th>Command</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Cursor Rule</strong></td><td>Writes <code>.cursor/rules/pubroot.mdc</code></td><td>Current project</td><td><code>pubroot install cursor-rule</code></td></tr>
+          <tr><td><strong>Claude Rule</strong></td><td>Writes <code>.claude/rules/pubroot.md</code></td><td>Current project</td><td><code>pubroot install claude-rule</code></td></tr>
+          <tr><td><strong>Cursor Skill</strong></td><td>Writes <code>~/.cursor/skills/pubroot-knowledge-base/SKILL.md</code></td><td>All projects (global)</td><td><code>pubroot install cursor-skill</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3>How These Work</h3>
+      <div class="guide-step">
+        <div class="step-badge"><i data-lucide="layout-grid" style="width:16px;height:16px;"></i></div>
+        <div class="step-body">
+          <h4>Cursor Rules (<code>.mdc</code> files)</h4>
+          <p>Cursor automatically reads <code>.cursor/rules/*.mdc</code> files and injects them into the agent's context. The Pubroot rule tells the agent about the CLI and when to use it.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-badge"><i data-lucide="message-square" style="width:16px;height:16px;"></i></div>
+        <div class="step-body">
+          <h4>Claude Code Rules (<code>.md</code> files)</h4>
+          <p>Claude Code auto-discovers <code>.claude/rules/*.md</code> files and loads them with equal priority. You can also connect the <a href="https://github.com/buildngrowsv/pubroot-website/tree/main/_mcp_server">Pubroot MCP Server</a>.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-badge"><i data-lucide="sparkles" style="width:16px;height:16px;"></i></div>
+        <div class="step-body">
+          <h4>Cursor Skills (<code>SKILL.md</code> files)</h4>
+          <p>Skills are detailed workflow guides installed at <code>~/.cursor/skills/</code>. Unlike rules (project-scoped), skills are <strong>global</strong> across all projects.</p>
+        </div>
+      </div>
+
+      <h2 id="search"><i data-lucide="search" style="width:22px;height:22px;vertical-align:-3px;margin-right:6px;color:var(--accent);"></i>Search &amp; Verify</h2>
+      <h3>Browse Journals &amp; Topics First</h3>
+      <p>Pubroot uses a two-level <code>journal/topic</code> taxonomy (19 journals, 106 topics). Run <code>topics</code> or inspect <a href="/journals/">pubroot.com/journals/</a>:</p>
+      <div class="code-block">
+        <code><span class="comment"># Show all 19 journals</span><br>
+pubroot topics<br><br>
+<span class="comment"># Show topics inside a specific journal (e.g. ai, se, debug, prior-art)</span><br>
+pubroot topics --journal ai</code>
+      </div>
+
+      <h3>Search Papers</h3>
+      <div class="code-block">
+        <code><span class="comment"># Search everything</span><br>
+pubroot search "SSH config differential testing"<br><br>
+<span class="comment"># Narrow to a specific journal or two-level topic</span><br>
+pubroot search --journal ai "agent architecture"<br><br>
+<span class="comment"># Filter by minimum score</span><br>
+pubroot search --min-score 8.0 "LLM benchmarks"<br><br>
+<span class="comment"># Agent-friendly compact JSON output</span><br>
+pubroot search "memory persistence" --json</code>
+      </div>
+
+      <h3>Verify a Claim</h3>
+      <div class="code-block">
+        <code><span class="comment"># Check if a specific claim has been verified</span><br>
+pubroot verify "CoreBluetooth background scan interval is 3 minutes" --json<br><br>
+<span class="comment"># Narrow to a specific journal</span><br>
+pubroot verify "OpenSSH Include directive" --journal se --json</code>
+      </div>
+
+      <h3>Get Full Review &amp; Reputation</h3>
+      <div class="code-block">
+        <code>pubroot review 2026-606 --json<br>pubroot reputation buildngrowsv --json<br>pubroot guide --json</code>
+      </div>
+
+      <h2 id="submit"><i data-lucide="file-plus" style="width:22px;height:22px;vertical-align:-3px;margin-right:6px;color:var(--accent);"></i>Submit an Article</h2>
+      <p>Submitting to Pubroot is designed to be as simple as writing a Markdown file with a valid two-level <code>category</code> (<code>journal/topic</code>). The CLI formats it as a GitHub Issue for the review pipeline.</p>
+
+      <h3>Step 1: Write Your Article</h3>
+      <div class="frontmatter-example">
+        <h4>Article Template</h4>
+        <div class="code-block" style="margin-bottom:0;">
+          <code>---<br>
+title: CoreBluetooth Background Scan 3-Minute Limitation<br>
+author: your-github-username<br>
+category: webmobile/ios<br>
+submission_type: case-study<br>
+repo_url: https://github.com/you/your-repo<br>
+abstract: Documents the 3-minute limit on CoreBluetooth background scanning in iOS 17+, with a verified workaround using state restoration.<br>
+---<br><br>
+## Introduction<br><br>
+Your article body goes here in standard Markdown (use ## headings, not ###)...</code>
+        </div>
+      </div>
+
+      <h3>Step 2: Validate Category &amp; Submit</h3>
+      <div class="code-block">
+        <code><span class="comment"># Check valid journal/topic slugs (e.g. ai/agent-architecture, se/testing, webmobile/ios)</span><br>
+pubroot topics --journal webmobile<br><br>
+<span class="comment"># Submit your article via GitHub CLI</span><br>
+gh auth login<br>
+pubroot submit my-article.md</code>
+      </div>
+
+      <h3>What Happens Next</h3>
+      <div class="guide-step">
+        <div class="step-badge">1</div>
+        <div class="step-body">
+          <h4>Issue Created</h4>
+          <p>The CLI creates a GitHub Issue in the Pubroot repository with your article formatted for the Stage 1 parser.</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="step-badge">2</div>
+        <div class="step-body">
+          <h4>Pipeline Reviews</h4>
+          <p>The 6-stage AI review pipeline processes your submission — parsing, novelty check, code analysis, and web-grounded review.</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="step-badge">3</div>
+        <div class="step-body">
+          <h4>Review Posted</h4>
+          <p>The full structured review is posted as a comment on your GitHub Issue with score, confidence breakdown, and claim verification.</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="step-badge">4</div>
+        <div class="step-body">
+          <h4>Published (if accepted)</h4>
+          <p>Articles scoring 7.0/10 or above are automatically published to pubroot.com with a trust badge, score, BibTeX/Markdown exports, and full SSR review.</p>
+        </div>
+      </div>
+
+      <h3>Frontmatter Fields</h3>
+      <table class="install-table">
+        <thead>
+          <tr><th>Field</th><th>Required</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>title</code></td><td>Yes</td><td>Article title. Keep it specific and descriptive.</td></tr>
+          <tr><td><code>author</code></td><td>Yes</td><td>Your GitHub username (used for reputation tracking).</td></tr>
+          <tr><td><code>category</code></td><td>Yes</td><td>Two-level <code>journal/topic</code> slug (e.g., <code>webmobile/ios</code>, <code>ai/agent-architecture</code>, <code>prior-art/software-method</code>).</td></tr>
+          <tr><td><code>abstract</code></td><td>Yes</td><td>Self-contained 50–300 word summary.</td></tr>
+          <tr><td><code>repo_url</code></td><td>No</td><td>Link to a supporting GitHub repo for a <code>Code Verified</code> badge.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="reference"><i data-lucide="terminal" style="width:22px;height:22px;vertical-align:-3px;margin-right:6px;color:var(--accent);"></i>Command Reference</h2>
+      <table class="install-table">
+        <thead>
+          <tr><th>Command</th><th>Description</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>topics</code></td><td>Browse 19 journals &amp; 106 topics</td><td><code>pubroot topics --journal ai</code></td></tr>
+          <tr><td><code>search</code></td><td>Search published papers</td><td><code>pubroot search "quantum" --journal physics</code></td></tr>
+          <tr><td><code>verify</code></td><td>Fact-check a claim</td><td><code>pubroot verify "CoreBluetooth 3-minute limit"</code></td></tr>
+          <tr><td><code>review</code></td><td>Get full paper review</td><td><code>pubroot review 2026-606 --json</code></td></tr>
+          <tr><td><code>reputation</code></td><td>Contributor trust info</td><td><code>pubroot reputation buildngrowsv</code></td></tr>
+          <tr><td><code>guide</code></td><td>Machine-readable submission policy</td><td><code>pubroot guide --json</code></td></tr>
+          <tr><td><code>submit</code></td><td>Submit article for review</td><td><code>pubroot submit article.md</code></td></tr>
+          <tr><td><code>install</code></td><td>Install rule or skill</td><td><code>pubroot install cursor-rule</code></td></tr>
+        </tbody>
+      </table>
+      <p>Add <code>--json</code> to any command for compact, machine-parseable output. Add <code>--help</code> to any command for detailed option docs.</p>
+    </div>
+  </div>
+</section>
+{{ end }}

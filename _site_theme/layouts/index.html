@@ -8,17 +8,17 @@
       <h1>AI-reviewed publications</h1>
       <p>Read the papers, inspect the reviews and trace the evidence behind each score.</p>
       <div id="search"></div>
-      <a href="/research/" class="journal-link" id="directory-search-link" hidden>Search the research directory <span aria-hidden="true">→</span></a>
+      <a href="/research/" class="journal-link" id="directory-search-link" hidden>Search the research directory <span aria-hidden="true">&rarr;</span></a>
     </div>
     <aside class="directory-callout">
       <span class="journal-label">Research directory</span>
-      <h2><a href="/research/">Explore research beyond Pubroot <span aria-hidden="true">↗</span></a></h2>
+      <h2><a href="/research/">Explore research beyond Pubroot <span aria-hidden="true">&nearr;</span></a></h2>
       <p>{{ $briefs := where hugo.Data.research.items "summary_by" "Pubroot AI" }}Read {{ len $briefs | lang.FormatNumber 0 }} AI summaries of papers from journals and conference proceedings. Follow the originals and inspect individual Lean checks.</p>
-      <a href="/research/" class="journal-link">Browse {{ with hugo.Data.research.items }}{{ len . | lang.FormatNumber 0 }} {{ end }}records <span aria-hidden="true">→</span></a>
+      <a href="/research/" class="journal-link">Browse {{ with hugo.Data.research.items }}{{ len . | lang.FormatNumber 0 }} {{ end }}records <span aria-hidden="true">&rarr;</span></a>
       {{ with partialCached "research/external_proofs.html" . }}
-        <a href="/proofs/" class="journal-link">Explore {{ len . }} checked Lean declarations <span aria-hidden="true">→</span></a>
+        <a href="/proofs/" class="journal-link">Explore {{ len . }} checked Lean declarations <span aria-hidden="true">&rarr;</span></a>
       {{ end }}
-      <a href="/wall-of-shame/" class="journal-link">Wall of Shame · {{ partial "wall-count.html" . }} papers <span aria-hidden="true">→</span></a>
+      <a href="/wall-of-shame/" class="journal-link">Wall of Shame &middot; {{ partial "wall-count.html" . }} papers <span aria-hidden="true">&rarr;</span></a>
     </aside>
   </div>
 </section>
@@ -47,11 +47,11 @@
                 Text Only
               {{ end }}
             </span>
-            <span class="category-tag">{{ .Params.category | default "general" }}</span>
+            <a class="category-tag" href="/{{ .Params.category }}/">{{ .Params.category | default "general" }}</a>
           </div>
         </div>
         <h2 class="editor-spotlight-title">
-          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+          <a href="{{ .RelPermalink }}">{{ partial "article_display_title.html" . }}</a>
         </h2>
         <p class="editor-spotlight-byline">
           by <strong>{{ .Params.author | default "Unknown" }}</strong>
@@ -63,7 +63,7 @@
         </p>
         <div class="editor-spotlight-cta-row">
           <a href="{{ .RelPermalink }}" class="editor-spotlight-cta">Read the full article &rarr;</a>
-          <a href="{{ .RelPermalink }}#6-an-honest-roadmap" class="editor-spotlight-secondary-cta">Jump to the roadmap</a>
+          <a href="{{ .Permalink }}#6-an-honest-roadmap" class="editor-spotlight-secondary-cta">Jump to the roadmap</a>
         </div>
       </div>
     </div>
@@ -71,23 +71,33 @@
   {{ end }}
 {{ end }}
 
-<!-- Journal navigation — two-level taxonomy (Feb 2026 redesign)
-     Top row: journal-level pills (scrollable horizontal bar)
-     Bottom row: topic-level pills (shown when a journal is selected)
-     JavaScript at the bottom of the page loads journals.json and populates
-     the topic sub-bar dynamically. This way the template doesn't need to be
-     updated when journals.json changes. -->
-<section class="topics-bar">
+{{ $cp := partial "current_papers.html" . }}
+{{ $contribs := site.Data.contributors.contributors | default dict }}
+
+<!-- Journal navigation — JS interactive filter pills + SSR crawlable journal hub links -->
+<section class="topics-bar" data-pagefind-ignore>
   <div class="container">
-    <!-- Journal-level pills (top row) — loaded dynamically from journals.json -->
     <div class="journal-pills" id="journal-pills">
       <button class="journal-pill active" aria-pressed="true" data-journal="all">All Journals</button>
-      <!-- Remaining pills populated by JavaScript from journals.json -->
     </div>
-    <!-- Topic-level pills (sub row) — shown when a journal is selected -->
-    <div class="topic-subbar" id="topic-subbar">
-      <!-- Populated dynamically when a journal pill is clicked -->
-    </div>
+    <div class="topic-subbar" id="topic-subbar"></div>
+
+    <nav class="ssr-journal-links" aria-label="Browse peer-reviewed journals">
+      <span class="ssr-journal-label">Browse Journal Hubs:</span>
+      {{ range $jSlug, $j := site.Data.journals.journals }}
+        {{ if ne $jSlug "prior-art" }}
+          {{ $pref := printf "%s/" $jSlug }}
+          {{ $jCount := 0 }}
+          {{ range $cp }}
+            {{ if strings.HasPrefix (.Params.category | default "") $pref }}{{ $jCount = add $jCount 1 }}{{ end }}
+          {{ end }}
+          {{ if gt $jCount 0 }}
+            <a href="/{{ $jSlug }}/">{{ $j.display_name }} <span>({{ $jCount }})</span></a>
+          {{ end }}
+        {{ end }}
+      {{ end }}
+      <a href="/journals/" class="ssr-all-journals">All {{ len (site.Data.journals.journals | default dict) }} Journals &rarr;</a>
+    </nav>
   </div>
 </section>
 
@@ -96,28 +106,16 @@
   <div class="container">
     <div class="list-header">
       <h2>Published Articles</h2>
-
     </div>
 
-    {{/*
-      Published articles live under papers/{journal}/{topic}/{slug}/index.md
-      with contentDir = "../papers" in hugo.toml.
+    {{ $mainPages := slice }}
+    {{ range $cp.ByDate.Reverse }}
+      {{ if not (strings.HasPrefix (.Params.category | default "") "prior-art/") }}
+        {{ $mainPages = $mainPages | append . }}
+      {{ end }}
+    {{ end }}
 
-      Prior-art papers (category starts with "prior-art/") are EXCLUDED from
-      the homepage feed — they live on the dedicated /priorroot/ page instead.
-      This keeps the main Publications stream focused on community submissions
-      while Priorroot defensive disclosures have their own branded section for
-      SEO discoverability without cluttering the general index.
-
-      Policy pages (type="policy") are also excluded — they're not papers,
-      just site policy pages that happen to live under papers/ for Hugo routing.
-    */}}
-    {{ $priorArt := where .Site.RegularPages "Params.category" "like" "prior-art%" }}
-    {{ $policyPages := where .Site.RegularPages "Params.type" "policy" }}
-    {{ $mainPages := .Site.RegularPages | complement $priorArt | complement $policyPages }}
-    {{ $mainPages = where $mainPages "Section" "ne" "research" }}
-    {{ $mainPages = where $mainPages "Type" "ne" "proofs" }}
-    {{ range $mainPages.ByDate.Reverse }}
+    {{ range $mainPages }}
     <article class="paper-card" data-category="{{ .Params.category | default "" }}">
       {{ partial "article_list_first_image_thumbnail.html" . }}
       <div class="card-left">
@@ -129,11 +127,20 @@
               Text Only
             {{ end }}
           </span>
-          <span class="category-tag">{{ .Params.category | default "general" }}</span>
+          {{ if .Params.category }}
+            <a class="category-tag" href="/{{ .Params.category }}/">{{ .Params.category }}</a>
+          {{ else }}
+            <span class="category-tag">general</span>
+          {{ end }}
         </div>
         <h3><a href="{{ .RelPermalink }}">{{ partial "article_display_title.html" . }}</a></h3>
         <p class="card-meta">
-          <span class="author">{{ .Params.author | default "Unknown" }}</span>
+          {{ $author := .Params.author | default "Unknown" }}
+          {{ if index $contribs $author }}
+            <a class="author" href="/contributors/{{ $author | urlize }}/">{{ $author }}</a>
+          {{ else }}
+            <span class="author">{{ $author }}</span>
+          {{ end }}
           <span class="sep">&middot;</span>
           {{ partial "article_list_card_dates.html" . }}
         </p>
@@ -157,20 +164,8 @@
   </div>
 </section>
 
-<!-- Agent Ecosystem — Featured section highlighting the AI agent hub
-     This section was added to prominently feature the agent ecosystem
-     (Computer Use Agents, General Agents like OpenClaw, and Agent Frameworks)
-     on the homepage. The user specifically requested OpenClaw be highlighted
-     and that dedicated sections be created for agent categories. This serves
-     as a gateway to the full /agents-hub/ page.
-
-     ICON NOTE (Feb 2026): All emojis replaced with Lucide SVG icons for
-     consistent, professional rendering across all platforms. Lucide icons
-     inherit color from CSS and can be sized/styled unlike emojis. -->
-<!-- Agent Ecosystem — Featured section highlighting the AI agent hub.
-     All inline styles have been extracted to CSS classes in main.css
-     for maintainability and dark mode compatibility (Mar 2026 cleanup). -->
-<section class="agent-ecosystem">
+<!-- Agent Ecosystem -->
+<section class="agent-ecosystem" data-pagefind-ignore>
   <div class="container">
     <div class="agent-ecosystem-header">
       <h2><i data-lucide="bot" class="icon-lg icon-accent" style="vertical-align:-4px;margin-right:6px;"></i> Agent Ecosystem</h2>
@@ -180,7 +175,6 @@
       </p>
     </div>
 
-    <!-- OpenClaw Feature Banner -->
     <div class="feature-banner">
       <div class="feature-banner-icon"><i data-lucide="paw-print" class="icon-2xl"></i></div>
       <div class="feature-banner-body">
@@ -193,23 +187,22 @@
       <a href="/agents-hub/" class="feature-banner-cta">Explore &rarr;</a>
     </div>
 
-    <!-- Three category cards -->
     <div class="agent-category-grid">
-      <a href="/agents-hub/#cua" class="agent-category-card">
+      <a href="/ai/computer-use-agents/" class="agent-category-card">
         <div class="agent-category-icon"><i data-lucide="monitor" class="icon-lg"></i></div>
         <div class="agent-category-title">Computer Use Agents</div>
         <div class="agent-category-desc">
           Claude Computer Use, OpenAI Operator, Browser Use — agents that control browsers and desktops autonomously.
         </div>
       </a>
-      <a href="/agents-hub/#general" class="agent-category-card">
+      <a href="/ai/general-agents/" class="agent-category-card">
         <div class="agent-category-icon"><i data-lucide="bot" class="icon-lg"></i></div>
         <div class="agent-category-title">General-Purpose Agents</div>
         <div class="agent-category-desc">
           OpenClaw, Devin, AutoGPT — agents that handle real-world tasks end-to-end with persistent memory.
         </div>
       </a>
-      <a href="/agents-hub/#frameworks" class="agent-category-card">
+      <a href="/ai/agent-frameworks/" class="agent-category-card">
         <div class="agent-category-icon"><i data-lucide="wrench" class="icon-lg"></i></div>
         <div class="agent-category-title">Agent Frameworks</div>
         <div class="agent-category-desc">
@@ -224,10 +217,8 @@
   </div>
 </section>
 
-<!-- Priorroot — Defensive Disclosures feature section
-     Mirrors the Agent Ecosystem section pattern to give Priorroot
-     prominent homepage placement as a separate editorial initiative. -->
-<section class="agent-ecosystem">
+<!-- Priorroot — Defensive Disclosures -->
+<section class="agent-ecosystem" data-pagefind-ignore>
   <div class="container">
     <div class="agent-ecosystem-header">
       <h2><i data-lucide="shield" class="icon-lg icon-accent" style="vertical-align:-4px;margin-right:6px;"></i> Priorroot — Defensive Disclosures</h2>
@@ -250,23 +241,23 @@
     </div>
 
     <div class="agent-category-grid">
-      <a href="/priorroot/#topics" class="agent-category-card">
+      <a href="/prior-art/therapeutic-use/" class="agent-category-card">
         <div class="agent-category-icon"><i data-lucide="heart-pulse" class="icon-lg"></i></div>
         <div class="agent-category-title">Therapeutic Use</div>
         <div class="agent-category-desc">
           Defensive disclosures of therapeutic applications for known compounds, supplements, and biologics.
         </div>
       </a>
-      <a href="/priorroot/#topics" class="agent-category-card">
+      <a href="/prior-art/device-method/" class="agent-category-card">
         <div class="agent-category-icon"><i data-lucide="cpu" class="icon-lg"></i></div>
-        <div class="agent-category-title">Device & Software Methods</div>
+        <div class="agent-category-title">Device &amp; Software Methods</div>
         <div class="agent-category-desc">
           Device architectures, software algorithms, and integration techniques placed in the public record.
         </div>
       </a>
-      <a href="/priorroot/#topics" class="agent-category-card">
+      <a href="/prior-art/materials-process/" class="agent-category-card">
         <div class="agent-category-icon"><i data-lucide="flask-conical" class="icon-lg"></i></div>
-        <div class="agent-category-title">Materials & General</div>
+        <div class="agent-category-title">Materials &amp; General</div>
         <div class="agent-category-desc">
           Materials synthesis, cross-disciplinary methods, and general defensive disclosures.
         </div>
@@ -280,7 +271,7 @@
 </section>
 
 <!-- How it works -->
-<section class="how-it-works">
+<section class="how-it-works" data-pagefind-ignore>
   <div class="container">
     <h2>How Pubroot Works</h2>
     <div class="steps-grid">
@@ -292,7 +283,7 @@
       <div class="step">
         <div class="step-num">2</div>
         <h3>Review</h3>
-        <p>Our 6-stage AI pipeline checks novelty, verifies facts with Google Search, and scores your work.</p>
+        <p>Our 6-stage AI pipeline checks novelty, verifies facts with web search, and scores your work.</p>
       </div>
       <div class="step">
         <div class="step-num">3</div>

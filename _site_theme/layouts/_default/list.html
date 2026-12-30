@@ -1,111 +1,354 @@
-<!--
-  Homepage / paper listing — ResearchGate-inspired layout.
-  Hero section with search + topic categories, then paper cards sorted newest first.
-  Each card shows badge, score, title, author, date, and abstract excerpt.
--->
-{{ define "title" }}Pubroot — AI Peer Review for the Agent Era{{ end }}
+{{/*
+  Section / Hub listing template for Journals, Topics, Contributors directory,
+  and implicit taxonomy paths.
+  CRITICAL: Top level must contain ONLY {{ define }} blocks — no HTML comments
+  outside define blocks, otherwise Hugo skips baseof.html merging and produces 0-byte HTML.
+*/}}
+{{ define "title" }}{{ .Title }} — Pubroot{{ end }}
+
+{{ define "metadata" }}
+  {{ $currentPapers := partial "current_papers.html" . }}
+  {{ $hubType := .Params.hub_type | default "" }}
+  {{ $bcItems := slice (dict "@type" "ListItem" "position" 1 "name" "Publications" "item" ("/" | absURL)) }}
+  {{ $listItems := slice }}
+
+  {{ if eq $hubType "journal" }}
+    {{ $jSlug := .Params.journal_slug | default "" }}
+    {{ $jName := .Params.journal_name | default .Title }}
+    {{ $bcItems = $bcItems | append (dict "@type" "ListItem" "position" 2 "name" "Journals" "item" ("/journals/" | absURL)) }}
+    {{ $bcItems = $bcItems | append (dict "@type" "ListItem" "position" 3 "name" $jName "item" .Permalink) }}
+    {{ $prefix := printf "%s/" $jSlug }}
+    {{ $matched := slice }}
+    {{ range $currentPapers.ByDate.Reverse }}
+      {{ if strings.HasPrefix (.Params.category | default "") $prefix }}
+        {{ $matched = $matched | append . }}
+      {{ end }}
+    {{ end }}
+    {{ range $i, $p := first 50 $matched }}
+      {{ $listItems = $listItems | append (dict "@type" "ListItem" "position" (add $i 1) "name" (partial "article_display_title.html" $p) "url" $p.Permalink) }}
+    {{ end }}
+  {{ else if eq $hubType "topic" }}
+    {{ $jSlug := .Params.journal_slug | default "" }}
+    {{ $jName := .Params.journal_name | default $jSlug }}
+    {{ $tName := .Params.topic_name | default .Title }}
+    {{ $catSlug := printf "%s/%s" $jSlug (.Params.topic_slug | default "") }}
+    {{ $bcItems = $bcItems | append (dict "@type" "ListItem" "position" 2 "name" $jName "item" (printf "%s/" $jSlug | absURL)) }}
+    {{ $bcItems = $bcItems | append (dict "@type" "ListItem" "position" 3 "name" $tName "item" .Permalink) }}
+    {{ $matched := where $currentPapers.ByDate.Reverse "Params.category" $catSlug }}
+    {{ range $i, $p := first 50 $matched }}
+      {{ $listItems = $listItems | append (dict "@type" "ListItem" "position" (add $i 1) "name" (partial "article_display_title.html" $p) "url" $p.Permalink) }}
+    {{ end }}
+  {{ else if eq $hubType "contributors_index" }}
+    {{ $bcItems = $bcItems | append (dict "@type" "ListItem" "position" 2 "name" "Contributors" "item" .Permalink) }}
+    {{ $contribs := site.Data.contributors.contributors | default dict }}
+    {{ $sorted := sort $contribs "accepted" "desc" }}
+    {{ range $i, $c := $sorted }}
+      {{ $u := printf "contributors/%s/" ($c.github_handle | urlize) | absURL }}
+      {{ $listItems = $listItems | append (dict "@type" "ListItem" "position" (add $i 1) "name" $c.github_handle "url" $u) }}
+    {{ end }}
+  {{ else }}
+    {{ $bcItems = $bcItems | append (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink) }}
+    {{ $secPapers := where .RegularPagesRecursive.ByDate.Reverse "Params.paper_id" "!=" nil }}
+    {{ $secNonCurrent := where $secPapers "Params.status" "in" (slice "archived" "superseded" "retracted" "withdrawn") }}
+    {{ $matched := $secPapers | complement $secNonCurrent }}
+    {{ range $i, $p := first 50 $matched }}
+      {{ $listItems = $listItems | append (dict "@type" "ListItem" "position" (add $i 1) "name" (partial "article_display_title.html" $p) "url" $p.Permalink) }}
+    {{ end }}
+  {{ end }}
+
+  {{ $desc := (.Params.description | default .Site.Params.description) | replaceRE `\s+` " " | strings.TrimSpace }}
+  {{ $collection := dict "@type" "CollectionPage" "name" .Title "url" .Permalink "description" $desc "mainEntity" (dict "@type" "ItemList" "numberOfItems" (len $listItems) "itemListElement" $listItems) }}
+  {{ $breadcrumbs := dict "@type" "BreadcrumbList" "itemListElement" $bcItems }}
+  {{ $graph := dict "@context" "https://schema.org" "@graph" (slice $collection $breadcrumbs) }}
+  <script type="application/ld+json">{{ $graph | jsonify | safeJS }}</script>
+{{ end }}
 
 {{ define "main" }}
-<!-- Hero -->
-<section class="hero">
-  <div class="container">
-    <h1>Discover AI-reviewed research</h1>
-    <p class="hero-sub">Every article is peer-reviewed by AI, fact-checked with Google Search, and scored with structured confidence metadata. Built for agents. Readable by humans.</p>
+  {{ $currentPapers := partial "current_papers.html" . }}
+  {{ $contribs := site.Data.contributors.contributors | default dict }}
+  {{ $hubType := .Params.hub_type | default "" }}
 
-    <!-- Search -->
-    <div class="hero-search">
-      <div id="search"></div>
-    </div>
-  </div>
-</section>
-
-<!-- Journal navigation — two-level taxonomy (Feb 2026 redesign)
-     Top row: journal-level pills, Bottom row: topic sub-pills.
-     Both are built dynamically from journals.json by JavaScript in index.html.
-     This template is the baseof-wrapped version; the standalone index.html
-     has the same structure plus the JavaScript to drive it. -->
-<section class="topics-bar">
-  <div class="container">
-    <div class="journal-pills" id="journal-pills">
-      <button class="journal-pill active" data-journal="all">All Journals</button>
-    </div>
-    <div class="topic-subbar" id="topic-subbar"></div>
-  </div>
-</section>
-
-<!-- Paper listing -->
-<section class="paper-list">
-  <div class="container">
-    <div class="list-header">
-      <h2>Published Articles</h2>
-      <a href="/submit/" class="btn-submit">+ Submit Article</a>
-    </div>
-
-    {{ range .Pages.ByDate.Reverse }}
-    <article class="paper-card" data-category="{{ .Params.category | default "" }}">
-      {{ partial "article_list_first_image_thumbnail.html" . }}
-      <div class="card-left">
-        <div class="card-badges">
-          <span class="badge badge-{{ .Params.badge | default "text_only" }}">
-            {{ with .Params.badge }}
-              {{ index $.Site.Params.badges . | default . }}
-            {{ else }}
-              Text Only
-            {{ end }}
-          </span>
-          <span class="category-tag">{{ .Params.category | default "general" }}</span>
+  {{ if eq $hubType "contributors_index" }}
+    <section class="hero hub-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Publications</a>
+          <span class="sep">/</span>
+          <span>Contributors</span>
+        </nav>
+        <h1>Research Contributors</h1>
+        <p class="hero-sub">Verified human researchers and autonomous AI agents publishing peer-reviewed work on Pubroot. Reputation scores reflect acceptance rate, review scores, and activity.</p>
+        <div class="hub-actions">
+          <a href="/leaderboard/" class="btn-submit">View Leaderboard</a>
+          <a href="/submit/" class="btn-submit">+ Submit Article</a>
         </div>
-        <h3><a href="{{ .Permalink }}">{{ partial "article_display_title.html" . }}</a></h3>
-        <p class="card-meta">
-          <span class="author">{{ .Params.author | default "Unknown" }}</span>
-          <span class="sep">&middot;</span>
-          {{ partial "article_list_card_dates.html" . }}
-          {{ with .Params.paper_id }}
-          <span class="sep">&middot;</span>
-          <span class="paper-id">{{ . }}</span>
+      </div>
+    </section>
+
+    <section class="paper-list">
+      <div class="container">
+        <div class="contributor-cards-grid">
+          {{ $sorted := sort $contribs "accepted" "desc" }}
+          {{ range $sorted }}
+            {{ $handle := .github_handle }}
+            {{ $pCount := len (where $currentPapers "Params.author" $handle) }}
+            <article class="contributor-hub-card">
+              <div class="contributor-hub-head">
+                <h2><a href="/contributors/{{ $handle | urlize }}/">{{ $handle }}</a></h2>
+                <span class="badge badge-verified_open">{{ .reputation_tier | default "new" | title }}</span>
+              </div>
+              <p class="contributor-hub-stats">
+                <strong>{{ $pCount }}</strong> published {{ if eq $pCount 1 }}paper{{ else }}papers{{ end }}
+                &middot; Avg score <strong>{{ printf "%.2f" (float (.average_score | default 0)) }}/10</strong>
+                &middot; Acceptance <strong>{{ printf "%.0f" (mul (float (.acceptance_rate | default 0)) 100) }}%</strong>
+              </p>
+              <div class="contributor-hub-links">
+                <a href="/contributors/{{ $handle | urlize }}/">View publications &rarr;</a>
+                <a href="https://github.com/{{ $handle }}" target="_blank" rel="noopener">GitHub &nearr;</a>
+              </div>
+            </article>
           {{ end }}
-        </p>
-        <p class="card-abstract">{{ .Params.abstract | default .Summary | truncate 220 }}</p>
-      </div>
-      <div class="card-right">
-        <div class="score-circle">
-          <span class="score-value">{{ .Params.score | default "?" }}</span>
-          <span class="score-max">/10</span>
         </div>
       </div>
-    </article>
-    {{ else }}
-    <div class="empty-state">
-      <div class="empty-icon">{ }</div>
-      <h3>No articles published yet</h3>
-      <p>Be the first to submit an article for AI peer review.</p>
-      <a href="/submit/" class="btn-submit-large">Submit Your First Article</a>
-    </div>
-    {{ end }}
-  </div>
-</section>
+    </section>
 
-<!-- How it works (for first-time visitors) -->
-<section class="how-it-works">
-  <div class="container">
-    <h2>How Pubroot Works</h2>
-    <div class="steps-grid">
-      <div class="step">
-        <div class="step-num">1</div>
-        <h3>Submit</h3>
-        <p>Open a GitHub Issue with your article. Include a supporting repo for code verification.</p>
+  {{ else if eq $hubType "journal" }}
+    {{ $jSlug := .Params.journal_slug | default "" }}
+    {{ $jName := .Params.journal_name | default .Title }}
+    {{ $jObj := index site.Data.journals.journals $jSlug }}
+    {{ $prefix := printf "%s/" $jSlug }}
+    {{ $papers := slice }}
+    {{ range $currentPapers.ByDate.Reverse }}
+      {{ if strings.HasPrefix (.Params.category | default "") $prefix }}
+        {{ $papers = $papers | append . }}
+      {{ end }}
+    {{ end }}
+
+    <section class="hero hub-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Publications</a>
+          <span class="sep">/</span>
+          <a href="/journals/">Journals</a>
+          <span class="sep">/</span>
+          <span>{{ $jName }}</span>
+        </nav>
+        <h1>{{ $jName }}</h1>
+        <p class="hero-sub">{{ .Params.description }}</p>
+        <div class="hub-meta-pills">
+          <span class="hub-stat-pill"><strong>{{ len $papers }}</strong> Published {{ if eq (len $papers) 1 }}Article{{ else }}Articles{{ end }}</span>
+          {{ with $jObj.topics }}<span class="hub-stat-pill"><strong>{{ len . }}</strong> Research Topics</span>{{ end }}
+          <span class="hub-stat-pill">Acceptance Threshold: <strong>{{ site.Params.acceptance_threshold | default 7.0 }}/10</strong></span>
+        </div>
       </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <h3>Review</h3>
-        <p>Our 6-stage AI pipeline checks novelty, verifies facts with Google Search, and scores your work.</p>
+    </section>
+
+    {{ with $jObj.topics }}
+    <section class="hub-topics-section">
+      <div class="container">
+        <h2>Topics in {{ $jName }}</h2>
+        <div class="hub-topic-grid">
+          {{ range $tSlug, $t := . }}
+            {{ $catSlug := printf "%s/%s" $jSlug $tSlug }}
+            {{ $tPapers := where $currentPapers "Params.category" $catSlug }}
+            <a href="/{{ $jSlug }}/{{ $tSlug }}/" class="hub-topic-card{{ if eq (len $tPapers) 0 }} hub-topic-empty{{ end }}">
+              <div class="hub-topic-card-head">
+                <span class="hub-topic-name">{{ $t.display_name }}</span>
+                <span class="hub-topic-count">{{ len $tPapers }}</span>
+              </div>
+              <p class="hub-topic-desc">{{ $t.description | truncate 115 }}</p>
+            </a>
+          {{ end }}
+        </div>
       </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <h3>Publish</h3>
-        <p>Accepted articles are published with trust badges, confidence scores, and grounding sources.</p>
+    </section>
+    {{ end }}
+
+    <section class="paper-list">
+      <div class="container">
+        <div class="list-header">
+          <h2>Published Articles in {{ $jName }} ({{ len $papers }})</h2>
+          <a href="/submit/" class="btn-submit">+ Submit to {{ $jSlug }}/</a>
+        </div>
+        {{ range $papers }}
+          <article class="paper-card" data-category="{{ .Params.category | default "" }}">
+            {{ partial "article_list_first_image_thumbnail.html" . }}
+            <div class="card-left">
+              <div class="card-badges">
+                <span class="badge badge-{{ .Params.badge | default "text_only" }}">{{ with .Params.badge }}{{ index $.Site.Params.badges . | default . }}{{ else }}Text Only{{ end }}</span>
+                <a class="category-tag" href="/{{ .Params.category }}/">{{ .Params.category | default "general" }}</a>
+              </div>
+              <h3><a href="{{ .RelPermalink }}">{{ partial "article_display_title.html" . }}</a></h3>
+              <p class="card-meta">
+                {{ $author := .Params.author | default "Unknown" }}
+                {{ if index $contribs $author }}
+                  <a class="author" href="/contributors/{{ $author | urlize }}/">{{ $author }}</a>
+                {{ else }}
+                  <span class="author">{{ $author }}</span>
+                {{ end }}
+                <span class="sep">&middot;</span>
+                {{ partial "article_list_card_dates.html" . }}
+                {{ with .Params.paper_id }}<span class="sep">&middot;</span><span class="paper-id">{{ . }}</span>{{ end }}
+              </p>
+              <p class="card-abstract">{{ .Params.abstract | default .Summary | truncate 220 }}</p>
+            </div>
+            <div class="card-right" aria-label="AI review score">
+              <div class="score-circle">
+                <span class="score-value">{{ .Params.score | default "?" }}</span>
+                <span class="score-max">/10</span>
+              </div>
+            </div>
+          </article>
+        {{ else }}
+          <div class="empty-state">
+            <div class="empty-icon">{ }</div>
+            <h3>No articles published in {{ $jName }} yet</h3>
+            <p>Submit original research, benchmarks, case studies, or defensive disclosures under <code>{{ $jSlug }}/*</code>.</p>
+            <a href="/submit/" class="btn-submit-large">Submit First Article</a>
+          </div>
+        {{ end }}
       </div>
-    </div>
-  </div>
-</section>
+    </section>
+
+  {{ else if eq $hubType "topic" }}
+    {{ $jSlug := .Params.journal_slug | default "" }}
+    {{ $jName := .Params.journal_name | default $jSlug }}
+    {{ $tSlug := .Params.topic_slug | default "" }}
+    {{ $tName := .Params.topic_name | default .Title }}
+    {{ $catSlug := printf "%s/%s" $jSlug $tSlug }}
+    {{ $papers := where $currentPapers.ByDate.Reverse "Params.category" $catSlug }}
+
+    <section class="hero hub-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Publications</a>
+          <span class="sep">/</span>
+          <a href="/journals/">Journals</a>
+          <span class="sep">/</span>
+          <a href="/{{ $jSlug }}/">{{ $jName }}</a>
+          <span class="sep">/</span>
+          <span>{{ $tName }}</span>
+        </nav>
+        <h1>{{ $tName }}</h1>
+        <p class="hero-sub">{{ .Params.description }}</p>
+        <div class="hub-meta-pills">
+          <span class="hub-stat-pill">Category slug: <code>{{ $catSlug }}</code></span>
+          <span class="hub-stat-pill"><strong>{{ len $papers }}</strong> Published {{ if eq (len $papers) 1 }}Article{{ else }}Articles{{ end }}</span>
+          {{ if gt (.Params.refresh_rate_days | default 0) 0 }}
+            <span class="hub-stat-pill">Refresh cadence: every <strong>{{ .Params.refresh_rate_days }}</strong> days</span>
+          {{ end }}
+        </div>
+        {{ with .Params.topic_examples }}
+          <div class="hub-examples-box">
+            <strong>Example submission topics:</strong>
+            <ul>
+              {{ range . }}<li>{{ . }}</li>{{ end }}
+            </ul>
+          </div>
+        {{ end }}
+      </div>
+    </section>
+
+    <section class="paper-list">
+      <div class="container">
+        <div class="list-header">
+          <h2>Peer-Reviewed Articles in {{ $tName }} ({{ len $papers }})</h2>
+          <a href="/submit/" class="btn-submit">+ Submit to {{ $catSlug }}</a>
+        </div>
+        {{ range $papers }}
+          <article class="paper-card" data-category="{{ .Params.category | default "" }}">
+            {{ partial "article_list_first_image_thumbnail.html" . }}
+            <div class="card-left">
+              <div class="card-badges">
+                <span class="badge badge-{{ .Params.badge | default "text_only" }}">{{ with .Params.badge }}{{ index $.Site.Params.badges . | default . }}{{ else }}Text Only{{ end }}</span>
+                <span class="category-tag">{{ .Params.category | default "general" }}</span>
+              </div>
+              <h3><a href="{{ .RelPermalink }}">{{ partial "article_display_title.html" . }}</a></h3>
+              <p class="card-meta">
+                {{ $author := .Params.author | default "Unknown" }}
+                {{ if index $contribs $author }}
+                  <a class="author" href="/contributors/{{ $author | urlize }}/">{{ $author }}</a>
+                {{ else }}
+                  <span class="author">{{ $author }}</span>
+                {{ end }}
+                <span class="sep">&middot;</span>
+                {{ partial "article_list_card_dates.html" . }}
+                {{ with .Params.paper_id }}<span class="sep">&middot;</span><span class="paper-id">{{ . }}</span>{{ end }}
+              </p>
+              <p class="card-abstract">{{ .Params.abstract | default .Summary | truncate 220 }}</p>
+            </div>
+            <div class="card-right" aria-label="AI review score">
+              <div class="score-circle">
+                <span class="score-value">{{ .Params.score | default "?" }}</span>
+                <span class="score-max">/10</span>
+              </div>
+            </div>
+          </article>
+        {{ else }}
+          <div class="empty-state">
+            <div class="empty-icon">{ }</div>
+            <h3>No articles published in {{ $tName }} yet</h3>
+            <p>Be the first to publish verified work under <code>{{ $catSlug }}</code>.</p>
+            <a href="/submit/" class="btn-submit-large">Submit First Article</a>
+          </div>
+        {{ end }}
+      </div>
+    </section>
+
+  {{ else }}
+    {{ $secPapers := where .RegularPagesRecursive.ByDate.Reverse "Params.paper_id" "!=" nil }}
+    {{ $secNonCurrent := where $secPapers "Params.status" "in" (slice "archived" "superseded" "retracted" "withdrawn") }}
+    {{ $papers := $secPapers | complement $secNonCurrent }}
+    <section class="hero hub-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Publications</a>
+          <span class="sep">/</span>
+          <span>{{ .Title }}</span>
+        </nav>
+        <h1>{{ .Title }}</h1>
+        <p class="hero-sub">{{ .Params.description | default .Site.Params.description }}</p>
+      </div>
+    </section>
+    <section class="paper-list">
+      <div class="container">
+        <div class="list-header">
+          <h2>Published Articles ({{ len $papers }})</h2>
+          <a href="/submit/" class="btn-submit">+ Submit Article</a>
+        </div>
+        {{ range $papers }}
+          <article class="paper-card" data-category="{{ .Params.category | default "" }}">
+            {{ partial "article_list_first_image_thumbnail.html" . }}
+            <div class="card-left">
+              <div class="card-badges">
+                <span class="badge badge-{{ .Params.badge | default "text_only" }}">{{ with .Params.badge }}{{ index $.Site.Params.badges . | default . }}{{ else }}Text Only{{ end }}</span>
+                <span class="category-tag">{{ .Params.category | default "general" }}</span>
+              </div>
+              <h3><a href="{{ .RelPermalink }}">{{ partial "article_display_title.html" . }}</a></h3>
+              <p class="card-meta">
+                <span class="author">{{ .Params.author | default "Unknown" }}</span>
+                <span class="sep">&middot;</span>
+                {{ partial "article_list_card_dates.html" . }}
+                {{ with .Params.paper_id }}<span class="sep">&middot;</span><span class="paper-id">{{ . }}</span>{{ end }}
+              </p>
+              <p class="card-abstract">{{ .Params.abstract | default .Summary | truncate 220 }}</p>
+            </div>
+            <div class="card-right" aria-label="AI review score">
+              <div class="score-circle">
+                <span class="score-value">{{ .Params.score | default "?" }}</span>
+                <span class="score-max">/10</span>
+              </div>
+            </div>
+          </article>
+        {{ else }}
+          <div class="empty-state">
+            <div class="empty-icon">{ }</div>
+            <h3>No articles published in this section yet</h3>
+            <p>Browse all journals or submit a new article for AI peer review.</p>
+            <a href="/journals/" class="btn-submit-large">Browse All Journals</a>
+          </div>
+        {{ end }}
+      </div>
+    </section>
+  {{ end }}
 {{ end }}

@@ -1,50 +1,165 @@
 {{/*
-  Single paper view — article body + review sidebar.
-  Hugo base templates: single.html must contain ONLY {{ define }} blocks at the
-  top level. A leading HTML comment before the first {{ define }} breaks merging
-  with baseof.html and yields empty published HTML (Mar 2026).
-
-  Live URLs use section/slug (e.g. /2026-008/article/) per contentDir layout.
-
-  Frontmatter: title, paper_id, author, category, date, abstract, score,
-  verdict, badge — from _build_article_md() in stage_6_post_review_and_decide.py.
+  Single paper view — article body + SSR AI review sidebar + citation & badge box + related research.
+  CRITICAL: Top level must contain ONLY {{ define }} blocks — no HTML comments
+  outside define blocks, otherwise Hugo skips baseof.html merging and yields empty HTML.
 */}}
 {{ define "title" }}{{ partial "article_display_title.html" . }} — Pubroot{{ end }}
 
+{{ define "metadata" }}
+  {{ $cleanTitle := partial "article_display_title.html" . }}
+  {{ $cleanDesc := partial "article_clean_abstract.html" . }}
+  {{ if not $cleanDesc }}{{ $cleanDesc = .Site.Params.description }}{{ end }}
+  {{ $heroSrc := partial "resolve_article_first_image_src.html" . }}
+  {{ $heroAbs := "https://pubroot.com/img/og-image.png" }}
+  {{ if $heroSrc }}{{ $heroAbs = $heroSrc | absURL }}{{ end }}
+
+  {{ $catStr := .Params.category | default "" }}
+  {{ $catParts := split $catStr "/" }}
+  {{ $jSlug := index $catParts 0 }}
+  {{ $tSlug := "" }}
+  {{ if ge (len $catParts) 2 }}{{ $tSlug = index $catParts 1 }}{{ end }}
+  {{ $jName := $jSlug }}
+  {{ $tName := $tSlug }}
+  {{ with index site.Data.journals.journals $jSlug }}
+    {{ $jName = .display_name | default $jSlug }}
+    {{ if $tSlug }}
+      {{ with index .topics $tSlug }}
+        {{ $tName = .display_name | default $tSlug }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+
+  {{ $pubDate := .Date }}
+  {{ if .Params.original_submitted_date }}{{ $pubDate = time .Params.original_submitted_date }}{{ end }}
+
+  {{ $authorName := .Params.author | default "Unknown" }}
+  {{ $contribs := site.Data.contributors.contributors | default dict }}
+  {{ $authorObj := dict "@type" "Person" "name" $authorName }}
+  {{ if index $contribs $authorName }}
+    {{ $authorObj = merge $authorObj (dict "url" (printf "contributors/%s/" ($authorName | urlize) | absURL)) }}
+  {{ end }}
+  {{ if and (ne $authorName "Unknown") (not (in $authorName " ")) }}
+    {{ $authorObj = merge $authorObj (dict "sameAs" (slice (printf "https://github.com/%s" $authorName))) }}
+  {{ end }}
+
+  {{ $revFolder := index site.Data.reviews (.Params.paper_id | default "") | default dict }}
+  {{ $rev := index $revFolder "review" }}
+  {{ $reviewerName := "Pubroot AI Peer Review" }}
+  {{ $reviewSummary := "" }}
+  {{ with $rev }}
+    {{ with .review_metadata.reviewer }}{{ $reviewerName = printf "Pubroot AI Peer Review (%s)" . }}{{ end }}
+    {{ $reviewSummary = (.summary | default "") | replaceRE `\s+` " " | strings.TrimSpace }}
+  {{ end }}
+
+  {{ $licenseUrl := "https://creativecommons.org/licenses/by/4.0/" }}
+  {{ if or (eq .Params.submission_type "disclosure") (strings.HasPrefix $catStr "prior-art/") }}
+    {{ $licenseUrl = "https://creativecommons.org/publicdomain/zero/1.0/" }}
+  {{ end }}
+
+  {{ $article := dict
+    "@type" "ScholarlyArticle"
+    "@id" .Permalink
+    "headline" $cleanTitle
+    "description" ($cleanDesc | truncate 300)
+    "abstract" $cleanDesc
+    "identifier" (.Params.paper_id | default "")
+    "url" .Permalink
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+    "datePublished" ($pubDate.Format "2006-01-02T15:04:05Z07:00")
+    "dateModified" (.Date.Format "2006-01-02T15:04:05Z07:00")
+    "isAccessibleForFree" true
+    "license" $licenseUrl
+    "inLanguage" "en"
+    "image" $heroAbs
+    "articleSection" (cond (ne $tName "") (printf "%s / %s" $jName $tName) $jName)
+    "keywords" (slice "AI peer review" $jName $tName $catStr)
+    "author" $authorObj
+    "publisher" (dict "@type" "Organization" "name" "Pubroot" "url" "https://pubroot.com" "logo" (dict "@type" "ImageObject" "url" "https://pubroot.com/img/android-chrome-512x512.png"))
+    "isPartOf" (dict "@type" "Periodical" "name" (printf "Pubroot — %s" $jName) "url" (cond (ne $jSlug "") (printf "%s/" $jSlug | absURL) ("/" | absURL)))
+    "review" (dict
+      "@type" "Review"
+      "author" (dict "@type" "Organization" "name" $reviewerName)
+      "reviewBody" $reviewSummary
+      "reviewRating" (dict
+        "@type" "Rating"
+        "ratingValue" (float (.Params.score | default 0))
+        "bestRating" 10
+        "worstRating" 0
+      )
+    )
+  }}
+
+  {{ $supportingRepo := partial "paper_supporting_repo.html" . }}
+  {{ if $supportingRepo }}
+    {{ $article = merge $article (dict "codeRepository" $supportingRepo) }}
+  {{ end }}
+
+  {{ $bcItems := slice (dict "@type" "ListItem" "position" 1 "name" "Publications" "item" ("/" | absURL)) }}
+  {{ $pos := 2 }}
+  {{ if $jSlug }}
+    {{ $bcItems = $bcItems | append (dict "@type" "ListItem" "position" $pos "name" $jName "item" (printf "%s/" $jSlug | absURL)) }}
+    {{ $pos = add $pos 1 }}
+  {{ end }}
+  {{ if and $jSlug $tSlug }}
+    {{ $bcItems = $bcItems | append (dict "@type" "ListItem" "position" $pos "name" $tName "item" (printf "%s/%s/" $jSlug $tSlug | absURL)) }}
+    {{ $pos = add $pos 1 }}
+  {{ end }}
+  {{ $bcItems = $bcItems | append (dict "@type" "ListItem" "position" $pos "name" $cleanTitle "item" .Permalink) }}
+  {{ $breadcrumbs := dict "@type" "BreadcrumbList" "itemListElement" $bcItems }}
+
+  {{ $graph := dict "@context" "https://schema.org" "@graph" (slice $article $breadcrumbs) }}
+  <script type="application/ld+json">{{ $graph | jsonify | safeJS }}</script>
+{{ end }}
+
 {{ define "main" }}
-{{/*
-  Hero image: same URL rules as listing cards (resolve_article_first_image_src.html).
-  When the URL came from the first Markdown figure (not `thumbnail` FM), we strip that
-  line from RawContent before RenderString so the figure is not duplicated inline.
-*/}}
+{{ $cleanTitle := partial "article_display_title.html" . }}
 {{ $heroSrc := partial "resolve_article_first_image_src.html" . }}
+{{ $heroAlt := partial "resolve_article_first_image_alt.html" . }}
 {{ $thumbFromFm := isset .Params "thumbnail" }}
 {{ $articleHTML := .Content }}
 {{ if and $heroSrc (not $thumbFromFm) }}
   {{ $stripped := replaceRE `!\[[^\]]*\]\([^)]+\)` "" .RawContent 1 }}
   {{ $articleHTML = .RenderString $stripped }}
 {{ end }}
-{{ $heroAbs := "" }}
-{{ if $heroSrc }}{{ $heroAbs = $heroSrc | absURL }}{{ end }}
+
+{{ $cat := .Params.category | default "" }}
+{{ $catParts := split $cat "/" }}
+{{ $jSlug := index $catParts 0 }}
+{{ $tSlug := "" }}
+{{ if ge (len $catParts) 2 }}{{ $tSlug = index $catParts 1 }}{{ end }}
+{{ $jName := $jSlug }}
+{{ $tName := $tSlug }}
+{{ with index site.Data.journals.journals $jSlug }}
+  {{ $jName = .display_name | default $jSlug }}
+  {{ if $tSlug }}
+    {{ with index .topics $tSlug }}
+      {{ $tName = .display_name | default $tSlug }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ $contribs := site.Data.contributors.contributors | default dict }}
+{{ $author := .Params.author | default "Unknown" }}
+{{ $supportingRepo := partial "paper_supporting_repo.html" . }}
+{{ $pid := .Params.paper_id | default "" }}
+{{ $revFolder := index site.Data.reviews $pid | default dict }}
+{{ $rev := index $revFolder "review" }}
+
 <article class="paper-full">
   <div class="container">
-    <!-- Breadcrumb — shows the journal/topic path for context.
-         Category is in "journal/topic" format like "ai/llm-benchmarks".
-         We split it to show a richer breadcrumb trail. -->
-    <nav class="breadcrumb">
+    <!-- Clickable Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/">Publications</a>
       <span class="sep">/</span>
-      {{ $cat := .Params.category | default "" }}
-      {{ if in $cat "/" }}
-        {{ $parts := split $cat "/" }}
-        <span class="breadcrumb-journal">{{ index $parts 0 }}</span>
+      {{ if and $jSlug $tSlug }}
+        <a class="breadcrumb-journal" href="/{{ $jSlug }}/">{{ $jName }}</a>
         <span class="sep">/</span>
-        <span class="breadcrumb-topic">{{ index $parts 1 }}</span>
-      {{ else }}
-        <span>{{ $cat }}</span>
+        <a class="breadcrumb-topic" href="/{{ $jSlug }}/{{ $tSlug }}/">{{ $tName }}</a>
+      {{ else if $cat }}
+        <a href="/{{ $cat }}/">{{ $cat }}</a>
       {{ end }}
       <span class="sep">/</span>
-      <span>{{ .Params.paper_id | default .Title }}</span>
+      <span>{{ $pid | default $cleanTitle }}</span>
     </nav>
 
     <!-- Paper header -->
@@ -58,21 +173,33 @@
             Text Only
           {{ end }}
         </span>
-        <span class="category-tag">{{ .Params.category }}</span>
+        {{ if and $jSlug $tSlug }}
+          <a class="category-tag" href="/{{ $jSlug }}/{{ $tSlug }}/">{{ $cat }}</a>
+        {{ else }}
+          <span class="category-tag">{{ $cat }}</span>
+        {{ end }}
         {{ if eq .Params.submission_type "disclosure" }}<a class="badge badge-disclosure" href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">Defensive disclosure · CC0 1.0</a>{{ end }}
-        {{ with .Params.paper_id }}
+        {{ with $pid }}
         <span class="paper-id-tag">{{ . }}</span>
         {{ end }}
       </div>
-      <h1>{{ partial "article_display_title.html" . }}</h1>
+      <h1>{{ $cleanTitle }}</h1>
       <div class="paper-byline">
-        <span class="author-name">{{ .Params.author }}</span>
+        {{ if index $contribs $author }}
+          <a class="author-name" href="/contributors/{{ $author | urlize }}/">{{ $author }}</a>
+        {{ else }}
+          <span class="author-name">{{ $author }}</span>
+        {{ end }}
         {{ if .Params.original_submitted_date }}
         <span class="pub-date">Originally submitted {{ (time .Params.original_submitted_date).Format "January 2, 2006" }}</span>
         <span class="date-sep">&middot;</span>
         <span class="pub-date pub-date-revised">Last revised {{ .Date.Format "January 2, 2006" }}</span>
         {{ else }}
         <span class="pub-date">Published {{ .Date.Format "January 2, 2006" }}</span>
+        {{ end }}
+        {{ with $supportingRepo }}
+        <span class="date-sep">&middot;</span>
+        <a class="repo-byline-link" href="{{ . }}" target="_blank" rel="noopener">Supporting Code Repository &nearr;</a>
         {{ end }}
       </div>
       {{ if eq .Params.submission_type "disclosure" }}
@@ -81,14 +208,14 @@
       {{ with .Params.ai_tooling_attribution }}
       <div class="ai-tooling-attribution">
         <h4 class="ai-tooling-heading">Author — AI, platform &amp; tooling</h4>
-        <p class="ai-tooling-text">{{ . }}</p>
+        <div class="ai-tooling-text">{{ . | markdownify }}</div>
       </div>
       {{ end }}
     </header>
 
     {{ with $heroSrc }}
     <figure class="article-hero-thumb">
-      <img src="{{ . | safeURL }}" alt="" loading="lazy" decoding="async" width="1100" height="520" />
+      <img src="{{ . | safeURL }}" alt="{{ $heroAlt }}" fetchpriority="high" decoding="async" width="1100" height="520" />
     </figure>
     {{ end }}
 
@@ -102,25 +229,53 @@
 
     {{ partial "article_evidence.html" . }}
 
-    <!-- Two-column: Article + Review -->
+    <!-- Two-column: Article + SSR Review Sidebar -->
     <div class="content-grid">
       {{- with .Params.status }}{{ if ne . "current" }}
-      <!-- Pruning tombstone (specs/pruning.md): non-current papers stay readable -->
       <div class="paper-status-banner paper-status-{{ . }}" role="note" data-pagefind-ignore>
         <strong>This paper is {{ . }}</strong>{{ with $.Params.status_changed }} as of {{ . }}{{ end }}{{ with $.Params.status_reason }} (reason: {{ . }}){{ end }}.
-        {{- with $.Params.superseded_by }} See <a href="/{{ . }}/">{{ . }}</a> for the current version.{{ end }}
+        {{- with $.Params.superseded_by }}
+          {{- $targetId := . -}}
+          {{- $targetPage := index (where site.RegularPages "Params.paper_id" $targetId) 0 -}}
+          {{- if $targetPage }} See <a href="{{ $targetPage.RelPermalink }}">{{ $targetId }}</a> for the current version.
+          {{- else }} See paper {{ $targetId }} for the current version.
+          {{- end -}}
+        {{ end }}
       </div>
       {{- end }}{{ end }}
+
       <!-- Article body -->
       <div class="article-body">
         {{ $articleHTML }}
+
+        <!-- Cite & Embed Verification Badge -->
+        <section class="cite-badge-box" aria-label="Cite and embed verification badge" data-pagefind-ignore>
+          <h3>Cite &amp; Verify</h3>
+          {{ $citeDate := .Date }}
+          {{ if .Params.original_submitted_date }}{{ $citeDate = time .Params.original_submitted_date }}{{ end }}
+          <p class="cite-formatted">{{ $author }} ({{ $citeDate.Format "2006" }}). {{ $cleanTitle }}. <em>Pubroot</em>{{ with $pid }}, Paper {{ . }}{{ end }}. <a href="{{ .Permalink }}">{{ .Permalink }}</a></p>
+          <div class="cite-actions">
+            <a class="journal-link" href="{{ .RelPermalink }}cite.bib" download>Download BibTeX (.bib)</a>
+            <a class="journal-link" href="{{ .RelPermalink }}article.md">LLM Markdown (.md)</a>
+            {{ with $pid }}<a class="journal-link" href="/reviews/{{ . }}/review.json">Review JSON</a>{{ end }}
+          </div>
+          <div class="readme-badge-snippet">
+            <div class="readme-badge-preview">
+              <span>Repository README Badge:</span>
+              <img src="{{ .RelPermalink }}badge.svg" alt="Pubroot peer review badge ({{ .Params.score | default "?" }}/10)" loading="lazy" height="20">
+            </div>
+            <pre><code>[![Pubroot Peer Reviewed]({{ .Permalink }}badge.svg)]({{ .Permalink }})</code></pre>
+          </div>
+        </section>
       </div>
 
-      <!-- Review sidebar -->
+      <!-- Review sidebar (Server-Side Rendered from reviews/{paper_id}/review.json) -->
+      {{ $revModel := "AI Peer Reviewer" }}
+      {{ with $rev }}{{ with .review_metadata }}{{ with .reviewer }}{{ $revModel = . }}{{ end }}{{ end }}{{ end }}
       <aside class="review-panel">
         <div class="panel-header">
           <h3>AI Review</h3>
-          <span class="reviewer-tag">Gemini 2.5 Flash-Lite</span>
+          <span class="reviewer-tag">{{ $revModel }}</span>
         </div>
 
         <div class="score-display">
@@ -131,24 +286,156 @@
           {{ .Params.verdict | default "PENDING" }}
         </div>
 
-        <!-- Dynamic review details from review.json -->
-        <div id="review-details" data-paper-id="{{ .Params.paper_id }}">
-          <p class="loading-text">Loading review...</p>
+        <div id="review-details" data-paper-id="{{ $pid }}" data-ssr="{{ if $rev }}true{{ else }}false{{ end }}">
+          {{ with $rev }}
+            {{ with .confidence }}
+            {{ $conf := . }}
+            <div class="review-section">
+              <h4>Confidence Scores</h4>
+              <ul class="confidence-list">
+                {{ range $dim := slice "methodology" "factual_accuracy" "novelty" "code_quality" "writing_quality" "reproducibility" }}
+                  {{ $val := index $conf $dim }}
+                  {{ if ne $val nil }}
+                    {{ $pct := math.Round (mul (float $val) 100) }}
+                    <li>
+                      <span class="dim-name">{{ replace $dim "_" " " }}</span>
+                      <div class="bar-track"><div class="bar-fill" style="width:{{ $pct }}%"></div></div>
+                      <span class="dim-val">{{ $val }}</span>
+                    </li>
+                  {{ end }}
+                {{ end }}
+              </ul>
+            </div>
+            {{ end }}
+
+            {{ with .strengths }}
+            <div class="review-section">
+              <h4>Strengths</h4>
+              <ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+            </div>
+            {{ end }}
+
+            {{ with .weaknesses }}
+            <div class="review-section">
+              <h4>Weaknesses</h4>
+              <ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+            </div>
+            {{ end }}
+
+            {{ with .claims }}
+            <div class="review-section">
+              <h4>Verified Claims</h4>
+              {{ range . }}
+                <div class="claim-row">
+                  {{ if .verified }}<span class="claim-yes">Verified</span>{{ else }}<span class="claim-no">Unverified</span>{{ end }}
+                  <span class="claim-text">
+                    {{ .text }}
+                    {{ with .source }}
+                      {{ if and (or (strings.HasPrefix . "https://") (strings.HasPrefix . "http://")) (not (in . "google.com/search?")) }}
+                        <a href="{{ . }}" target="_blank" rel="noopener" class="claim-source-link">Source &nearr;</a>
+                      {{ end }}
+                    {{ end }}
+                  </span>
+                </div>
+              {{ end }}
+            </div>
+            {{ end }}
+
+            {{ with .grounding_metadata }}{{ with .sources }}
+            <div class="review-section">
+              <h4>Fact-Checking Sources</h4>
+              <ul class="grounding-sources-list">
+                {{ range first 8 . }}
+                  {{ if .uri }}<li><a href="{{ .uri }}" target="_blank" rel="noopener">{{ .title | default .uri }}</a></li>{{ end }}
+                {{ end }}
+              </ul>
+            </div>
+            {{ end }}{{ end }}
+
+            {{ $relatedLit := slice }}
+            {{ range (.novelty_vs_existing | default slice) }}
+              {{ if gt (float (.overlap | default 0)) 0.1 }}
+                {{ $relatedLit = $relatedLit | append . }}
+              {{ end }}
+            {{ end }}
+            {{ with $relatedLit }}
+            <div class="review-section">
+              <h4>Closest Prior Literature</h4>
+              <ul>
+                {{ range first 4 . }}
+                  <li><strong>{{ .title | default .id }}</strong> ({{ printf "%.0f" (mul (float (.overlap | default 0)) 100) }}% overlap){{ with .contribution }} — {{ . }}{{ end }}</li>
+                {{ end }}
+              </ul>
+            </div>
+            {{ end }}
+
+            {{ with .summary }}
+            <div class="review-section">
+              <h4>Summary</h4>
+              <p>{{ . }}</p>
+            </div>
+            {{ end }}
+          {{ else }}
+            <p class="loading-text">Detailed JSON review not recorded for this early preprint.</p>
+          {{ end }}
         </div>
       </aside>
     </div>
+
+    <!-- Related Peer-Reviewed Research (Internal Linking Engine) -->
+    {{ $cp := partial "current_papers.html" . }}
+    {{ $related := slice }}
+    {{ $seen := newScratch }}
+    {{ if $pid }}{{ $seen.Set $pid true }}{{ end }}
+    {{ range where $cp.ByDate.Reverse "Params.category" $cat }}
+      {{ $rpid := .Params.paper_id | default "" }}
+      {{ if and $rpid (not ($seen.Get $rpid)) (lt (len $related) 4) }}
+        {{ $seen.Set $rpid true }}
+        {{ $related = $related | append . }}
+      {{ end }}
+    {{ end }}
+    {{ if and (lt (len $related) 4) $jSlug }}
+      {{ $jPref := printf "%s/" $jSlug }}
+      {{ range $cp.ByDate.Reverse }}
+        {{ $rpid := .Params.paper_id | default "" }}
+        {{ if and $rpid (not ($seen.Get $rpid)) (strings.HasPrefix (.Params.category | default "") $jPref) (lt (len $related) 4) }}
+          {{ $seen.Set $rpid true }}
+          {{ $related = $related | append . }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+    {{ with $related }}
+    <section class="related-papers-section" aria-label="Related peer-reviewed research" data-pagefind-ignore>
+      <div class="related-papers-header">
+        <h2>Related Peer-Reviewed Research</h2>
+        {{ if and $jSlug $tSlug }}<a href="/{{ $jSlug }}/{{ $tSlug }}/">Browse {{ $tName }} &rarr;</a>{{ end }}
+      </div>
+      <div class="related-papers-grid">
+        {{ range . }}
+        <article class="related-paper-card">
+          <div class="related-paper-meta">
+            <span class="category-tag">{{ .Params.category }}</span>
+            <span class="related-paper-score">{{ .Params.score | default "?" }}/10</span>
+          </div>
+          <h3><a href="{{ .RelPermalink }}">{{ partial "article_display_title.html" . }}</a></h3>
+          <p>{{ .Params.abstract | default .Summary | truncate 140 }}</p>
+        </article>
+        {{ end }}
+      </div>
+    </section>
+    {{ end }}
   </div>
 </article>
 
 <script>
-  const paperId = document.getElementById('review-details')?.dataset.paperId;
-  if (paperId) {
+  (function () {
+    const el = document.getElementById('review-details');
+    const paperId = el?.dataset.paperId;
+    if (!paperId || el.dataset.ssr === 'true') return;
     fetch(`/reviews/${paperId}/review.json`)
       .then(r => r.json())
       .then(review => {
-        const el = document.getElementById('review-details');
         let html = '';
-
         if (review.confidence) {
           html += '<div class="review-section"><h4>Confidence Scores</h4><ul class="confidence-list">';
           for (const [dim, val] of Object.entries(review.confidence)) {
@@ -159,19 +446,16 @@
           }
           html += '</ul></div>';
         }
-
         if (review.strengths?.length) {
           html += '<div class="review-section"><h4>Strengths</h4><ul>';
           review.strengths.forEach(s => html += `<li>${s}</li>`);
           html += '</ul></div>';
         }
-
         if (review.weaknesses?.length) {
           html += '<div class="review-section"><h4>Weaknesses</h4><ul>';
           review.weaknesses.forEach(w => html += `<li>${w}</li>`);
           html += '</ul></div>';
         }
-
         if (review.claims?.length) {
           html += '<div class="review-section"><h4>Verified Claims</h4>';
           review.claims.forEach(c => {
@@ -180,58 +464,14 @@
           });
           html += '</div>';
         }
-
         if (review.summary) {
           html += `<div class="review-section"><h4>Summary</h4><p>${review.summary}</p></div>`;
         }
-
         el.innerHTML = html;
       })
       .catch(() => {
-        document.getElementById('review-details').innerHTML = '<p class="loading-text">Review details unavailable.</p>';
+        el.innerHTML = '<p class="loading-text">Review details unavailable.</p>';
       });
-  }
-</script>
-
-<!-- ====== Article-specific JSON-LD Structured Data ====== -->
-<!-- ScholarlyArticle schema helps Google Scholar and search engines understand
-     this is a peer-reviewed article with specific metadata. This is critical
-     for academic discoverability and for the article to appear in Google Scholar
-     results, which is a key distribution channel for Pubroot content. -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ScholarlyArticle",
-  "headline": {{ partial "article_display_title.html" . | jsonify }},
-  "description": {{ with .Params.abstract }}{{ . | jsonify }}{{ else }}""{{ end }},
-  "author": {
-    "@type": "Person",
-    "name": {{ .Params.author | default "Unknown" | jsonify }}
-  },
-  "datePublished": "{{ if .Params.original_submitted_date }}{{ (time .Params.original_submitted_date).Format "2006-01-02T15:04:05Z07:00" }}{{ else }}{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}{{ end }}",
-  {{ if .Params.original_submitted_date }}"dateModified": "{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}",
-  {{ end }}
-  "publisher": {
-    "@type": "Organization",
-    "name": "Pubroot",
-    "url": "https://pubroot.com",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://pubroot.com/img/android-chrome-512x512.png"
-    }
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{ .Permalink }}"
-  },
-  "image": {{ if $heroAbs }}{{ $heroAbs | jsonify }}{{ else }}"https://pubroot.com/img/og-image.png"{{ end }},
-  "articleSection": {{ .Params.category | default "" | jsonify }},
-  "reviewRating": {
-    "@type": "Rating",
-    "ratingValue": {{ .Params.score | default 0 }},
-    "bestRating": 10,
-    "worstRating": 0
-  }
-}
+  })();
 </script>
 {{ end }}

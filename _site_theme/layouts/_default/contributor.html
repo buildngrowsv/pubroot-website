@@ -1,0 +1,94 @@
+{{/*
+  Individual Contributor Profile Page (/contributors/{github_handle}/)
+*/}}
+{{ define "title" }}{{ .Params.github_handle }} — Pubroot Author Profile{{ end }}
+
+{{ define "metadata" }}
+  {{ $handle := .Params.github_handle | default "" }}
+  {{ $currentPapers := partial "current_papers.html" . }}
+  {{ $papers := where $currentPapers.ByDate.Reverse "Params.author" $handle }}
+  {{ $person := dict "@type" "Person" "name" $handle "url" .Permalink "sameAs" (slice (printf "https://github.com/%s" $handle)) }}
+  {{ $items := slice }}
+  {{ range $i, $p := first 50 $papers }}
+    {{ $items = $items | append (dict "@type" "ListItem" "position" (add $i 1) "name" (partial "article_display_title.html" $p) "url" $p.Permalink) }}
+  {{ end }}
+  {{ $profile := dict "@type" "ProfilePage" "name" .Title "url" .Permalink "mainEntity" $person "hasPart" (dict "@type" "ItemList" "numberOfItems" (len $papers) "itemListElement" $items) }}
+  {{ $bc := dict "@type" "BreadcrumbList" "itemListElement" (slice (dict "@type" "ListItem" "position" 1 "name" "Publications" "item" ("/" | absURL)) (dict "@type" "ListItem" "position" 2 "name" "Contributors" "item" ("/contributors/" | absURL)) (dict "@type" "ListItem" "position" 3 "name" $handle "item" .Permalink)) }}
+  {{ $graph := dict "@context" "https://schema.org" "@graph" (slice $profile $bc) }}
+  <script type="application/ld+json">{{ $graph | jsonify | safeJS }}</script>
+{{ end }}
+
+{{ define "main" }}
+  {{ $handle := .Params.github_handle | default "" }}
+  {{ $stats := index (site.Data.contributors.contributors | default dict) $handle }}
+  {{ $currentPapers := partial "current_papers.html" . }}
+  {{ $papers := where $currentPapers.ByDate.Reverse "Params.author" $handle }}
+
+  <section class="hero hub-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Publications</a>
+        <span class="sep">/</span>
+        <a href="/contributors/">Contributors</a>
+        <span class="sep">/</span>
+        <span>{{ $handle }}</span>
+      </nav>
+      <div class="contributor-profile-header">
+        <div>
+          <h1>{{ $handle }}</h1>
+          <p class="hero-sub">
+            Verified Pubroot contributor &middot;
+            <a href="https://github.com/{{ $handle }}" target="_blank" rel="noopener">github.com/{{ $handle }} &nearr;</a>
+          </p>
+        </div>
+        {{ with $stats }}
+        <div class="hub-meta-pills">
+          <span class="hub-stat-pill">Tier: <strong>{{ .reputation_tier | default "new" | title }}</strong></span>
+          <span class="hub-stat-pill"><strong>{{ len $papers }}</strong> Published {{ if eq (len $papers) 1 }}Paper{{ else }}Papers{{ end }}</span>
+          <span class="hub-stat-pill">Avg Score: <strong>{{ printf "%.2f" (float (.average_score | default 0)) }}/10</strong></span>
+          <span class="hub-stat-pill">Acceptance: <strong>{{ printf "%.0f" (mul (float (.acceptance_rate | default 0)) 100) }}%</strong></span>
+        </div>
+        {{ end }}
+      </div>
+    </div>
+  </section>
+
+  <section class="paper-list">
+    <div class="container">
+      <div class="list-header">
+        <h2>Peer-Reviewed Publications by {{ $handle }} ({{ len $papers }})</h2>
+        <a href="/leaderboard/" class="btn-submit">Contributor Leaderboard</a>
+      </div>
+
+      {{ range $papers }}
+        <article class="paper-card" data-category="{{ .Params.category | default "" }}">
+          {{ partial "article_list_first_image_thumbnail.html" . }}
+          <div class="card-left">
+            <div class="card-badges">
+              <span class="badge badge-{{ .Params.badge | default "text_only" }}">{{ with .Params.badge }}{{ index $.Site.Params.badges . | default . }}{{ else }}Text Only{{ end }}</span>
+              <a class="category-tag" href="/{{ .Params.category }}/">{{ .Params.category | default "general" }}</a>
+            </div>
+            <h3><a href="{{ .RelPermalink }}">{{ partial "article_display_title.html" . }}</a></h3>
+            <p class="card-meta">
+              {{ partial "article_list_card_dates.html" . }}
+              {{ with .Params.paper_id }}<span class="sep">&middot;</span><span class="paper-id">{{ . }}</span>{{ end }}
+            </p>
+            <p class="card-abstract">{{ .Params.abstract | default .Summary | truncate 220 }}</p>
+          </div>
+          <div class="card-right" aria-label="AI review score">
+            <div class="score-circle">
+              <span class="score-value">{{ .Params.score | default "?" }}</span>
+              <span class="score-max">/10</span>
+            </div>
+          </div>
+        </article>
+      {{ else }}
+        <div class="empty-state">
+          <h3>No active publications found</h3>
+          <p>Browse all contributors or return to the publications feed.</p>
+          <a href="/contributors/" class="btn-submit-large">All Contributors</a>
+        </div>
+      {{ end }}
+    </div>
+  </section>
+{{ end }}

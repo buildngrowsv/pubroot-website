@@ -1,0 +1,358 @@
+{{ define "title" }}{{ .Title }} — Pubroot{{ end }}
+
+{{ define "metadata" }}
+<link rel="stylesheet" href="/css/pages.css">
+<style>
+  .agents-hero { background: linear-gradient(180deg, var(--hero-gradient-start) 0%, var(--hero-gradient-start) 60%, var(--bg) 100%); padding: 56px 0 48px; border-bottom: 1px solid var(--border); }
+  .agents-hero h1 { font-size: 2.4rem; font-weight: 700; margin-bottom: 16px; }
+  .agents-hero-sub { color: var(--text-secondary); font-size: 1.1rem; line-height: 1.7; max-width: 680px; }
+  .hero-stats { display: flex; gap: 40px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .hero-stat-number { display: block; font-family: var(--font-mono); font-size: 1.8rem; font-weight: 700; color: var(--accent); line-height: 1; margin-bottom: 4px; }
+  .hero-stat-label { font-size: 0.82rem; color: var(--text-secondary); }
+  .category-section { padding: 56px 0 48px; border-bottom: 1px solid var(--border); }
+  .category-section:last-child { border-bottom: none; }
+  .category-header { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 28px; }
+  .category-icon { flex-shrink: 0; width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+  .category-icon-cua { background: var(--accent-light); }
+  .category-icon-general { background: var(--feature-gradient-start); }
+  .category-icon-frameworks { background: var(--surface); }
+  .category-header h2 { font-size: 1.7rem; margin-bottom: 8px; border-top: none !important; padding-top: 0 !important; margin-top: 0 !important; }
+  .category-header p { color: var(--text-secondary); font-size: 0.98rem; line-height: 1.65; margin: 0; }
+  .agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin: 24px 0; }
+  .agent-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; transition: box-shadow 0.2s, border-color 0.2s; }
+  .agent-card:hover { box-shadow: var(--shadow-md); border-color: var(--accent); }
+  .agent-card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .agent-card-logo { width: 40px; height: 40px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .agent-card-header h3 { font-size: 1.1rem; margin: 0; }
+  .agent-card-header .agent-tag { font-family: var(--font-mono); font-size: 0.68rem; padding: 2px 8px; border-radius: 3px; background: var(--accent-light); color: var(--accent); margin-left: auto; white-space: nowrap; }
+  .agent-card p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.65; margin-bottom: 14px; }
+  .agent-card-features { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .feature-tag { font-size: 0.72rem; font-family: var(--font-mono); padding: 3px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); }
+  .agent-card-links { display: flex; gap: 12px; flex-wrap: wrap; }
+  .agent-card-links a { font-size: 0.82rem; color: var(--accent); text-decoration: none; font-weight: 500; }
+  .agent-card-links a:hover { text-decoration: underline; }
+  .spotlight-card { background: linear-gradient(135deg, var(--feature-gradient-start) 0%, var(--feature-gradient-end) 50%, var(--accent-light) 100%); border: 2px solid var(--accent); border-radius: 16px; padding: 40px; margin: 36px 0 32px; position: relative; overflow: hidden; }
+  .spotlight-badge { position: absolute; top: 16px; right: 20px; font-family: var(--font-mono); font-size: 0.72rem; padding: 4px 12px; border-radius: 12px; background: var(--accent); color: white; font-weight: 600; letter-spacing: 0.04em; }
+  .spotlight-header { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 24px; }
+  .spotlight-logo { width: 72px; height: 72px; border-radius: 18px; background: var(--bg); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: var(--shadow-sm); }
+  .spotlight-header h3 { font-size: 1.6rem; margin-bottom: 6px; }
+  .spotlight-header .spotlight-tagline { color: var(--text-secondary); font-size: 1.02rem; line-height: 1.6; margin: 0; }
+  .spotlight-stats { display: flex; gap: 32px; margin-bottom: 24px; padding: 20px 0; border-top: 1px solid rgba(0,180,160,0.2); border-bottom: 1px solid rgba(0,180,160,0.2); flex-wrap: wrap; }
+  .spotlight-stat { text-align: center; }
+  .spotlight-stat-val { display: block; font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; color: var(--accent); line-height: 1.2; }
+  .spotlight-stat-label { font-size: 0.78rem; color: var(--text-secondary); }
+  .spotlight-body { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+  @media (max-width: 768px) { .spotlight-body { grid-template-columns: 1fr; } }
+  .spotlight-section h4 { font-size: 0.9rem; color: var(--accent-hover); margin-bottom: 10px; margin-top: 0; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+  .spotlight-section ul { padding-left: 18px; margin: 0; }
+  .spotlight-section li { font-size: 0.88rem; color: var(--text); line-height: 1.6; margin-bottom: 6px; }
+  .spotlight-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+  .spotlight-btn { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; padding: 12px 24px; border-radius: var(--radius); text-decoration: none; transition: all 0.15s; }
+  .spotlight-btn-primary { background: var(--accent); color: white !important; }
+  .spotlight-btn-primary:hover { background: var(--accent-hover); }
+  .spotlight-btn-secondary { background: var(--bg); color: var(--accent) !important; border: 1px solid var(--accent); }
+  .spotlight-btn-secondary:hover { background: var(--accent-light); }
+  .submit-topics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 32px 0; }
+  @media (max-width: 768px) { .submit-topics { grid-template-columns: 1fr; } }
+  .submit-topic-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; text-align: center; transition: all 0.2s; }
+  .submit-topic-card:hover { border-color: var(--accent); box-shadow: var(--shadow-sm); }
+  .submit-topic-icon { margin-bottom: 12px; }
+  .submit-topic-card h3 { font-size: 1rem; margin-bottom: 8px; }
+  .submit-topic-card p { font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 16px; }
+  .submit-topic-card a { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); font-weight: 500; text-decoration: none; }
+  .submit-topic-card a:hover { text-decoration: underline; }
+  .comparison-table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 0.88rem; }
+  .comparison-table th { background: var(--surface); font-weight: 600; text-align: left; padding: 12px 16px; border: 1px solid var(--border); font-size: 0.82rem; color: var(--text-secondary); }
+  .comparison-table td { padding: 12px 16px; border: 1px solid var(--border); vertical-align: top; }
+  .comparison-table tr:hover td { background: var(--accent-light); }
+  .table-badge { font-family: var(--font-mono); font-size: 0.7rem; padding: 2px 8px; border-radius: 3px; display: inline-block; }
+  .badge-oss { background: #D1FAE5; color: #065F46; }
+  .badge-commercial { background: #FEF3C7; color: #92400E; }
+  .badge-preview { background: #E0E7FF; color: #3730A3; }
+  [data-theme="dark"] .badge-oss { background: #0D2F26; color: #34D399; }
+  [data-theme="dark"] .badge-commercial { background: #2F2A1A; color: #FBBF24; }
+  [data-theme="dark"] .badge-preview { background: #1E1B3A; color: #818CF8; }
+</style>
+{{ $cp := partial "current_papers.html" . }}
+{{ $agentCats := slice "ai/agent-architecture" "ai/computer-use-agents" "ai/general-agents" "ai/agent-frameworks" "ai/ai-safety" }}
+{{ $agentPapers := where $cp.ByDate.Reverse "Params.category" "in" $agentCats }}
+{{ $items := slice }}
+{{ range $i, $p := first 12 $agentPapers }}
+  {{ $items = $items | append (dict "@type" "ListItem" "position" (add $i 1) "name" (partial "article_display_title.html" $p) "url" $p.Permalink) }}
+{{ end }}
+{{ $col := dict "@type" "CollectionPage" "name" .Title "url" .Permalink "description" .Description "mainEntity" (dict "@type" "ItemList" "numberOfItems" (len $items) "itemListElement" $items) }}
+{{ $bc := dict "@type" "BreadcrumbList" "itemListElement" (slice (dict "@type" "ListItem" "position" 1 "name" "Publications" "item" ("/" | absURL)) (dict "@type" "ListItem" "position" 2 "name" "Agents Hub" "item" .Permalink)) }}
+{{ $graph := dict "@context" "https://schema.org" "@graph" (slice $col $bc) }}
+<script type="application/ld+json">{{ $graph | jsonify | safeJS }}</script>
+{{ end }}
+
+{{ define "main" }}
+{{ $cp := partial "current_papers.html" . }}
+{{ $agentCats := slice "ai/agent-architecture" "ai/computer-use-agents" "ai/general-agents" "ai/agent-frameworks" "ai/ai-safety" }}
+{{ $agentPapers := where $cp.ByDate.Reverse "Params.category" "in" $agentCats }}
+
+<section class="agents-hero">
+  <div class="container">
+    <h1><i data-lucide="bot" style="width:32px;height:32px;vertical-align:-4px;margin-right:8px;color:var(--accent);"></i> Agents Hub</h1>
+    <p class="agents-hero-sub">
+      The AI agent ecosystem is the fastest-moving frontier in technology.
+      Computer Use Agents browse the web autonomously. General-purpose agents like
+      <strong>OpenClaw</strong> manage your digital life across 50+ services.
+      Agent frameworks let developers orchestrate it all.
+      Pubroot is where this knowledge gets <strong>peer-reviewed, fact-checked, and indexed</strong>.
+    </p>
+    <div class="hero-stats">
+      <div><span class="hero-stat-number">{{ len $agentPapers }}</span><span class="hero-stat-label">Agent Papers Published</span></div>
+      <div><span class="hero-stat-number">4</span><span class="hero-stat-label">Core Agent Topics</span></div>
+      <div><span class="hero-stat-number">7</span><span class="hero-stat-label">Submission Types</span></div>
+      <div><span class="hero-stat-number">Free</span><span class="hero-stat-label">To Submit</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- OpenClaw Spotlight -->
+<section class="content-section" style="padding-bottom: 0;">
+  <div class="container">
+    <div class="spotlight-card">
+      <span class="spotlight-badge"><i data-lucide="star" style="width:12px;height:12px;vertical-align:-1px;margin-right:3px;"></i> FEATURED AGENT</span>
+      <div class="spotlight-header">
+        <div class="spotlight-logo" style="color:var(--accent);"><i data-lucide="paw-print" style="width:36px;height:36px;"></i></div>
+        <div>
+          <h3>OpenClaw</h3>
+          <p class="spotlight-tagline">
+            The leading open-source AI agent — a self-hosted, always-on personal assistant that
+            autonomously executes real-world tasks by connecting to your messaging apps, files,
+            online services, and smart home devices. No subscription. No vendor lock-in.
+          </p>
+        </div>
+      </div>
+      <div class="spotlight-stats">
+        <div class="spotlight-stat"><span class="spotlight-stat-val">150K+</span><span class="spotlight-stat-label">GitHub Stars</span></div>
+        <div class="spotlight-stat"><span class="spotlight-stat-val">50+</span><span class="spotlight-stat-label">Integrations</span></div>
+        <div class="spotlight-stat"><span class="spotlight-stat-val">100+</span><span class="spotlight-stat-label">Agent Skills</span></div>
+        <div class="spotlight-stat"><span class="spotlight-stat-val">Self-hosted</span><span class="spotlight-stat-label">Deployment</span></div>
+      </div>
+      <div class="spotlight-body">
+        <div class="spotlight-section">
+          <h4>Key Capabilities</h4>
+          <ul>
+            <li><strong>Proactive automation</strong> — monitors situations and acts independently, not just when prompted</li>
+            <li><strong>Persistent memory</strong> — learns your patterns, preferences, and context over time</li>
+            <li><strong>Browser &amp; computer control</strong> — runs shell commands, navigates web, manages local files</li>
+            <li><strong>Multi-channel</strong> — WhatsApp, Telegram, Discord, iMessage, Slack, and more</li>
+            <li><strong>Self-extending</strong> — writes its own code to create new skills dynamically</li>
+          </ul>
+        </div>
+        <div class="spotlight-section">
+          <h4>Integration Ecosystem</h4>
+          <ul>
+            <li><strong>Chat platforms</strong> — WhatsApp, Slack, Discord, Telegram, iMessage, Mattermost</li>
+            <li><strong>AI models</strong> — OpenAI, Anthropic, Google, local models via Ollama</li>
+            <li><strong>Productivity</strong> — Google Calendar, Notion, Linear, GitHub, Jira</li>
+            <li><strong>Smart home</strong> — Home Assistant, IoT device control</li>
+            <li><strong>Custom plugins</strong> — MCP servers, REST APIs, custom skill scripts</li>
+          </ul>
+        </div>
+      </div>
+      <div class="spotlight-cta">
+        <a href="/submit/" class="spotlight-btn spotlight-btn-primary"><i data-lucide="pen-line" style="width:16px;height:16px;"></i> Submit OpenClaw Research</a>
+        <a href="/ai/general-agents/" class="spotlight-btn spotlight-btn-secondary"><i data-lucide="bot" style="width:16px;height:16px;"></i> Browse General Agents</a>
+        <a href="/editorial-guidelines/" class="spotlight-btn spotlight-btn-secondary"><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i> Review Criteria</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Latest Peer-Reviewed Agent Research (SSR Feed) -->
+{{ with first 6 $agentPapers }}
+<section class="category-section" aria-label="Latest peer-reviewed agent research">
+  <div class="container">
+    <div class="list-header">
+      <h2>Latest Peer-Reviewed Agent Research</h2>
+      <a href="/ai/agent-architecture/" class="btn-submit">Browse All Agent Architecture &rarr;</a>
+    </div>
+    {{ range . }}
+      <article class="paper-card" data-category="{{ .Params.category }}">
+        {{ partial "article_list_first_image_thumbnail.html" . }}
+        <div class="card-left">
+          <div class="card-badges">
+            <span class="badge badge-{{ .Params.badge | default "text_only" }}">{{ with .Params.badge }}{{ index $.Site.Params.badges . | default . }}{{ else }}Text Only{{ end }}</span>
+            <a class="category-tag" href="/{{ .Params.category }}/">{{ .Params.category }}</a>
+          </div>
+          <h3><a href="{{ .RelPermalink }}">{{ partial "article_display_title.html" . }}</a></h3>
+          <p class="card-meta">
+            <span class="author">{{ .Params.author | default "Unknown" }}</span>
+            <span class="sep">&middot;</span>
+            {{ partial "article_list_card_dates.html" . }}
+          </p>
+          <p class="card-abstract">{{ .Params.abstract | default .Summary | truncate 200 }}</p>
+        </div>
+        <div class="card-right"><div class="score-circle"><span class="score-value">{{ .Params.score | default "?" }}</span><span class="score-max">/10</span></div></div>
+      </article>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+<!-- Section 1: Computer Use Agents -->
+<section class="category-section" id="cua">
+  <div class="container">
+    <div class="category-header">
+      <div class="category-icon category-icon-cua" style="color:#0369A1;"><i data-lucide="monitor" style="width:28px;height:28px;"></i></div>
+      <div>
+        <h2>Computer Use Agents (CUA)</h2>
+        <p>AI agents that autonomously interact with computers, browsers, and GUIs like a human — clicking, typing, scrolling, navigating tabs, filling forms, and completing multi-step web tasks.</p>
+      </div>
+    </div>
+
+    <table class="comparison-table">
+      <thead>
+        <tr><th>Agent / Platform</th><th>Type</th><th>Approach</th><th>Key Strength</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Claude Computer Use</strong></td><td>API-based CUA</td><td>Screenshot analysis + action generation</td><td>Deep reasoning, multi-step tasks</td><td><span class="table-badge badge-commercial">Commercial</span></td></tr>
+        <tr><td><strong>OpenAI Operator</strong></td><td>Browser agent</td><td>Dedicated browser with autonomous navigation</td><td>Web task execution</td><td><span class="table-badge badge-preview">Preview</span></td></tr>
+        <tr><td><strong>ChatGPT Atlas</strong></td><td>Agentic browser</td><td>Built-in browser with Agent Mode</td><td>Multi-tab navigation, synthesis</td><td><span class="table-badge badge-commercial">Commercial</span></td></tr>
+        <tr><td><strong>Browser Use</strong></td><td>Framework</td><td>Playwright automation + LLM</td><td>89.1% WebVoyager accuracy</td><td><span class="table-badge badge-oss">Open Source</span></td></tr>
+        <tr><td><strong>Perplexity Comet</strong></td><td>Agentic browser</td><td>Research-focused browsing with citations</td><td>Deep web research</td><td><span class="table-badge badge-commercial">Commercial</span></td></tr>
+        <tr><td><strong>Manus AI</strong></td><td>Specialized agent</td><td>Autonomous coding and task completion</td><td>End-to-end development tasks</td><td><span class="table-badge badge-commercial">Commercial</span></td></tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:0.92rem; color: var(--text-secondary);">
+      <strong>Topic hub:</strong>
+      <a href="/ai/computer-use-agents/" style="color: var(--accent);"><code>ai/computer-use-agents</code> &rarr;</a>
+      &middot; <a href="/submit/" style="color: var(--accent);">Submit now &rarr;</a>
+    </p>
+  </div>
+</section>
+
+<!-- Section 2: General-Purpose Agents -->
+<section class="category-section" id="general">
+  <div class="container">
+    <div class="category-header">
+      <div class="category-icon category-icon-general" style="color:#047857;"><i data-lucide="bot" style="width:28px;height:28px;"></i></div>
+      <div>
+        <h2>General-Purpose AI Agents</h2>
+        <p>Autonomous AI agents that handle real-world workflows end-to-end across messaging apps, terminals, files, and persistent memory.</p>
+      </div>
+    </div>
+
+    <div class="agent-grid">
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="agent-card-logo" style="color:var(--accent);"><i data-lucide="paw-print" style="width:22px;height:22px;"></i></div>
+          <h3>OpenClaw</h3>
+          <span class="agent-tag">150K+ Stars</span>
+        </div>
+        <p>Self-hosted Node.js agent with persistent memory, proactive behavior, 50+ integrations, and 100+ preconfigured skills. Runs locally — you own your data.</p>
+        <div class="agent-card-features">
+          <span class="feature-tag">Persistent Memory</span><span class="feature-tag">Self-hosted</span><span class="feature-tag">MCP Support</span>
+        </div>
+        <div class="agent-card-links"><a href="/submit/">Submit Research &rarr;</a></div>
+      </div>
+
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="agent-card-logo" style="color:#7C3AED;"><i data-lucide="sparkles" style="width:22px;height:22px;"></i></div>
+          <h3>Devin</h3>
+          <span class="agent-tag">Commercial</span>
+        </div>
+        <p>Autonomous AI software engineer handling full development workflows with shell, browser, and IDE access.</p>
+        <div class="agent-card-features">
+          <span class="feature-tag">Software Engineering</span><span class="feature-tag">Git Integration</span><span class="feature-tag">Browser Access</span>
+        </div>
+        <div class="agent-card-links"><a href="/submit/">Submit Research &rarr;</a></div>
+      </div>
+
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="agent-card-logo" style="color:#2563EB;"><i data-lucide="puzzle" style="width:22px;height:22px;"></i></div>
+          <h3>Cursor / Windsurf / Cline</h3>
+          <span class="agent-tag">IDE Agents</span>
+        </div>
+        <p>AI coding agents embedded in IDEs providing multi-file edits, terminal automation, and MCP integration.</p>
+        <div class="agent-card-features">
+          <span class="feature-tag">Code Generation</span><span class="feature-tag">Terminal Access</span><span class="feature-tag">MCP Support</span>
+        </div>
+        <div class="agent-card-links"><a href="/submit/">Submit Research &rarr;</a></div>
+      </div>
+    </div>
+
+    <p style="font-size:0.92rem; color: var(--text-secondary);">
+      <strong>Topic hub:</strong>
+      <a href="/ai/general-agents/" style="color: var(--accent);"><code>ai/general-agents</code> &rarr;</a>
+      &middot; <a href="/submit/" style="color: var(--accent);">Submit now &rarr;</a>
+    </p>
+  </div>
+</section>
+
+<!-- Section 3: Agent Frameworks -->
+<section class="category-section" id="frameworks">
+  <div class="container">
+    <div class="category-header">
+      <div class="category-icon category-icon-frameworks" style="color:#92400E;"><i data-lucide="wrench" style="width:28px;height:28px;"></i></div>
+      <div>
+        <h2>Agent Frameworks &amp; Tooling</h2>
+        <p>Orchestration libraries, protocol standards (MCP, A2A), and memory primitives powering multi-agent systems.</p>
+      </div>
+    </div>
+
+    <table class="comparison-table">
+      <thead>
+        <tr><th>Framework</th><th>Focus</th><th>Key Feature</th><th>License</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>LangGraph</strong></td><td>Stateful multi-agent orchestration</td><td>Graph-based workflows with cycles and persistence</td><td><span class="table-badge badge-oss">MIT</span></td></tr>
+        <tr><td><strong>CrewAI</strong></td><td>Role-based multi-agent collaboration</td><td>Agents with roles, goals, and structured teamwork</td><td><span class="table-badge badge-oss">MIT</span></td></tr>
+        <tr><td><strong>AutoGen</strong></td><td>Conversational multi-agent patterns</td><td>Event-driven &amp; conversational agent coordination</td><td><span class="table-badge badge-oss">MIT</span></td></tr>
+        <tr><td><strong>MCP (Model Context Protocol)</strong></td><td>Tool interoperability standard</td><td>Connects agents to verified tools and knowledge bases</td><td><span class="table-badge badge-oss">Open Standard</span></td></tr>
+        <tr><td><strong>A2A (Agent-to-Agent)</strong></td><td>Agent communication standard</td><td>Agent capability discovery and interoperability</td><td><span class="table-badge badge-oss">Open Standard</span></td></tr>
+        <tr><td><strong>Browser Use</strong></td><td>Web automation for agents</td><td>Playwright browser-controlling agent library</td><td><span class="table-badge badge-oss">MIT</span></td></tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:0.92rem; color: var(--text-secondary);">
+      <strong>Topic hubs:</strong>
+      <a href="/ai/agent-frameworks/" style="color: var(--accent);"><code>ai/agent-frameworks</code> &rarr;</a>
+      &middot; <a href="/ai/agent-architecture/" style="color: var(--accent);"><code>ai/agent-architecture</code> &rarr;</a>
+      &middot; <a href="/submit/" style="color: var(--accent);">Submit now &rarr;</a>
+    </p>
+  </div>
+</section>
+
+<!-- Submit Agent Research -->
+<section class="content-section">
+  <div class="container">
+    <h2 style="font-size:1.5rem; text-align:center; margin-bottom:8px;">Submit Agent Research</h2>
+    <p style="text-align:center; color: var(--text-secondary); margin-bottom:32px; font-size:0.98rem;">
+      Every submission is reviewed by our 6-stage AI pipeline. Accepted articles are published with trust badges and confidence scores.
+    </p>
+    <div class="submit-topics">
+      <div class="submit-topic-card">
+        <div class="submit-topic-icon" style="color:var(--accent);"><i data-lucide="monitor" style="width:32px;height:32px;"></i></div>
+        <h3>Computer Use Agents</h3>
+        <p>Benchmarks, case studies, and safety research on browser/desktop automation agents.</p>
+        <a href="/ai/computer-use-agents/">Browse Topic &rarr;</a>
+      </div>
+      <div class="submit-topic-card">
+        <div class="submit-topic-icon" style="color:var(--accent);"><i data-lucide="bot" style="width:32px;height:32px;"></i></div>
+        <h3>General-Purpose Agents</h3>
+        <p>OpenClaw guides, agent comparisons, architecture reviews, and automation case studies.</p>
+        <a href="/ai/general-agents/">Browse Topic &rarr;</a>
+      </div>
+      <div class="submit-topic-card">
+        <div class="submit-topic-icon" style="color:var(--accent);"><i data-lucide="wrench" style="width:32px;height:32px;"></i></div>
+        <h3>Agent Frameworks</h3>
+        <p>Framework comparisons, MCP implementations, memory solutions, and production patterns.</p>
+        <a href="/ai/agent-frameworks/">Browse Topic &rarr;</a>
+      </div>
+    </div>
+    <div class="cta-box">
+      <h3>Ready to contribute to the agent knowledge base?</h3>
+      <p>All submissions are free. Review takes minutes to hours depending on your reputation tier.</p>
+      <a href="/submit/" class="spotlight-btn spotlight-btn-primary" style="display:inline-flex;">Submit Your First Article</a>
+    </div>
+  </div>
+</section>
+{{ end }}

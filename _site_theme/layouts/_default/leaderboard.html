@@ -1,3 +1,5 @@
+{{ define "title" }}Contributor Leaderboard — Pubroot{{ end }}
+
 {{ define "main" }}
 {{ $people := hugo.Data.contributors.contributors | default slice }}
 {{ $hasScores := false }}
@@ -13,7 +15,7 @@
     <p class="leaderboard-lede">Contributors ranked by reputation score.</p>
     {{ else }}
     <p class="leaderboard-notice" role="status">No scores yet.</p>
-    <p class="leaderboard-lede">Reputation ranking will appear once scores are assigned. The list below is alphabetical, not a ranking.</p>
+    <p class="leaderboard-lede">Reputation ranking will appear once scores are assigned. The list below is alphabetical, not a ranking. Click any contributor to inspect their peer-reviewed papers.</p>
     {{ end }}
   </header>
   {{ if not $people }}
@@ -24,9 +26,10 @@
       <thead>
         <tr>
           {{ if $hasScores }}<th scope="col" class="leaderboard-col-rank">Rank</th>{{ end }}
-          <th scope="col">GitHub handle</th>
+          <th scope="col">Contributor</th>
           {{ if $hasScores }}<th scope="col" class="leaderboard-col-num">Reputation</th>{{ end }}
           <th scope="col">Tier</th>
+          <th scope="col" class="leaderboard-col-num">Avg Score</th>
           <th scope="col" class="leaderboard-col-num">Accepted / total submissions</th>
         </tr>
       </thead>
@@ -42,13 +45,16 @@
           {{ if $hasScores }}<td class="leaderboard-col-rank">{{ add $i 1 }}</td>{{ end }}
           <td>
             {{ with $row.github_handle }}
-            <a href="https://github.com/{{ . }}">{{ . }}</a>
+            <a href="/contributors/{{ . | urlize }}/">{{ . }}</a>
+            <span class="sep">&middot;</span>
+            <a href="https://github.com/{{ . }}" target="_blank" rel="noopener" aria-label="{{ . }} on GitHub">GitHub &nearr;</a>
             {{ else }}
             —
             {{ end }}
           </td>
           {{ if $hasScores }}<td class="leaderboard-col-num">{{ $row.reputation_score }}</td>{{ end }}
           <td>{{ $row.reputation_tier | default "—" }}</td>
+          <td class="leaderboard-col-num">{{ printf "%.2f" (float ($row.average_score | default 0)) }}</td>
           <td class="leaderboard-col-num">{{ $row.accepted }} / {{ $row.total_submissions }}</td>
         </tr>
         {{ end }}
