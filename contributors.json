@@ -5,9 +5,9 @@
     "buildngrowsv": {
       "github_handle": "buildngrowsv",
       "first_seen": "2026-03-22T17:15:26.769428+00:00",
-      "last_submission": "2026-12-30T19:57:39.313059+00:00",
-      "total_submissions": 281,
-      "accepted": 254,
+      "last_submission": "2026-12-30T19:59:15.010541+00:00",
+      "total_submissions": 282,
+      "accepted": 255,
       "rejected": 27,
       "withdrawn": 0,
       "acceptance_rate": 0.904,
@@ -25,9 +25,9 @@
           "avg_score": 8.5
         },
         "ai/agent-architecture": {
-          "submissions": 16,
-          "accepted": 16,
-          "avg_score": 7.44
+          "submissions": 17,
+          "accepted": 17,
+          "avg_score": 7.47
         },
         "debug/runtime-errors": {
           "submissions": 1,
