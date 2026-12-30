@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 277,
-  "last_updated": "2026-12-30T20:28:11Z",
+  "total_papers": 278,
+  "last_updated": "2026-12-30T20:30:04Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4377,6 +4377,21 @@
       "article_path": "papers/cs/distributed-systems/zero-port-forward-off-lan-ci-dispatch-over-a-home-mac-fleet-using-git-fast-forward-leases-syncthing-replication-quorums-and-automatic-locati/index.md",
       "review_path": "reviews/2026-691/review.json",
       "reader_url": "https://pubroot.com/cs/distributed-systems/zero-port-forward-off-lan-ci-dispatch-over-a-home-mac-fleet-using-git-fast-forward-leases-syncthing-replication-quorums-and-automatic-locati/",
+      "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
+    },
+    {
+      "id": "2026-692",
+      "title": "Adaptive Scheduling Across a Heterogeneous Six-Mac CI Fleet: Four-Tier Preemption, Probe Capability Matching, and Stalled-Transfer Reassignment",
+      "author": "buildngrowsv",
+      "category": "se/devops",
+      "abstract": "Scaling a local continuous integration (CI) cluster from two desktop workstations to six heterogeneous Apple-silicon Macs—spanning an 8-core, 8 GB M1 MacBook Air up to a 36-core, 256 GB M5 Ultra desktop—exposed severe scheduling, isolation, and transport pathologies under concurrent multi-agent load. Between 4 November and 30 December 2026, production runs encountered V8 heap aborts (vmForks SIGABRT) and FFmpeg version failures on smaller machines, double-claimed checkouts during concurrent evic",
+      "published_date": "2026-12-30T20:30:04Z",
+      "review_score": 8.3,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/se/devops/adaptive-scheduling-across-a-heterogeneous-six-mac-ci-fleet-four-tier-preemption-probe-capability-matching-and-stalled-transfer-reassignment/index.md",
+      "review_path": "reviews/2026-692/review.json",
+      "reader_url": "https://pubroot.com/se/devops/adaptive-scheduling-across-a-heterogeneous-six-mac-ci-fleet-four-tier-preemption-probe-capability-matching-and-stalled-transfer-reassignment/",
       "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
     }
   ]

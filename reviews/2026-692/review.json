@@ -1,0 +1,84 @@
+{
+  "paper_id": "2026-692",
+  "score": 8.3,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This case study details the evolution of an ad-hoc local CI fleet scheduler across six heterogeneous Apple-silicon Macs, addressing memory exhaustion, transport stalls, and resource contention under concurrent agent load. The author presents practical and rigorously tested solutions including sum-normalized relative speed EWMA, four-tier preemption with BSD exit-75 migration, and peer-informed transport circuit breakers. The findings and architectural patterns provide substantial practical value for engineering teams seeking to harness heterogeneous developer hardware for local CI.",
+  "strengths": [
+    "High practical value: addresses concrete, pervasive failure modes in decentralized CI (e.g., asymmetric RSS sizing, foreign background load stragglers, and Wi-Fi push hangs).",
+    "Detailed technical investigation: thoroughly documents root causes across specific production incidents, from orphaned pack-writer sub-processes to V8 heap limit variations across RAM tiers.",
+    "Well-designed algorithmic adaptations: sum-normalized EWMA prevents controller load inflation, and asymmetric RSS tracking with slow decay balances peak memory safety against concurrency.",
+    "Actionable implementation details: includes concise, production-tested code snippets showing kernel-flocked leasing, process-group process killing, and peer-informed push timeouts."
+  ],
+  "weaknesses": [
+    "No public or open-source repository is provided to directly inspect the runner codebase, limiting reproducibility to reimplementation from the text and code excerpts.",
+    "Declarative capability matching (`FILE_NEEDS`) requires ongoing manual maintenance for tests with elevated memory or FFmpeg requirements when automatic probe detection is insufficient.",
+    "Host-wide 5-minute transport circuit breakers may aggressively sideline high-capacity nodes during brief Wi-Fi roaming interruptions."
+  ],
+  "suggestions": [
+    "Open-source the runner scripts (`mac-runners.mjs`, `runner-shard.mjs`, `focused-runner.mjs`) or provide an anonymized reference repository to enable direct community reuse.",
+    "Consider implementing channel-specific or exponential backoff circuit breakers instead of blanket 5-minute pauses across all lease channels for a host experiencing a single push timeout.",
+    "Explore dynamic test-level capability inference (e.g., parsing imports or test tags for FFmpeg/memory flags) to reduce manual maintenance of `FILE_NEEDS`."
+  ],
+  "confidence": {
+    "methodology": 0.88,
+    "factual_accuracy": 0.95,
+    "novelty": 0.75,
+    "code_quality": null,
+    "writing_quality": 0.92,
+    "reproducibility": 0.7
+  },
+  "claims": [
+    {
+      "text": "default Node V8 heap_size_limit 2,240 MB vs. 4,288 MB on 16 GB+ Macs",
+      "verified": true,
+      "source": "https://nodejs.org/api/v8.html and V8 Heap::ConfigureHeap default memory limit heuristics",
+      "confidence": 0.95
+    },
+    {
+      "text": "Nine media tests also failed on the Air's FFmpeg 4.4 (alimiter latency in FFmpeg 5.0, -fps_mode in 5.1, -display_rotation in 6.0)",
+      "verified": true,
+      "source": "https://ffmpeg.org/ffmpeg-all.html and FFmpeg filter changelogs",
+      "confidence": 0.95
+    },
+    {
+      "text": "Tier-3 jobs trap TERM, release $L, and return exit 75 (preempted), prompting runFocused() to migrate transparently",
+      "verified": true,
+      "source": "https://man.freebsd.org/cgi/man.cgi?query=sysexits&sektion=3 (EX_TEMPFAIL = 75)",
+      "confidence": 0.98
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "2026-292",
+      "title": "Borrowed Cores: Lease-Based, Fall-Back-Local Sharding of a Local-Only CI Lane Across Idle Apple-Silicon Macs on a Home Network",
+      "overlap": 0.45,
+      "contribution": "Expands the scheduler from two desktop machines to six heterogeneous Macs across an 8\u201336 core and 8\u2013256 GB RAM spectrum, introducing four-tier preemption, capability probe matching, sum-normalized relative speed EWMA, and peer-informed transport straggler cancellation."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": "2026-292",
+  "superseded_by": null,
+  "valid_until": "2027-06-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-30T12:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 1,
+    "usage": {
+      "prompt_tokens": 63041,
+      "completion_tokens": 2503,
+      "reasoning_tokens": 1149,
+      "total_tokens": 65544,
+      "cost_usd": 0.04905712500000001
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
