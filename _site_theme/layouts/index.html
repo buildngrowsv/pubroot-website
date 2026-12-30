@@ -72,7 +72,7 @@
 {{ end }}
 
 {{ $cp := partial "current_papers.html" . }}
-{{ $contribs := site.Data.contributors.contributors | default dict }}
+{{ $contribs := hugo.Data.contributors.contributors | default dict }}
 
 <!-- Journal navigation — JS interactive filter pills + SSR crawlable journal hub links -->
 <section class="topics-bar" data-pagefind-ignore>
@@ -84,7 +84,7 @@
 
     <nav class="ssr-journal-links" aria-label="Browse peer-reviewed journals">
       <span class="ssr-journal-label">Browse Journal Hubs:</span>
-      {{ range $jSlug, $j := site.Data.journals.journals }}
+      {{ range $jSlug, $j := hugo.Data.journals.journals }}
         {{ if ne $jSlug "prior-art" }}
           {{ $pref := printf "%s/" $jSlug }}
           {{ $jCount := 0 }}
@@ -96,7 +96,7 @@
           {{ end }}
         {{ end }}
       {{ end }}
-      <a href="/journals/" class="ssr-all-journals">All {{ len (site.Data.journals.journals | default dict) }} Journals &rarr;</a>
+      <a href="/journals/" class="ssr-all-journals">All {{ len (hugo.Data.journals.journals | default dict) }} Journals &rarr;</a>
     </nav>
   </div>
 </section>

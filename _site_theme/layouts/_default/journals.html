@@ -2,7 +2,7 @@
 
 {{ define "metadata" }}
 <link rel="stylesheet" href="/css/pages.css">
-{{ $journals := site.Data.journals.journals | default dict }}
+{{ $journals := hugo.Data.journals.journals | default dict }}
 {{ $items := slice }}
 {{ $idx := 0 }}
 {{ range $jSlug, $j := $journals }}
@@ -16,7 +16,7 @@
 {{ end }}
 
 {{ define "main" }}
-{{ $journalsData := site.Data.journals }}
+{{ $journalsData := hugo.Data.journals }}
 {{ $journals := $journalsData.journals | default dict }}
 {{ $currentPapers := partial "current_papers.html" . }}
 {{ $totalTopics := 0 }}

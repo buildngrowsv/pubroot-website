@@ -6,7 +6,7 @@
 {{- $catParts := split (.Params.category | default "") "/" -}}
 {{- $jSlug := index $catParts 0 -}}
 {{- $jName := $jSlug | default "Open Research" -}}
-{{- with index site.Data.journals.journals $jSlug }}{{ $jName = .display_name | default $jName }}{{ end -}}
+{{- with index hugo.Data.journals.journals $jSlug }}{{ $jName = .display_name | default $jName }}{{ end -}}
 @article{{ "{" }}{{ $key }},
   title = {{ "{" }}{{ $cleanTitle }}{{ "}" }},
   author = {{ "{" }}{{ .Params.author | default "Unknown" }}{{ "}" }},

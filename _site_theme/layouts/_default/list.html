@@ -40,7 +40,7 @@
     {{ end }}
   {{ else if eq $hubType "contributors_index" }}
     {{ $bcItems = $bcItems | append (dict "@type" "ListItem" "position" 2 "name" "Contributors" "item" .Permalink) }}
-    {{ $contribs := site.Data.contributors.contributors | default dict }}
+    {{ $contribs := hugo.Data.contributors.contributors | default dict }}
     {{ $sorted := sort $contribs "accepted" "desc" }}
     {{ range $i, $c := $sorted }}
       {{ $u := printf "contributors/%s/" ($c.github_handle | urlize) | absURL }}
@@ -56,7 +56,7 @@
     {{ end }}
   {{ end }}
 
-  {{ $desc := (.Params.description | default .Site.Params.description) | replaceRE `\s+` " " | strings.TrimSpace }}
+  {{ $desc := (.Description | default .Site.Params.description) | replaceRE `\s+` " " | strings.TrimSpace }}
   {{ $collection := dict "@type" "CollectionPage" "name" .Title "url" .Permalink "description" $desc "mainEntity" (dict "@type" "ItemList" "numberOfItems" (len $listItems) "itemListElement" $listItems) }}
   {{ $breadcrumbs := dict "@type" "BreadcrumbList" "itemListElement" $bcItems }}
   {{ $graph := dict "@context" "https://schema.org" "@graph" (slice $collection $breadcrumbs) }}
@@ -65,7 +65,7 @@
 
 {{ define "main" }}
   {{ $currentPapers := partial "current_papers.html" . }}
-  {{ $contribs := site.Data.contributors.contributors | default dict }}
+  {{ $contribs := hugo.Data.contributors.contributors | default dict }}
   {{ $hubType := .Params.hub_type | default "" }}
 
   {{ if eq $hubType "contributors_index" }}
@@ -115,7 +115,7 @@
   {{ else if eq $hubType "journal" }}
     {{ $jSlug := .Params.journal_slug | default "" }}
     {{ $jName := .Params.journal_name | default .Title }}
-    {{ $jObj := index site.Data.journals.journals $jSlug }}
+    {{ $jObj := index hugo.Data.journals.journals $jSlug }}
     {{ $prefix := printf "%s/" $jSlug }}
     {{ $papers := slice }}
     {{ range $currentPapers.ByDate.Reverse }}
@@ -134,7 +134,7 @@
           <span>{{ $jName }}</span>
         </nav>
         <h1>{{ $jName }}</h1>
-        <p class="hero-sub">{{ .Params.description }}</p>
+        <p class="hero-sub">{{ .Description }}</p>
         <div class="hub-meta-pills">
           <span class="hub-stat-pill"><strong>{{ len $papers }}</strong> Published {{ if eq (len $papers) 1 }}Article{{ else }}Articles{{ end }}</span>
           {{ with $jObj.topics }}<span class="hub-stat-pill"><strong>{{ len . }}</strong> Research Topics</span>{{ end }}
@@ -230,7 +230,7 @@
           <span>{{ $tName }}</span>
         </nav>
         <h1>{{ $tName }}</h1>
-        <p class="hero-sub">{{ .Params.description }}</p>
+        <p class="hero-sub">{{ .Description }}</p>
         <div class="hub-meta-pills">
           <span class="hub-stat-pill">Category slug: <code>{{ $catSlug }}</code></span>
           <span class="hub-stat-pill"><strong>{{ len $papers }}</strong> Published {{ if eq (len $papers) 1 }}Article{{ else }}Articles{{ end }}</span>
@@ -307,7 +307,7 @@
           <span>{{ .Title }}</span>
         </nav>
         <h1>{{ .Title }}</h1>
-        <p class="hero-sub">{{ .Params.description | default .Site.Params.description }}</p>
+        <p class="hero-sub">{{ .Description | default .Site.Params.description }}</p>
       </div>
     </section>
     <section class="paper-list">

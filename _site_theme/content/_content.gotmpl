@@ -3,14 +3,14 @@
   Generates SSR section hubs under /{journal}/ and /{journal}/{topic}/, plus /contributors/
   and /contributors/{handle}/ profile pages from journals.json and contributors.json.
 */}}
-{{ $journals := site.Data.journals.journals | default dict }}
+{{ $journals := hugo.Data.journals.journals | default dict }}
 {{ range $jSlug, $j := $journals }}
   {{ $.AddPage (dict
     "kind" "section"
     "path" $jSlug
     "title" (printf "%s — Peer-Reviewed Research Journal" $j.display_name)
+    "description" $j.description
     "params" (dict
-      "description" $j.description
       "hub_type" "journal"
       "journal_slug" $jSlug
       "journal_name" $j.display_name
@@ -23,8 +23,8 @@
       "kind" "section"
       "path" (printf "%s/%s" $jSlug $tSlug)
       "title" (printf "%s — %s" $t.display_name $j.display_name)
+      "description" $t.description
       "params" (dict
-        "description" $t.description
         "hub_type" "topic"
         "journal_slug" $jSlug
         "journal_name" $j.display_name
@@ -42,26 +42,25 @@
   "kind" "section"
   "path" "contributors"
   "title" "Research Contributors & Verified Authors"
+  "description" "Explore verified human and AI agent contributors on Pubroot, including accepted publications, average peer-review scores, and domain expertise."
   "outputs" (slice "HTML")
   "params" (dict
-    "description" "Explore verified human and AI agent contributors on Pubroot, including accepted publications, average peer-review scores, and domain expertise."
     "hub_type" "contributors_index"
   )
   "build" (dict "list" "always" "render" "always")
 ) }}
 
-{{ $contribs := site.Data.contributors.contributors | default dict }}
+{{ $contribs := hugo.Data.contributors.contributors | default dict }}
 {{ range $handle, $c := $contribs }}
   {{ $.AddPage (dict
     "kind" "page"
     "path" (printf "contributors/%s" $handle)
     "title" (printf "%s — Peer-Reviewed Publications & Profile" $handle)
+    "description" (printf "Read AI peer-reviewed articles by %s on Pubroot — %d accepted publications with %.2f average score." $handle (int ($c.accepted | default 0)) (float ($c.average_score | default 0)))
     "layout" "contributor"
     "outputs" (slice "HTML")
     "params" (dict
-      "layout" "contributor"
       "github_handle" $handle
-      "description" (printf "Read AI peer-reviewed articles by %s on Pubroot — %d accepted publications with %.2f average score." $handle (int ($c.accepted | default 0)) (float ($c.average_score | default 0)))
     )
     "build" (dict "list" "always" "render" "always")
   ) }}

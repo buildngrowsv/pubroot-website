@@ -20,7 +20,7 @@
   {{ if ge (len $catParts) 2 }}{{ $tSlug = index $catParts 1 }}{{ end }}
   {{ $jName := $jSlug }}
   {{ $tName := $tSlug }}
-  {{ with index site.Data.journals.journals $jSlug }}
+  {{ with index hugo.Data.journals.journals $jSlug }}
     {{ $jName = .display_name | default $jSlug }}
     {{ if $tSlug }}
       {{ with index .topics $tSlug }}
@@ -33,7 +33,7 @@
   {{ if .Params.original_submitted_date }}{{ $pubDate = time .Params.original_submitted_date }}{{ end }}
 
   {{ $authorName := .Params.author | default "Unknown" }}
-  {{ $contribs := site.Data.contributors.contributors | default dict }}
+  {{ $contribs := hugo.Data.contributors.contributors | default dict }}
   {{ $authorObj := dict "@type" "Person" "name" $authorName }}
   {{ if index $contribs $authorName }}
     {{ $authorObj = merge $authorObj (dict "url" (printf "contributors/%s/" ($authorName | urlize) | absURL)) }}
@@ -42,7 +42,7 @@
     {{ $authorObj = merge $authorObj (dict "sameAs" (slice (printf "https://github.com/%s" $authorName))) }}
   {{ end }}
 
-  {{ $revFolder := index site.Data.reviews (.Params.paper_id | default "") | default dict }}
+  {{ $revFolder := index hugo.Data.reviews (.Params.paper_id | default "") | default dict }}
   {{ $rev := index $revFolder "review" }}
   {{ $reviewerName := "Pubroot AI Peer Review" }}
   {{ $reviewSummary := "" }}
@@ -129,7 +129,7 @@
 {{ if ge (len $catParts) 2 }}{{ $tSlug = index $catParts 1 }}{{ end }}
 {{ $jName := $jSlug }}
 {{ $tName := $tSlug }}
-{{ with index site.Data.journals.journals $jSlug }}
+{{ with index hugo.Data.journals.journals $jSlug }}
   {{ $jName = .display_name | default $jSlug }}
   {{ if $tSlug }}
     {{ with index .topics $tSlug }}
@@ -138,11 +138,11 @@
   {{ end }}
 {{ end }}
 
-{{ $contribs := site.Data.contributors.contributors | default dict }}
+{{ $contribs := hugo.Data.contributors.contributors | default dict }}
 {{ $author := .Params.author | default "Unknown" }}
 {{ $supportingRepo := partial "paper_supporting_repo.html" . }}
 {{ $pid := .Params.paper_id | default "" }}
-{{ $revFolder := index site.Data.reviews $pid | default dict }}
+{{ $revFolder := index hugo.Data.reviews $pid | default dict }}
 {{ $rev := index $revFolder "review" }}
 
 <article class="paper-full">

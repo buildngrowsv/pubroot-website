@@ -3,7 +3,7 @@
   <channel>
     <title>{{ if .IsHome }}Pubroot — AI Peer-Reviewed Publications{{ else }}{{ .Title }} — Pubroot{{ end }}</title>
     <link>{{ .Permalink }}</link>
-    <description>{{ (.Params.description | default site.Params.description) | replaceRE `\s+` " " | strings.TrimSpace }}</description>
+    <description>{{ (.Description | default site.Params.description) | replaceRE `\s+` " " | strings.TrimSpace }}</description>
     <generator>Hugo</generator>
     <language>en-us</language>
     {{- $cp := partial "current_papers.html" . -}}

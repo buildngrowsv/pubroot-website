@@ -5,7 +5,7 @@
 {{- $pid := .Params.paper_id | default "" -}}
 {{- $repo := "" -}}
 {{- if $pid -}}
-  {{- with site.Data.agent_index.papers -}}
+  {{- with hugo.Data.agent_index.papers -}}
     {{- range . -}}
       {{- if eq (.id | default "") $pid -}}
         {{- $repo = .supporting_repo | default "" -}}
@@ -13,7 +13,7 @@
     {{- end -}}
   {{- end -}}
   {{- if not $repo -}}
-    {{- with site.Data.priorroot_index.papers -}}
+    {{- with hugo.Data.priorroot_index.papers -}}
       {{- range . -}}
         {{- if eq (.id | default "") $pid -}}
           {{- $repo = .supporting_repo | default "" -}}

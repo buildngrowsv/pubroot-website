@@ -5,13 +5,13 @@
   or false if it should emit `noindex, follow` and be excluded from sitemap.xml.
 */}}
 {{- $indexable := true -}}
-{{- if or .Params.noindex (in (slice "404" "taxonomy" "term") .Kind) (eq (.Params.type | default "") "policy") -}}
+{{- if or .Params.noindex (in (slice "404" "taxonomy" "term") .Kind) (eq (.Type | default "") "policy") -}}
   {{- $indexable = false -}}
 {{- else if .Params.paper_id -}}
   {{- if in (slice "archived" "superseded" "retracted" "withdrawn") (.Params.status | default "") -}}
     {{- $indexable = false -}}
   {{- end -}}
-{{- else if or (eq (.Layout | default "") "contributor") (eq (.Params.layout | default "") "contributor") -}}
+{{- else if eq (.Layout | default "") "contributor" -}}
   {{- $cp := partial "current_papers.html" . -}}
   {{- $authorPapers := where $cp "Params.author" (.Params.github_handle | default "") -}}
   {{- if eq (len $authorPapers) 0 -}}
@@ -29,7 +29,7 @@
     {{- $catSlug := printf "%s/%s" (.Params.journal_slug | default "") (.Params.topic_slug | default "") -}}
     {{- $hubCount = len (where $cp "Params.category" $catSlug) -}}
   {{- else if eq .Params.hub_type "contributors_index" -}}
-    {{- $hubCount = len (site.Data.contributors.contributors | default dict) -}}
+    {{- $hubCount = len (hugo.Data.contributors.contributors | default dict) -}}
   {{- else -}}
     {{- $secPapers := where .RegularPagesRecursive "Params.paper_id" "!=" nil -}}
     {{- $secNonCurrent := where $secPapers "Params.status" "in" (slice "archived" "superseded" "retracted" "withdrawn") -}}

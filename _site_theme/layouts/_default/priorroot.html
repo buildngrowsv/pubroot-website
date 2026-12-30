@@ -79,7 +79,7 @@
 
 {{ define "main" }}
 {{ $cp := partial "current_papers.html" . }}
-{{ $contribs := site.Data.contributors.contributors | default dict }}
+{{ $contribs := hugo.Data.contributors.contributors | default dict }}
 {{ $disclosures := slice }}
 {{ range $cp.ByDate.Reverse }}
   {{ if strings.HasPrefix (.Params.category | default "") "prior-art/" }}

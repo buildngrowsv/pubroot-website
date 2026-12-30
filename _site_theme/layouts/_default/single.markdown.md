@@ -6,7 +6,7 @@
 {{- if .Params.original_submitted_date }}{{ $pubDate = time .Params.original_submitted_date }}{{ end -}}
 {{- $badgeLabel := index site.Params.badges (.Params.badge | default "text_only") | default "Text Only" -}}
 {{- $supportingRepo := partial "paper_supporting_repo.html" . -}}
-{{- $revFolder := index site.Data.reviews $pid | default dict -}}
+{{- $revFolder := index hugo.Data.reviews $pid | default dict -}}
 {{- $rev := index $revFolder "review" -}}
 # {{ $cleanTitle }}
 

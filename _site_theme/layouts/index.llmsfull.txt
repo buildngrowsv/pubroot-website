@@ -1,4 +1,4 @@
-{{- $journals := site.Data.journals.journals | default dict -}}
+{{- $journals := hugo.Data.journals.journals | default dict -}}
 {{- $cp := partial "current_papers.html" . -}}
 # Pubroot — Complete Peer-Reviewed Corpus (llms-full.txt)
 

@@ -20,7 +20,7 @@
 
 {{ define "main" }}
   {{ $handle := .Params.github_handle | default "" }}
-  {{ $stats := index (site.Data.contributors.contributors | default dict) $handle }}
+  {{ $stats := index (hugo.Data.contributors.contributors | default dict) $handle }}
   {{ $currentPapers := partial "current_papers.html" . }}
   {{ $papers := where $currentPapers.ByDate.Reverse "Params.author" $handle }}
 

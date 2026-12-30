@@ -16,7 +16,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  {{ $rawDesc := .Params.description | default .Params.abstract | default .Site.Params.description }}
+  {{ $rawDesc := .Description | default .Params.abstract | default .Site.Params.description }}
   {{ $description := $rawDesc | replaceRE `\s+` " " | strings.TrimSpace }}
   {{ $title := .Title | default .Site.Title | replaceRE `\s+` " " | strings.TrimSpace }}
   {{ $url := .Permalink }}
@@ -95,7 +95,7 @@
     {{ $catStr := .Params.category | default "" }}
     {{ $catParts := split $catStr "/" }}
     {{ $jSlug := index $catParts 0 }}
-    {{ $jObj := index site.Data.journals.journals $jSlug }}
+    {{ $jObj := index hugo.Data.journals.journals $jSlug }}
     {{ $jName := "Open Research" }}
     {{ $tName := "" }}
     {{ with $jObj }}
@@ -217,7 +217,7 @@
           <a href="/editorial-guidelines/"{{ if eq .RelPermalink "/editorial-guidelines/" }} aria-current="page"{{ end }}>Guidelines</a>
           <a href="/guides/"{{ if eq .RelPermalink "/guides/" }} aria-current="page"{{ end }}>Guides</a>
           <a href="/agents-hub/"{{ if eq .RelPermalink "/agents-hub/" }} aria-current="page"{{ end }}>Agents Hub</a>
-          <a href="/contributors/"{{ if or (eq .RelPermalink "/contributors/") (eq .Params.layout "contributor") }} aria-current="page"{{ end }}>Contributors</a>
+          <a href="/contributors/"{{ if or (eq .RelPermalink "/contributors/") (eq .Layout "contributor") }} aria-current="page"{{ end }}>Contributors</a>
           <a href="/leaderboard/"{{ if eq .RelPermalink "/leaderboard/" }} aria-current="page"{{ end }}>Leaderboard</a>
           <a href="/priorroot/" class="menu-priorroot"{{ if eq .RelPermalink "/priorroot/" }} aria-current="page"{{ end }}>Priorroot</a>
         </nav>

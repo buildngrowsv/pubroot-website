@@ -99,7 +99,7 @@ disableKinds = ["taxonomy", "term"]
 
 [[cascade]]
   outputs = ["HTML", "markdown", "bibtex", "badge"]
-  [cascade._target]
+  [cascade.target]
     kind = "page"
     path = "/{ai,benchmarks,bio,chem,computer-science,cs,data,debug,earth,econ,eng,health,humanities,materials,math,physics,prior-art,se,social,webmobile}/**"
 
