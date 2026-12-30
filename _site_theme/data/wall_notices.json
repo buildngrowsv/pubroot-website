@@ -1,0 +1,82 @@
+{
+  "source": "https://gitlab.com/crossref/retraction-watch-data",
+  "snapshot": "2026-12-29",
+  "sha256": "ee0e2ede128c088fe07fe89652c5f28c4fd4b0135d2a8c52161e3c304c967916",
+  "categories": {
+    "Data": [
+      "possible data fabrication or falsification",
+      "data manipulation",
+      "duplicated data",
+      "unreliable data",
+      "missing source data or images",
+      "data integrity"
+    ],
+    "Images": [
+      "possible image fabrication or falsification",
+      "image manipulation",
+      "image duplication",
+      "unreliable images",
+      "image integrity"
+    ],
+    "Results and methods": [
+      "possible fabrication or falsification of results",
+      "manipulation of results",
+      "results that could not be reproduced",
+      "unreliable findings or conclusions",
+      "research methods",
+      "validity of the findings"
+    ],
+    "Peer review": [
+      "compromised peer review",
+      "the review process"
+    ],
+    "Plagiarism and duplication": [
+      "possible plagiarism of data",
+      "possible image plagiarism",
+      "possible text plagiarism",
+      "possible plagiarism",
+      "repeated text",
+      "duplicate publication or overlapping content",
+      "citations or attribution"
+    ],
+    "Paper mills": [
+      "possible paper mill involvement"
+    ],
+    "Authorship": [
+      "potentially false authorship",
+      "potentially false affiliations",
+      "authorship or affiliations"
+    ],
+    "Research ethics": [
+      "ethics approval or compliance",
+      "missing or withdrawn consent",
+      "participant welfare",
+      "animal welfare",
+      "conflicts of interest"
+    ]
+  },
+  "feeds": {
+    "retractions": {
+      "count": 42833,
+      "url": "/wall-data/retractions.json"
+    },
+    "concerns": {
+      "count": 1350,
+      "url": "/wall-data/concerns.json"
+    },
+    "flags": {
+      "count": 483,
+      "url": "/wall-data/flags.json"
+    }
+  },
+  "overlap": [
+    "palate-fusion-images",
+    "saponin-figures",
+    "shared-blots"
+  ],
+  "blacklight": {
+    "source": "https://blacklight.science/posts/papers-report-rng-data/",
+    "published": "2026-12-10",
+    "sha256": "5b4047ad63c903051d7467da4588004873b3ce424a8be634a8fa9a114dc52c7d"
+  }
+}

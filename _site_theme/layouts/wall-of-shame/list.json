@@ -1,0 +1,5 @@
+{{- $items := slice -}}
+{{- range .RegularPages.ByWeight -}}
+  {{- $items = $items | append (merge .Params.record (dict "url" .Permalink)) -}}
+{{- end -}}
+{{- dict "version" 1 "scope" hugo.Data.wall.scope "categories" hugo.Data.wall.categories "items" $items "notices" hugo.Data.wall_notices | jsonify -}}

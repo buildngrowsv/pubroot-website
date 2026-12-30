@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="258" viewBox="0 0 450 258" fill="none" stroke="#183f3a" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r=".8" fill="#487d70" stroke="none"/>
+    </pattern>
+    <pattern id="hatch" width="4" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <path d="M0 0V5" stroke-width="1.4"/>
+    </pattern>
+    <g id="lines" stroke="#5c7770" stroke-width="1.6">
+      <path d="M0 0h50m5 0h14M0 6h12m4 0h53M0 12h38m5 0h26M0 18h62"/>
+    </g>
+    <path id="plot" d="M0 34l7-10 8 3 9-16 7 4L39 0l8 7 7-4 9 10 9-10"/>
+  </defs>
+  <!-- Halftone and registration marks -->
+  <path d="M40 118a58 58 0 0 1 58-58h249a58 58 0 0 1 58 58v26a58 58 0 0 1-58 58H98a58 58 0 0 1-58-58z" fill="url(#dots)" stroke="none" opacity=".46"/>
+  <path d="M85 41h12m-6-6v12m271-3h12m-6-6v12M49 164h12m-6-6v12m274 54h9m-4.5-4.5v9" stroke="#759c8f" stroke-width="1.3"/>
+  <ellipse cx="227" cy="228" rx="159" ry="9" fill="url(#hatch)" opacity=".18" stroke="none"/>
+  <!-- Pages and printed figures -->
+  <g stroke-width="1.7" transform="rotate(12 210 130)">
+    <path fill="#bed6c9" d="M143 33h170v185H143z"/>
+    <path fill="url(#hatch)" opacity=".35" d="M143 33h170v185H143z"/>
+    <path fill="#fffdf2" d="M141 26h166v185H141z"/>
+    <path d="M273 44h22m-22 6h22m-22 6h22m-22 7h22m-22 6h22" opacity=".6"/>
+  </g>
+  <g transform="rotate(-8 188 130)" stroke-width="1.6">
+    <path d="M106 30h170v201H106z" fill="#173f39"/>
+    <path d="M101 26h172v201H101z" fill="#c0cfc0"/>
+    <path d="M96 21h145l27 27v175H96z" fill="#fffcf1"/>
+    <path d="M241 21v27h27z" fill="#cde1d3"/>
+    <path d="M112 39h30m5 0h10" stroke="#9e3526" stroke-width="3"/>
+    <path d="M112 52h115m-115 9h75" stroke-width="5"/>
+    <path d="M112 72h138" stroke-width="1"/>
+    <path fill="#e3eee4" d="M111 82h67v52h-67z"/>
+    <path d="M121 90v36h49m-42-6v-8m9 8V97m9 23v-14m9 14V93m9 27v-12" stroke-width="4" stroke-linecap="butt"/>
+    <use href="#lines" x="111" y="146"/>
+    <use href="#lines" x="111" y="171"/>
+    <use href="#lines" x="188" y="146"/>
+    <use href="#lines" x="188" y="171"/>
+    <path d="M111 200h139m-139 10h12m112 0h15" stroke-width="1"/>
+    <path d="M107 174q35-5 57 0m-54 4 39-2m28 14 7 5 12-18" stroke="#bf3c28" stroke-width="2.2"/>
+  </g>
+  <!-- Brass-edged inspection lens and handle -->
+  <g transform="rotate(40 273 117)" stroke-width="2">
+    <path d="M328 111h32v14h-32z" fill="#97b5a8"/>
+    <path d="M335 121h19" stroke-width="4"/>
+    <rect x="349" y="106" width="96" height="24" rx="9" fill="#183f3a"/>
+    <path d="M359 110h76q7 0 7 8" stroke="#86afa0" stroke-width="2.5"/>
+    <path d="M351 106h14v24h-14z" fill="#e2ac77"/>
+    <path d="M354 111v16m7-16v16" stroke-width="1.2"/>
+    <circle cx="273" cy="119" r="63" fill="#183f3a"/>
+    <circle cx="273" cy="115" r="62" fill="#b0cebc"/>
+    <circle cx="273" cy="115" r="56" fill="#f4f8eb"/>
+    <path d="M227 78a59 59 0 0 1 60-20" stroke="#fffdf0" stroke-width="2.5"/>
+  </g>
+  <g transform="rotate(-8 274 115)" stroke-width="1" opacity=".5">
+    <path d="M233 94h83m-88 15h93m-93 15h93m-88 15h83M245 81v70m15-76v81m15-81v81m15-81v81m15-76v70" stroke="#92b2a3"/>
+  </g>
+  <g transform="rotate(-8 274 115)" stroke-width="2.8">
+    <use href="#plot" x="238" y="91"/>
+    <use href="#plot" x="238" y="111" stroke="#bb3426"/>
+  </g>
+  <path d="M285 81c-33 6-45 56-18 60s55-59 19-57q-9-1-20 11" stroke="#b43328" stroke-width="2.1"/>
+  <path d="M332 64l17-13m-8 26 27-6m-49-17 5-17" stroke="#b43328" stroke-width="3"/>
+</svg>

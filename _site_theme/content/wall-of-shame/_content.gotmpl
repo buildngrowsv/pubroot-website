@@ -1,0 +1,33 @@
+{{/* Keep the archive, individual case pages and JSON feed on the same reviewed records. */}}
+{{ $seen := newScratch }}
+{{ range $i, $case := hugo.Data.wall.cases }}
+  {{ range slice "headline" "paper" "venue" "year" "summary" "tool" "finding" "outcome" "resolution" "checked" }}
+    {{ if not (index $case .) }}{{ errorf "Wall case %v needs %s" $i . }}{{ end }}
+  {{ end }}
+  {{ if or (not (findRE "^[a-z0-9]+(-[a-z0-9]+)*$" .slug)) (not (index hugo.Data.wall.categories .category)) }}
+    {{ errorf "Invalid slug or category for wall case %v" $i }}
+  {{ end }}
+  {{ if not (findRE "^https://(doi[.]org/10[.][0-9]{4,9}/[^[:space:]]+|arxiv[.]org/abs/[0-9]{4}[.][0-9]{4,5}v[1-9][0-9]*)$" .original) }}
+    {{ errorf "Wall case %s needs a DOI or versioned arXiv paper" .slug }}
+  {{ end }}
+  {{ $paper := replaceRE "(arxiv[.]org/abs/[0-9.]+)v[0-9]+$" "$1" (lower .original) }}
+  {{ range slice .slug $paper }}
+    {{ if $seen.Get . }}{{ errorf "Duplicate wall case %s" . }}{{ end }}
+    {{ $seen.Set . true }}
+  {{ end }}
+  {{ $sources := slice .story .evidence }}
+  {{ with .additional }}{{ $sources = $sources | append . }}{{ end }}
+  {{ range $sources }}
+    {{ if or (not .name) (not (findRE "^https://[^/[:space:]]+/[^[:space:]]+" .url)) (eq .url $case.original) }}
+      {{ errorf "Wall case %s needs a named public report and supporting evidence" $case.slug }}
+    {{ end }}
+  {{ end }}
+  {{ if or (eq .story.url .evidence.url) (not .story.date) (gt (time.AsTime .story.date) (time.AsTime .checked)) }}
+    {{ errorf "Check sources and dates for wall case %s" .slug }}
+  {{ end }}
+  {{ if ne (eq .category "falsification") (eq .outcome "Board finding") }}
+    {{ errorf "Wall case %s requires a formal finding for falsification" .slug }}
+  {{ end }}
+  {{ $.AddPage (dict "path" .slug "title" .headline "description" .summary "weight" (add $i 1)
+    "params" (dict "record" .) "build" (dict "list" "local" "render" "always")) }}
+{{ end }}

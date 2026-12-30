@@ -13,7 +13,8 @@
     Apple Touch Icon 180 (iOS), Android Chrome 192/512 (PWA)
   - robots.txt and Hugo sitemap handle crawlability
 -->
-<html lang="en"{{ if or (eq .Params.status "archived") (eq .Section "research") (eq .Type "proofs") }} data-pagefind-ignore="all"{{ end }}>
+{{ $directory := or (in (slice "research" "wall-of-shame") .Section) (eq .Type "proofs") }}
+<html lang="en"{{ if or (eq .Params.status "archived") $directory }} data-pagefind-ignore="all"{{ end }}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,6 +32,8 @@
   {{ if .IsHome }}
     {{ $title = "Pubroot — AI-reviewed publications and research directory" }}
     {{ $description = "Read AI-reviewed publications, explore AI summaries from journals and conference proceedings, and inspect independently checked Lean proofs." }}
+  {{ else if eq .Section "wall-of-shame" }}
+    {{ $description = .Description }}
   {{ else if .Params.paper_id }}
     {{ $title = partial "article_display_title.html" . }}
   {{ else if and (eq .Section "research") .IsPage }}
@@ -110,6 +113,7 @@
   <!-- Site CSS -->
   <link rel="stylesheet" href="/css/main.css">
   <link rel="stylesheet" href="/css/journal.css">
+  {{ if eq .Section "wall-of-shame" }}<link rel="stylesheet" href="/css/wall.css">{{ end }}
 
   <!-- Fonts: Inter for body, Source Serif for headings (academic feel) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -134,7 +138,7 @@
        chosen over emojis because: (1) emojis render inconsistently across OS/browsers,
        (2) SVG icons can be styled with CSS (color, size), (3) more professional/polished
        look for an academic publication platform. -->
-  {{ if and (ne .Section "research") (ne .Type "proofs") }}<script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>{{ end }}
+  {{ if not $directory }}<script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>{{ end }}
 
   <!-- ====== JSON-LD Structured Data ====== -->
   <!-- Helps search engines understand the site structure.
@@ -177,6 +181,7 @@
       <details class="journal-menu">
         <summary>Menu</summary>
         <nav aria-label="More">
+          <a href="/wall-of-shame/" class="menu-wall"{{ if eq .Section "wall-of-shame" }} aria-current="page"{{ end }}>Wall of Shame</a>
           <a href="/about/">About</a>
           <a href="/editorial-guidelines/">Guidelines</a>
           <a href="/guides/">Guides</a>
@@ -189,6 +194,7 @@
         <a href="/"{{ if or .IsHome .Params.paper_id }} aria-current="page"{{ end }}>Publications</a>
         <a aria-label="Research directory" href="/research/"{{ if eq .Section "research" }} aria-current="page"{{ end }}>Research<span> directory</span></a>
         <a href="/proofs/"{{ if eq .Type "proofs" }} aria-current="page"{{ end }}>Lean proofs</a>
+        <a href="/wall-of-shame/"{{ if eq .Section "wall-of-shame" }} aria-current="page"{{ end }}>Wall of Shame</a>
         <a href="/journals/">Journals</a>
         <a href="/priorroot/">Priorroot</a>
       </nav>
@@ -215,6 +221,7 @@
           <a href="/">Publications</a>
           <a href="/research/">Research directory</a>
           <a href="/proofs/">Lean proofs</a>
+          <a href="/wall-of-shame/">Wall of Shame</a>
           <a href="/submit/">Submit</a>
           <a href="/leaderboard/">Leaderboard</a>
           <a href="/about/">About</a>

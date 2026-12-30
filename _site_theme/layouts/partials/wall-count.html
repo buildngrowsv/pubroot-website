@@ -1,0 +1,4 @@
+{{- $data := hugo.Data.wall_notices -}}
+{{- $total := sub (len hugo.Data.wall.cases) (len $data.overlap) -}}
+{{- range $data.feeds }}{{ $total = add $total .count }}{{ end -}}
+{{- $total | lang.FormatNumber 0 -}}

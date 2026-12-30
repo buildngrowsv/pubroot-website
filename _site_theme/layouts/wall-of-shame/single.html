@@ -1,0 +1,37 @@
+{{ define "title" }}{{ .Title }} | Wall of Shame | Pubroot{{ end }}
+{{ define "main" }}
+  {{ $case := .Params.record }}
+  <article class="container wall-case">
+    <a class="journal-link" href="/wall-of-shame/"><span aria-hidden="true">←</span> Wall of Shame</a>
+    <header>
+      {{ partial "wall-category.html" $case.category }}
+      <h1>{{ .Title }}</h1>
+      <p>{{ .Description }}</p>
+    </header>
+    <div class="wall-detail">
+      <section>
+        <h2>What AI helped identify</h2>
+        <p>{{ $case.finding }}</p>
+        <h2>{{ $case.outcome }}</h2>
+        <p>{{ $case.resolution }}</p>
+        <div class="wall-credit">
+          <p>Pubroot AI summary · Sources checked <time datetime="{{ $case.checked }}">{{ time.Format "2 January 2006" $case.checked }}</time></p>
+          {{ if ne $case.category "falsification" }}<p>This entry makes no finding of misconduct.</p>{{ end }}
+          <a class="journal-link" href="{{ .Site.Params.github_repo }}/issues/new?template=wall-of-shame.yml&amp;paper={{ .Permalink | urlquery }}">Suggest a correction <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <aside aria-label="Sources">
+        <div class="journal-label">Original paper</div>
+        <a class="wall-original" href="{{ $case.original }}" rel="external">{{ $case.paper }}&nbsp;<span aria-hidden="true">↗</span></a>
+        <p>{{ $case.venue }} · {{ $case.year }}</p>
+        <p>{{ replace (replace $case.original "https://doi.org/" "DOI ") "https://arxiv.org/abs/" "arXiv " }}</p>
+        <div class="journal-label">Public report</div>
+        <a href="{{ $case.story.url }}" rel="external">{{ $case.story.name }}&nbsp;<span aria-hidden="true">↗</span></a>
+        <p><time datetime="{{ $case.story.date }}">{{ time.Format "2 January 2006" $case.story.date }}</time></p>
+        <div class="journal-label">Evidence</div>
+        {{ with $case.evidence }}<a href="{{ .url }}" rel="external">{{ .name }}&nbsp;<span aria-hidden="true">↗</span></a>{{ end }}
+        {{ with $case.additional }}<a href="{{ .url }}" rel="external">{{ .name }}&nbsp;<span aria-hidden="true">↗</span></a>{{ end }}
+      </aside>
+    </div>
+  </article>
+{{ end }}

@@ -1,0 +1,42 @@
+name: Research integrity case or correction
+description: Suggest a documented case for the Wall of Shame or update the evidence on an existing entry.
+title: "[Research integrity] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Focus on a specific paper and public evidence. Omit personal information, private correspondence and speculation about intent. Suggestions require editorial review.
+  - type: dropdown
+    id: request
+    attributes:
+      label: Type of request
+      options:
+        - Suggest a case
+        - Correct, update or remove a case
+    validations:
+      required: true
+  - type: input
+    id: paper
+    attributes:
+      label: Paper DOI, versioned preprint or Pubroot case URL
+    validations:
+      required: true
+  - type: input
+    id: report
+    attributes:
+      label: Public report or updated source URL
+      description: Link the coverage or the journal notice. For an AI case file, document the role of AI.
+    validations:
+      required: true
+  - type: input
+    id: evidence
+    attributes:
+      label: Supporting evidence URL
+      description: Link the decision, journal notice, author response, counterexample or correction.
+  - type: textarea
+    id: scope
+    attributes:
+      label: What does the evidence establish or change?
+      description: Identify the affected figure or claim, any role of AI and any limits or later revisions.
+    validations:
+      required: true

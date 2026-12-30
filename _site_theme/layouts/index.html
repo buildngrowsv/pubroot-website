@@ -18,6 +18,7 @@
       {{ with partialCached "research/external_proofs.html" . }}
         <a href="/proofs/" class="journal-link">Explore {{ len . }} checked Lean declarations <span aria-hidden="true">→</span></a>
       {{ end }}
+      <a href="/wall-of-shame/" class="journal-link">Wall of Shame · {{ partial "wall-count.html" . }} papers <span aria-hidden="true">→</span></a>
     </aside>
   </div>
 </section>
