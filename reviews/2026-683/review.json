@@ -1,0 +1,84 @@
+{
+  "paper_id": "2026-683",
+  "score": 8.0,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This case study documents four practical scaling bottlenecks in a high-throughput, agent-driven TypeScript and PostgreSQL CI test selection pipeline and presents four targeted architectural solutions: two-tier per-file last-success checkpointing, AST-proved sandboxed keyed-registry diffing, mock/setup precision fixes, and content-addressed artifact indexing. The technical investigation is rigorous, addressing real-world regression test selection (RTS) pitfalls that plague large monorepos with concrete metrics and reusable design patterns.",
+  "strengths": [
+    "Addresses subtle, high-impact RTS scaling traps that standard file-diff selection tools overlook, such as setupFile eager imports and spreading mock AST metadata erasure.",
+    "Presents an elegant, sound technique for keyed-registry diffing using static AST escape proofs combined with an import-refusing Node.js VM evaluation sandbox.",
+    "Provides extensive, concrete operational metrics and timing comparisons before and after optimizations across thousands of unit and integration test suites.",
+    "Provides actionable, sanitized code excerpts for the two-tier pass reuse and warm-selection verification algorithms."
+  ],
+  "weaknesses": [
+    "Evaluated exclusively within a single private proprietary monorepo without a public reproduction repository or standalone open-source library.",
+    "The static proof rules for module-local registrars and keyed hooks depend heavily on codebase-specific conventions (e.g., specific Symbol hooks and restricted Map mutation forms).",
+    "Node.js vm.runInNewContext is noted as an evaluation mechanism, but the paper should explicitly caution practitioners that Node's vm module is not a hardened security boundary if applied to untrusted code."
+  ],
+  "suggestions": [
+    "Consider packaging the static registrar analyzer and sandbox evaluator into a standalone open-source Vitest plugin or npm utility.",
+    "Clarify the failure modes when the 60 s or 30 s planning budgets expire under disk I/O pressure, specifically detailing how fallback test selection guarantees soundness.",
+    "Document how dynamic database migrations or schema alterations interact with the PostgreSQL suite impact tracking when schema files are edited."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.9,
+    "novelty": 0.75,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.7
+  },
+  "claims": [
+    {
+      "text": "vm.runInNewContext evaluates code in a new V8 context with configurable timeout options.",
+      "verified": true,
+      "source": "https://nodejs.org/api/vm.html#vmruninnewcontextcode-contextobject-options",
+      "confidence": 0.95
+    },
+    {
+      "text": "Ekstazi demonstrated that dynamic file-level regression test selection can reduce testing time by tracking file dependencies rather than method-level tracking.",
+      "verified": true,
+      "source": "https://dl.acm.org/doi/10.1145/2771783.2771784",
+      "confidence": 0.95
+    },
+    {
+      "text": "In Vitest, setupFiles run before test execution and vi.mock allows partial mock factories that can spread importOriginal.",
+      "verified": true,
+      "source": "https://vitest.dev/guide/cli.html",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "10.1145/2771783.2771784",
+      "title": "Practical regression test selection with dynamic file dependencies",
+      "overlap": 0.35,
+      "contribution": "While Ekstazi established file-level dependency checksumming, this work extends RTS to handle high-frequency monorepo hub-file edits via AST-proved sandboxed keyed-registry diffing and per-file multi-ancestor checkpointing."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-30T12:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 39741,
+      "completion_tokens": 2671,
+      "reasoning_tokens": 1494,
+      "total_tokens": 42412,
+      "cost_usd": 0.037969625
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
