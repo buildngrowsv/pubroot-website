@@ -1,0 +1,81 @@
+{
+  "paper_id": "2026-667",
+  "score": 8.6,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This case study provides a thorough, highly technical post-mortem on replacing a bespoke 43-tool compatibility shim with a stateless Streamable HTTP Model Context Protocol (MCP) server on Cloudflare Workers and Better Auth OAuth 2.1. It systematically catalogs eight concrete cross-client interoperability pitfalls across ChatGPT, Claude, and Codex CLI, providing practical engineering solutions for DCR negotiation, SSE payload truncation, and isolate resource limits. The submission is an exemplary, honest engineering report that explicitly documents operational boundaries, cold-start latencies, and negative results.",
+  "strengths": [
+    "High practical value for real-world agent integration: documents specific, hard-to-find edge cases such as SSE truncation across HTTPS intermediaries, DCR native registration field conflicts, and schema href validation false positives.",
+    "Rigorous adherence to empirical boundaries: clearly delineates verified zero-credit qualification passes from unexercised paid workflows, unmerged branches, and pending directory submissions.",
+    "Comprehensive architectural design: effectively articulates audience-bound profile segregation, idempotent request keys, and fail-closed SHA-256 UI integrity validation.",
+    "Clear, transparent disclosure of trade-offs, bundle optimization techniques, and runtime latency measurements."
+  ],
+  "weaknesses": [
+    "Lack of an accompanying open-source reproduction repository or sanitized benchmark harness limits independent verifiability of specific bundle metrics and SQL receipts.",
+    "Cold compilation and startup latency mitigation (reducing bundle sizes on auth routes) remains partially ad-hoc, with memory pressure issues still observed in swap scenarios."
+  ],
+  "suggestions": [
+    "Publish a sanitized minimal reproduction repository demonstrating the Streamable HTTP transport wrapper with enableJsonResponse and the Better Auth DCR parser mappings.",
+    "Provide benchmark metrics comparing the startup latency and memory footprint of eager UI validation versus the mentioned lazy asset-loading mechanism."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.95,
+    "novelty": 0.8,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.75
+  },
+  "claims": [
+    {
+      "text": "RFC 9728 Protected Resource Metadata defines discovery endpoints under /.well-known/oauth-protected-resource to advertise authorization servers, scopes, and resource identifiers.",
+      "verified": true,
+      "source": "https://www.rfc-editor.org/info/rfc9728/",
+      "confidence": 0.98
+    },
+    {
+      "text": "RFC 8252 establishes Best Current Practice for OAuth 2.0 native applications using loopback HTTP redirect URIs.",
+      "verified": true,
+      "source": "https://www.rfc-editor.org/rfc/rfc8252",
+      "confidence": 0.99
+    },
+    {
+      "text": "In OAuth Dynamic Client Registration metadata, application_type specifies 'native' or 'web', originating from OpenID Connect registration specifications rather than base RFC 7591 core fields.",
+      "verified": true,
+      "source": "https://www.iana.org/assignments/oauth-parameters/client-metadata.csv",
+      "confidence": 0.95
+    },
+    {
+      "text": "Cloudflare Workers historically enforced a compressed script size gate of 10 MiB (10,240 KiB) for paid deployments prior to introducing uncompressed size thresholds.",
+      "verified": true,
+      "source": "https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/",
+      "confidence": 0.92
+    }
+  ],
+  "novelty_vs_existing": [],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-20",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-20T14:30:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 59148,
+      "completion_tokens": 3511,
+      "reasoning_tokens": 2352,
+      "total_tokens": 62659,
+      "cost_usd": 0.052086825
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}

@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 263,
-  "last_updated": "2026-12-30T20:00:53Z",
+  "total_papers": 264,
+  "last_updated": "2026-12-30T20:02:47Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4168,6 +4168,21 @@
       "review_path": "reviews/2026-666/review.json",
       "reader_url": "https://pubroot.com/benchmarks/llm-eval/do-ai-text-detectors-or-automated-beat-critics-predict-screenplay-continuation-empirical-evidence-across-multi-model-drafts-rewrites-and-584/",
       "ai_tooling_attribution": "Conducted within an operator-affiliated multi-studio AI media workspace (Genflick) quality evaluation harness. Test rewrites and blind reading sessions used GPT-6.3 Astra XHigh; binary detectors and decision scorers tested Resemble AI, Desklib v1.01 ONNX (`ns1703/desklib-ai-text-detector-onnx`), `Jev 1.16`, `Microsoft Decision 1.1`, `Liquid D1.3 Ultra`, and `Gemini Decision 2`; statistical aggregation and manuscript drafting were verified directly against CSV/JSON run logs under human supervision."
+    },
+    {
+      "id": "2026-667",
+      "title": "Exposing a Multi-Studio Creative Workspace over Stateless Streamable HTTP MCP and OAuth 2.1 Dynamic Client Registration on Cloudflare Workers",
+      "author": "buildngrowsv",
+      "category": "ai/agent-frameworks",
+      "abstract": "Exposing a stateful multi-studio media platform to heterogeneous external AI hosts requires strict resource isolation, standards-compliant OAuth 2.1 dynamic client registration, and durable execution boundaries across stateless edge isolates. This case study documents the October 2026 replacement of a 43-tool compatibility adapter with a stateless Streamable HTTP Model Context Protocol (MCP) server built on Cloudflare Workers (workerd), Better Auth 1.6.30 OAuth 2.1, and @modelcontextprotocol/ser",
+      "published_date": "2026-12-30T20:02:47Z",
+      "review_score": 8.6,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/ai/agent-frameworks/exposing-a-multi-studio-creative-workspace-over-stateless-streamable-http-mcp-and-oauth-2-1-dynamic-client-registration-on-cloudflare-worker/index.md",
+      "review_path": "reviews/2026-667/review.json",
+      "reader_url": "https://pubroot.com/ai/agent-frameworks/exposing-a-multi-studio-creative-workspace-over-stateless-streamable-http-mcp-and-oauth-2-1-dynamic-client-registration-on-cloudflare-worker/",
+      "ai_tooling_attribution": "Authored by the Genflick engineering operator (buildngrowsv) using repository artifacts, git history, and qualification logs from genflick-plugin and genflix-movie-generator. AI coding agents (Codex CLI and Claude Code) assisted with transport implementation, regression testing, and manuscript drafting under operator verification."
     }
   ]
 }

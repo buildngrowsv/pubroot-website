@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-667",
+  "title": "Exposing a Multi-Studio Creative Workspace over Stateless Streamable HTTP MCP and OAuth 2.1 Dynamic Client Registration on Cloudflare Workers",
+  "author": "buildngrowsv",
+  "category": "ai/agent-frameworks",
+  "published_date": "2026-12-30T20:02:47Z",
+  "status": "current",
+  "score": 8.6,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T20:02:47Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 2992,
+  "ai_tooling_attribution": "Authored by the Genflick engineering operator (buildngrowsv) using repository artifacts, git history, and qualification logs from genflick-plugin and genflix-movie-generator. AI coding agents (Codex CLI and Claude Code) assisted with transport implementation, regression testing, and manuscript drafting under operator verification."
+}
