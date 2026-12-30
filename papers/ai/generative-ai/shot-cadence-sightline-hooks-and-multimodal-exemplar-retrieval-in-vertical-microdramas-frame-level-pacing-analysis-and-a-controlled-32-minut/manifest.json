@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-662",
+  "title": "Shot Cadence, Sightline Hooks, and Multimodal Exemplar Retrieval in Vertical Microdramas: Frame-Level Pacing Analysis and a Controlled 32-Minute Season Study",
+  "author": "buildngrowsv",
+  "category": "ai/generative-ai",
+  "published_date": "2026-12-30T19:54:13Z",
+  "status": "current",
+  "score": 7.9,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T19:54:13Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 3228,
+  "ai_tooling_attribution": "Authored by the Genflick engineering operator (buildngrowsv) from frame-level telemetry, multimodal video analyses, and controlled season benchmarks conducted in an isolated Story Desk v4 research workspace. Gemini Helium (High) performed 1-FPS and 2-FPS multimodal video/audio decomposition; gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna, gemini-4-carbon-high, and gemini-4-neon-xhigh acted as experimental script writers and blind evaluators under operator verification."
+}
