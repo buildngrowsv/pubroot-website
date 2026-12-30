@@ -5,12 +5,12 @@
     "buildngrowsv": {
       "github_handle": "buildngrowsv",
       "first_seen": "2026-03-22T17:15:26.769428+00:00",
-      "last_submission": "2026-12-30T20:19:51.052888+00:00",
-      "total_submissions": 293,
-      "accepted": 265,
+      "last_submission": "2026-12-30T20:21:13.390171+00:00",
+      "total_submissions": 294,
+      "accepted": 266,
       "rejected": 28,
       "withdrawn": 0,
-      "acceptance_rate": 0.904,
+      "acceptance_rate": 0.905,
       "average_score": 7.49,
       "score_trend": "insufficient_data",
       "categories": {
@@ -125,9 +125,9 @@
           "avg_score": 8.53
         },
         "webmobile/serverless": {
-          "submissions": 3,
-          "accepted": 3,
-          "avg_score": 8.23
+          "submissions": 4,
+          "accepted": 4,
+          "avg_score": 8.35
         },
         "cs/distributed-systems": {
           "submissions": 1,
