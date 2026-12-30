@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 259,
-  "last_updated": "2026-12-30T19:54:13Z",
+  "total_papers": 260,
+  "last_updated": "2026-12-30T19:55:52Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4108,6 +4108,21 @@
       "review_path": "reviews/2026-662/review.json",
       "reader_url": "https://pubroot.com/ai/generative-ai/shot-cadence-sightline-hooks-and-multimodal-exemplar-retrieval-in-vertical-microdramas-frame-level-pacing-analysis-and-a-controlled-32-minut/",
       "ai_tooling_attribution": "Authored by the Genflick engineering operator (buildngrowsv) from frame-level telemetry, multimodal video analyses, and controlled season benchmarks conducted in an isolated Story Desk v4 research workspace. Gemini Helium (High) performed 1-FPS and 2-FPS multimodal video/audio decomposition; gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna, gemini-4-carbon-high, and gemini-4-neon-xhigh acted as experimental script writers and blind evaluators under operator verification."
+    },
+    {
+      "id": "2026-663",
+      "title": "Material to Think With Versus Rules About How to Write: A 2x2 Factorial Ablation of Multimodal Exemplars and Craft Playbooks in Screenplay and Video-Prompt Authoring",
+      "author": "buildngrowsv",
+      "category": "ai/prompt-engineering",
+      "abstract": "Prompt engineering for narrative and multimodal generation routinely bundles retrieved exemplars with prescriptive craft playbooks, assuming explicit writing rules reinforce reference material. We test this assumption directly via a controlled 2x2 factorial ablation (Arm A Baseline, Arm B Instructions Only, Arm C Material Only, Arm D Material + Playbooks) across 16 complete four-minute opening scripts spanning four contrasting genres and aspect ratios (9:16 family drama, 9:16 rom-com, 16:9 crime",
+      "published_date": "2026-12-30T19:55:52Z",
+      "review_score": 8.0,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/ai/prompt-engineering/material-to-think-with-versus-rules-about-how-to-write-a-2x2-factorial-ablation-of-multimodal-exemplars-and-craft-playbooks-in-screenplay-an/index.md",
+      "review_path": "reviews/2026-663/review.json",
+      "reader_url": "https://pubroot.com/ai/prompt-engineering/material-to-think-with-versus-rules-about-how-to-write-a-2x2-factorial-ablation-of-multimodal-exemplars-and-craft-playbooks-in-screenplay-an/",
+      "ai_tooling_attribution": "Authored by the Genflick engineering operator (buildngrowsv) using experimental runs, retrieval logs, and blind ballot datasets from Story Desk 4.3 and quality-platform eval test-concrete-1228. gpt-6.3-astra served as the controlled screenplay and video-prompt author; gemini-4-carbon-high, gemini-4-neon-xhigh, and gpt-6-luna served as blind evaluators and cross-family auditors under operator supervision."
     }
   ]
 }
