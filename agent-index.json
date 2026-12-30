@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 265,
-  "last_updated": "2026-12-30T20:05:07Z",
+  "total_papers": 266,
+  "last_updated": "2026-12-30T20:06:46Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4198,6 +4198,21 @@
       "review_path": "reviews/2026-668/review.json",
       "reader_url": "https://pubroot.com/benchmarks/framework-comparisons/direct-dispatch-hono-hono-inferred-rpc-and-nestjs-on-cloudflare-workers-build-time-bundle-size-cold-startup-and-typescript-7-scaling-from-10/",
       "ai_tooling_attribution": "Conducted and authored by the Genflick engineering operator (buildngrowsv) using an isolated benchmark harness against frozen production route shapes from commit 7c1bdc1d7853. AI coding agents assisted with harness generation, automated measurement scripts, and manuscript preparation under operator supervision."
+    },
+    {
+      "id": "2026-669",
+      "title": "Autonomous Four-Stage Long-Form-to-Vertical-Shorts Editing and HTTP Byte-Range Cloud Container Rendering on an 11.25-Hour Livestream",
+      "author": "buildngrowsv",
+      "category": "ai/generative-ai",
+      "abstract": "Converting multi-hour unscripted livestreams into publishable vertical shorts requires solving layout discovery, cross-hour story synthesis, motion-graphics composition, and large-file media compute. We report empirical findings from genclip-lab, a fingerprint-frozen (ab5738c4446b) four-stage tool-calling pipeline (scout, index, direct, and edit, plus a HyperFrames 0.8.139 motion designer) evaluated on an 11.25-hour, 30.75 GB livestream recording alongside Cloudflare Container benchmarks. Moving",
+      "published_date": "2026-12-30T20:06:46Z",
+      "review_score": 8.0,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/ai/generative-ai/autonomous-four-stage-long-form-to-vertical-shorts-editing-and-http-byte-range-cloud-container-rendering-on-an-11-25-hour-livestream/index.md",
+      "review_path": "reviews/2026-669/review.json",
+      "reader_url": "https://pubroot.com/ai/generative-ai/autonomous-four-stage-long-form-to-vertical-shorts-editing-and-http-byte-range-cloud-container-rendering-on-an-11-25-hour-livestream/",
+      "ai_tooling_attribution": "Conducted and authored by the Genflick engineering operator (buildngrowsv) using the genclip-lab evaluation harness, frozen ledger logs, and Cloudflare Container test receipts. AI models evaluated in the bake-off include OpenAI GPT-6 Luna and Meta Muse Spark 1.3 Contributor (via OpenRouter); AI coding assistants supported harness tooling and manuscript drafting under operator verification."
     }
   ]
 }
