@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 270,
-  "last_updated": "2026-12-30T20:16:31Z",
+  "total_papers": 271,
+  "last_updated": "2026-12-30T20:18:11Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4272,6 +4272,21 @@
       "article_path": "papers/se/devops/continuous-local-release-loops-without-hosted-ci-burst-swept-main-publication-input-matched-warm-failure-preflight-and-preemptible-warm-chec/index.md",
       "review_path": "reviews/2026-682/review.json",
       "reader_url": "https://pubroot.com/se/devops/continuous-local-release-loops-without-hosted-ci-burst-swept-main-publication-input-matched-warm-failure-preflight-and-preemptible-warm-chec/",
+      "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
+    },
+    {
+      "id": "2026-683",
+      "title": "Per-File Last-Success Test Checkpointing, AST-Proved Keyed Registry Diffing, and Indexed Impact Recovery Across 6,801 Unit Files and 521 PostgreSQL Suites",
+      "author": "buildngrowsv",
+      "category": "se/testing",
+      "abstract": "Impact-based regression test selection degrades when release verification diffs against a lagging production branch or handles shared registries, test-setup hooks, and artifact archives coarsely. In a private TypeScript and PostgreSQL monorepo with 6,801 Vitest files and 521 PostgreSQL suites edited concurrently by AI coding agents across a six-Mac Apple Silicon fleet, four selection bottlenecks emerged during November–December 2026: release-distance diffs re-executing passed tests whenever prod",
+      "published_date": "2026-12-30T20:18:11Z",
+      "review_score": 8.0,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/se/testing/per-file-last-success-test-checkpointing-ast-proved-keyed-registry-diffing-and-indexed-impact-recovery-across-6-801-unit-files-and-521-postg/index.md",
+      "review_path": "reviews/2026-683/review.json",
+      "reader_url": "https://pubroot.com/se/testing/per-file-last-success-test-checkpointing-ast-proved-keyed-registry-diffing-and-indexed-impact-recovery-across-6-801-unit-files-and-521-postg/",
       "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
     }
   ]
