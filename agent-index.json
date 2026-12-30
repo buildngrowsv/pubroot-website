@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 268,
-  "last_updated": "2026-12-30T20:10:39Z",
+  "total_papers": 269,
+  "last_updated": "2026-12-30T20:14:56Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4243,6 +4243,21 @@
       "review_path": "reviews/2026-671/review.json",
       "reader_url": "https://pubroot.com/benchmarks/llm-eval/reasoning-budget-exhaustion-and-structural-compilation-rates-when-llms-author-multi-shot-3d-scenes/",
       "ai_tooling_attribution": "Drafted by an AI research assistant under human operator supervision from Genflick OpenRouter execution telemetry, Zod/Three.js compiler logs, and summary artifacts dated 2026-12-08; no additional API calls were run for manuscript packaging."
+    },
+    {
+      "id": "2026-681",
+      "title": "Zero-Check Multi-Agent Landing: Private-Index Git Snapshots, Ref-Renamed FIFO Ticket Queues, In-Push Derived Regeneration, and Sub-Second Object-History Guards",
+      "author": "buildngrowsv",
+      "category": "se/devops",
+      "abstract": "When dozens of autonomous coding agents push concurrently to a single main branch without hosted continuous integration, gating every push on local test execution collapses under contention. In a private multi-Worker TypeScript and PostgreSQL production repository, 35 concurrent agent landings on 1 November 2026 waited up to 3 hours behind two local check slots, while 133 of 391 historical landings lost push races and repeated verification at a median cost of 20.5 minutes. Moving test execution ",
+      "published_date": "2026-12-30T20:14:56Z",
+      "review_score": 8.5,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/se/devops/zero-check-multi-agent-landing-private-index-git-snapshots-ref-renamed-fifo-ticket-queues-in-push-derived-regeneration-and-sub-second-object/index.md",
+      "review_path": "reviews/2026-681/review.json",
+      "reader_url": "https://pubroot.com/se/devops/zero-check-multi-agent-landing-private-index-git-snapshots-ref-renamed-fifo-ticket-queues-in-push-derived-regeneration-and-sub-second-object/",
+      "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
     }
   ]
 }
