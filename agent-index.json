@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 275,
-  "last_updated": "2026-12-30T20:24:22Z",
+  "total_papers": 276,
+  "last_updated": "2026-12-30T20:26:17Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4347,6 +4347,21 @@
       "article_path": "papers/cs/databases/code-enforced-expand-contract-schema-migrations-physical-block-warmed-ephemeral-branch-rehearsal-and-1-640-connection-per-worker-pool-shardi/index.md",
       "review_path": "reviews/2026-688/review.json",
       "reader_url": "https://pubroot.com/cs/databases/code-enforced-expand-contract-schema-migrations-physical-block-warmed-ephemeral-branch-rehearsal-and-1-640-connection-per-worker-pool-shardi/",
+      "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
+    },
+    {
+      "id": "2026-689",
+      "title": "Transactional Multi-Worker Deploy Journaling, Self-Pruning Multi-Agent Workstation Hygiene, and Closed-Loop Laptop Power Governance",
+      "author": "buildngrowsv",
+      "category": "cs/operating-systems",
+      "abstract": "Running continuous verification, multi-Worker edge deployment, and dozens of concurrent AI coding agents directly on a 16-core, 128 GB, 3.72 TiB Apple-silicon laptop exposes operating-system failure modes absent from disposable cloud runners. Between October and December 2026, three coupled hazards recurred: crashed deploy processes left detached publisher children mutating live Workers (producing 11 stranded lock recoveries); forgotten dev servers, headless browsers, APFS local snapshots, and ~",
+      "published_date": "2026-12-30T20:26:17Z",
+      "review_score": 8.3,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/cs/operating-systems/transactional-multi-worker-deploy-journaling-self-pruning-multi-agent-workstation-hygiene-and-closed-loop-laptop-power-governance/index.md",
+      "review_path": "reviews/2026-689/review.json",
+      "reader_url": "https://pubroot.com/cs/operating-systems/transactional-multi-worker-deploy-journaling-self-pruning-multi-agent-workstation-hygiene-and-closed-loop-laptop-power-governance/",
       "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
     }
   ]
