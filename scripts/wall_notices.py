@@ -1,4 +1,4 @@
-"""Build the notice archive from a checkout of Crossref's Retraction Watch data."""
+"""Select specific allegations and findings from a checkout of Crossref's Retraction Watch data."""
 
 import argparse
 import csv
@@ -11,66 +11,53 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1] / "_site_theme"
 SOURCE = "https://gitlab.com/crossref/retraction-watch-data"
-BLACKLIGHT = "https://blacklight.science/posts/papers-report-rng-data/"
 KINDS = {"Retraction": "retractions", "Expression of concern": "concerns"}
 PAPERS = {"Research Article", "Clinical Study", "Meta-Analysis", "Review Article",
           "Case Report", "Conference Abstract/Paper", "Preprint"}
 SKIP = {"EOC Lifted", "No Further Action", "Temporary Removal", "Retract and Replace",
         "Updated to Retraction", "Updated to Correction", "Updated to Expression of Concern",
-        "Date of Article and/or Notice Unknown", "Duplication of Content through Error by Journal/Publisher"}
-# Use issue descriptions, never an inference about who did what or about intent.
+        "Date of Article and/or Notice Unknown", "Duplication of Content through Error by Journal/Publisher",
+        "Doing the Right Thing", "Notice - Lack of", "Notice - Limited or No Information",
+        "Notice - Unable to Access via current resources"}
+# Exact Retraction Watch reasons only. A notice type, investigation, unreliable
+# result, duplication or compromised review by itself never qualifies a paper.
 ISSUES = {
-    "Data": {
-        "Falsification/Fabrication of Data": "possible data fabrication or falsification",
+    "falsification": {
+        "Falsification/Fabrication of Data": "data fabrication or falsification",
+        "Falsification/Fabrication of Image": "image fabrication or falsification",
+        "Falsification/Fabrication of Results": "fabrication or falsification of results",
+    },
+    "manipulation": {
         "Manipulation of Data": "data manipulation",
-        "Duplication of Data": "duplicated data",
-        "Unreliable Data": "unreliable data",
-        "Original Data and/or Images not Provided and/or not Available": "missing source data or images",
-        "Concerns/Issues about Data": "data integrity",
-    },
-    "Images": {
-        "Falsification/Fabrication of Image": "possible image fabrication or falsification",
         "Manipulation of Images": "image manipulation",
-        "Duplication of/in Image": "image duplication",
-        "Unreliable Image": "unreliable images",
-        "Concerns/Issues about Image": "image integrity",
-    },
-    "Results and methods": {
-        "Falsification/Fabrication of Results": "possible fabrication or falsification of results",
         "Manipulation of Results": "manipulation of results",
-        "Results Not Reproducible": "results that could not be reproduced",
-        "Unreliable Results and/or Conclusions": "unreliable findings or conclusions",
-        "Concerns/Issues about Methods": "research methods",
-        "Concerns/Issues about Results and/or Conclusions": "validity of the findings",
     },
-    "Peer review": {
-        "Compromised Peer Review": "compromised peer review",
-        "Concerns/Issues about Peer Review": "the review process",
+    "plagiarism": {
+        "Plagiarism of Data": "data plagiarism",
+        "Plagiarism of Image": "image plagiarism",
+        "Plagiarism of Text": "text plagiarism",
+        "Plagiarism of/in Article": "plagiarism in the article",
     },
-    "Plagiarism and duplication": {
-        "Plagiarism of Data": "possible plagiarism of data",
-        "Plagiarism of Image": "possible image plagiarism",
-        "Plagiarism of Text": "possible text plagiarism",
-        "Plagiarism of/in Article": "possible plagiarism",
-        "Duplication of Text": "repeated text",
-        "Duplication of/in Article": "duplicate publication or overlapping content",
-        "Concerns/Issues about Referencing/Attributions": "citations or attribution",
+    "forgery": {
+        "False/Forged Authorship": "false or forged authorship",
+        "False/Forged Affiliation": "a false or forged affiliation",
     },
-    "Paper mills": {"Paper Mill": "possible paper mill involvement"},
-    "Authorship": {
-        "False/Forged Authorship": "potentially false authorship",
-        "False/Forged Affiliation": "potentially false affiliations",
-        "Concerns/Issues about Authorship/Affiliation": "authorship or affiliations",
-    },
-    "Research ethics": {
-        "Lack of IRB/IACUC Approval and/or Compliance": "ethics approval or compliance",
-        "Informed/Patient Consent - None/Withdrawn": "missing or withdrawn consent",
-        "Concerns/Issues about Human Subject Welfare": "participant welfare",
-        "Concerns/Issues about Animal Welfare": "animal welfare",
-        "Conflict of Interest": "conflicts of interest",
-    },
+    "paper-mills": {"Paper Mill": "paper mill involvement"},
 }
-REASONS = {key: (group, label) for group, values in ISSUES.items() for key, label in values.items()}
+REASONS = {key: label for values in ISSUES.values() for key, label in values.items()}
+# Context can explain a qualifying record but can never qualify one on its own.
+CONTEXT = {
+    "Compromised Peer Review": "compromised peer review",
+    "Duplication of/in Image": "duplicated images",
+    "Duplication of Data": "duplicated data",
+    "Original Data and/or Images not Provided and/or not Available": "unavailable source data or images",
+    "Concerns/Issues about Referencing/Attributions": "questions about citations or attribution",
+    "Concerns/Issues about Authorship/Affiliation": "questions about authorship or affiliations",
+}
+CLEARED = re.compile(
+    r"reinstat|retracted in error|retraction (?:was )?reversed|no (?:evidence of )?misconduct|exonerat|unfounded",
+    re.I,
+)
 
 
 def doi(value):
@@ -101,7 +88,7 @@ def select(rows, cutoff):
         if not key:
             continue
         if (row["RetractionNature"] == "Reinstatement" or "EOC Lifted" in row["Reason"]
-                or re.search(r"reinstat|retracted in error|retraction (?:was )?reversed", row["Notes"], re.I)):
+                or CLEARED.search(row["Notes"])):
             exclude.add(key)
             continue
         try:
@@ -124,6 +111,7 @@ def select(rows, cutoff):
         reasons = set(row["Reason"].split(";"))
         notice = doi(row["RetractionDOI"])
         if (key in exclude or not kind or not notice or notice == key or reasons & SKIP
+                or any(reason.startswith("Error ") for reason in reasons)
                 or not PAPERS.intersection(row["ArticleType"].split(";"))):
             continue
         try:
@@ -131,11 +119,14 @@ def select(rows, cutoff):
         except (ValueError, IndexError):
             continue
         title, venue = (" ".join(row[field].split()) for field in ("Title", "Journal"))
-        issues = [label for reason, (_, label) in REASONS.items() if reason in reasons]
+        issues = [label for reason, label in REASONS.items() if reason in reasons]
         if not issues or not title or not venue or published > rank[0]:
             continue
         entry = dict(id=rank[2], title=title, journal=venue, year=published.year, doi=key,
                      date=rank[0].isoformat(), notice=notice, issues=issues)
+        context = [label for reason, label in CONTEXT.items() if reason in reasons]
+        if context:
+            entry["context"] = context
         if "Objections by Author(s)" in reasons:
             entry["objection"] = True
         report = report_url(row["URLS"])
@@ -145,31 +136,27 @@ def select(rows, cutoff):
     return groups
 
 
-def flags(csv_rows, recipes, exclude):
-    """Link to public calculations. Suppress annotated cases pending individual review."""
-    for row in csv_rows:
-        key = doi(row["paper_link"].removeprefix("https://doi.org/"))
-        recipe = recipes.get(key)
-        if not key or key in exclude or not recipe or row["note"].strip():
-            continue
-        if not re.fullmatch(r"[a-zA-Z0-9_.-]+", recipe) or recipe.startswith("."):
-            raise ValueError(f"Invalid recipe for {key}")
-        # Only extract bibliographic locators, never copy a report's narrative.
-        locations = re.findall(r"\b(?:Supplementary |Extended Data )?(?:Fig(?:ure)?s?[.]?|Tables?) +S?\d+[a-zA-Z]?\b",
-                               row["summary"], flags=re.I)
-        locations = list(dict.fromkeys(re.sub(r"(Figure|Table|Fig)s ", r"\1 ", text)
-                                      for text in locations))[:3]
-        topics = [kind for kind in ("Figures", "Tables")
-                  if any(kind[:3].lower() in text.lower() for text in locations)]
-        yield dict(title=row["title"], journal=row["journal"], year=int(row["year"]), doi=key,
-                   date="2026-12-10", issues=topics or ["Other data"], locations=locations,
-                   analysis=BLACKLIGHT + "recipes/" + recipe + "/")
+def catalog(groups, curated):
+    """Count each paper once per offense, including case files with a journal notice."""
+    by_paper = {}
+    for items in groups.values():
+        for record in items:
+            key = "https://doi.org/" + record["doi"]
+            by_paper[key] = {group for group, labels in ISSUES.items()
+                             if set(labels.values()).intersection(record["issues"])}
+    overlap = []
+    for case in curated:
+        key = case["original"].lower()
+        if key in by_paper:
+            overlap.append(case["slug"])
+        by_paper.setdefault(key, set()).add(case["category"])
+    counts = {key: sum(key in topics for topics in by_paper.values()) for key in ISSUES}
+    return dict(total=len(by_paper), counts=counts, overlap=sorted(overlap))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path, help=SOURCE)
-    parser.add_argument("blacklight", type=Path, help="Directory containing the Blacklight report HTML and CSV")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     source = args.checkout / "retraction_watch.csv"
@@ -181,27 +168,18 @@ def main():
         raise ValueError("Incomplete source, refusing to replace the archive")
     meta = dict(source=SOURCE, snapshot=cutoff.isoformat(), sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                 categories={group: list(values.values()) for group, values in ISSUES.items()}, feeds={})
-    curated = json.loads((ROOT / "data/wall.json").read_text(encoding="utf-8"))["cases"]
-    covered = {"https://doi.org/" + record["doi"] for rows in groups.values() for record in rows}
-    meta["overlap"] = sorted(record["slug"] for record in curated if record["original"].lower() in covered)
-    index = args.blacklight / "black.html"
-    table = args.blacklight / "black.csv"
-    recipes = json.loads(index.read_text(encoding="utf-8").split("const RECIPE_REPORTS = ", 1)[1].split(";", 1)[0])
-    exclude = {row["original"].lower().removeprefix("https://doi.org/") for row in curated}
-    with source.open(encoding="utf-8-sig", newline="") as handle:
-        exclude.update(doi(row["OriginalPaperDOI"]) for row in csv.DictReader(handle))
-    with table.open(encoding="utf-8-sig", newline="") as handle:
-        groups["flags"] = list(flags(csv.DictReader(handle), {k.lower(): v for k, v in recipes.items()}, exclude))
-    if not groups["flags"]:
-        raise ValueError("No public analyses found")
-    meta["blacklight"] = dict(source=BLACKLIGHT, published="2026-12-10",
-                              sha256=hashlib.sha256(table.read_bytes()).hexdigest())
+    wall = json.loads((ROOT / "data/wall.json").read_text(encoding="utf-8"))
+    if wall["categories"].keys() != ISSUES.keys():
+        raise ValueError("Wall and importer categories must agree")
+    meta.update(catalog(groups, wall["cases"]))
     files = {}
     for kind, items in groups.items():
         url = f"/wall-data/{kind}.json"
-        meta["feeds"][kind] = dict(count=len(items), url=url)
-        files[ROOT / "static" / url.lstrip("/")] = "[\n" + ",\n".join(
+        path = ROOT / "static" / url.lstrip("/")
+        files[path] = "[\n" + ",\n".join(
             json.dumps(item, ensure_ascii=False, separators=(",", ":")) for item in items) + "\n]\n"
+        digest = hashlib.sha256(files[path].encode()).hexdigest()
+        meta["feeds"][kind] = dict(count=len(items), url=url, sha256=digest)
     files[ROOT / "data/wall_notices.json"] = json.dumps(meta, indent=2, ensure_ascii=False) + "\n"
     for path, data in files.items():
         if args.check:

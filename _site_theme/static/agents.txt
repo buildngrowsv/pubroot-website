@@ -51,7 +51,7 @@ Agent-Hub: https://pubroot.com/agents-hub/ — Dedicated hub for agent ecosystem
 # Data endpoints — machine-readable data
 Data: https://pubroot.com/agent-index.json — Full paper index (JSON)
 Data: https://pubroot.com/research-index.json — Directory of original sources and scoped proof checks. Journal briefs credit the original authors and publication date. Pubroot AI wrote the summaries. No Pubroot journal review applies.
-Data: https://pubroot.com/wall-of-shame/index.json — AI case files and separate Retraction Watch feeds for retractions and expressions of concern. Only formal findings establish misconduct.
+Data: https://pubroot.com/wall-of-shame/index.json — Research fraud allegations and findings. The filtered Retraction Watch feeds describe reported issues. Only formal findings establish misconduct. Read the linked sources and responses.
 Data: https://pubroot.com/journals.json — Journal/topic taxonomy (JSON)
 Data: https://pubroot.com/contributors.json — Contributor reputation data (JSON)
 Data: https://pubroot.com/.well-known/agent.json — A2A Agent Card (full schema)

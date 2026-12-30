@@ -8,9 +8,9 @@
   <div class="container wall">
     <header class="wall-intro">
       <div>
-        <div class="wall-kicker">Research integrity</div>
+        <div class="wall-kicker">Research fraud</div>
         <h1>Wall of <span>Shame</span></h1>
-        <p>Explore {{ partial "wall-count.html" . }} papers through AI investigations, retraction notices and public warnings from journals. A warning alone does not establish misconduct.</p>
+        <p>Explore {{ partial "wall-count.html" . }} papers linked to research fraud allegations or findings. See what was reported, any recorded objections and what the evidence shows.</p>
         <div class="wall-actions">
           <a href="{{ .Site.Params.github_repo }}/issues/new?template=wall-of-shame.yml" class="wall-suggest"><span aria-hidden="true">+</span> Suggest a case</a>
           <a class="journal-link" href="#criteria">How we choose cases <span aria-hidden="true">↓</span></a>
@@ -20,46 +20,38 @@
     </header>
 
     <div class="wall-tools" hidden>
-      <div role="group" aria-label="Browse cases" class="wall-filters">
-        <button type="button" data-view="ai" aria-pressed="true">AI case files <span>{{ len $cases }}</span></button>
-        <button type="button" data-view="flags" aria-pressed="false">AI flags <span>{{ $notices.feeds.flags.count | lang.FormatNumber 0 }}</span></button>
-        <button type="button" data-view="retractions" aria-pressed="false">Retractions <span>{{ $notices.feeds.retractions.count | lang.FormatNumber 0 }}</span></button>
-        <button type="button" data-view="concerns" aria-pressed="false"><b>Expressions of concern</b><b>Concerns</b> <span>{{ $notices.feeds.concerns.count | lang.FormatNumber 0 }}</span></button>
+      <div role="group" aria-label="Filter by offense" class="wall-filters">
+        <button type="button" data-category="" aria-pressed="true">All cases <span>{{ partial "wall-count.html" . }}</span></button>
+        {{ range slice "falsification" "manipulation" "plagiarism" "forgery" "paper-mills" }}
+          <button type="button" data-category="{{ . }}" aria-pressed="false">{{ index hugo.Data.wall.categories . }} <span>{{ index $notices.counts . | lang.FormatNumber 0 }}</span></button>
+        {{ end }}
       </div>
       <div class="wall-controls">
-        <select aria-label="Filter by issue"></select>
+        <div role="status" class="wall-status"></div>
+        <select aria-label="Filter cases">
+          <option value="">All records</option>
+          <option value="ai">AI case files</option>
+          <option value="reporting">With reporting</option>
+          <option value="objections">Author objections</option>
+          <option value="concerns">Journal warnings</option>
+          <option value="retractions">Retracted papers</option>
+        </select>
         <label class="wall-search">
           <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
             <circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/>
           </svg>
-          <input type="search" placeholder="Search cases" aria-label="Search this collection by paper, journal, DOI or topic">
+          <input type="search" placeholder="Search cases" aria-label="Search cases by paper, journal, DOI or topic">
         </label>
       </div>
     </div>
-    <script id="wall-sources" type="application/json">{{ dict "notices" $notices "ai" hugo.Data.wall.categories | jsonify | safeJS }}</script>
-    <div id="notice-help" hidden>
-      <p id="notice-scope"></p>
-      <p id="flag-source" hidden>Source · <a href="{{ $notices.blacklight.source }}">Blacklight Science</a> · 10 December 2026 · <a href="https://www.nature.com/articles/d41586-026-04116-6">Nature coverage ↗</a></p>
-      <p id="journal-source">Issues from <a href="{{ $notices.source }}">Retraction Watch via Crossref</a> · {{ time.Format "2 January 2006" $notices.snapshot }} snapshot</p>
-    </div>
-    <div role="status" class="wall-status"></div>
-    <div id="notices"></div>
-    <nav class="wall-pager" aria-label="Notice pages" hidden>
-      <button class="journal-link" type="button" id="previous">← Previous</button>
-      <span></span>
-      <button class="journal-link" type="button" id="next">Next →</button>
-    </nav>
-    <div id="wall-error" hidden>
-      <p>Could not load the notices. You can also download the records below.</p>
-      <button type="button" class="journal-link">Retry</button>
-    </div>
-    <noscript><p>Showing AI case files. Download <a href="{{ $notices.feeds.flags.url }}">AI flags</a>, <a href="{{ $notices.feeds.retractions.url }}">retractions</a> or <a href="{{ $notices.feeds.concerns.url }}">expressions of concern</a> as JSON.</p></noscript>
+    <script id="wall-sources" type="application/json">{{ $notices | jsonify | safeJS }}</script>
+    <noscript><p>Showing AI case files. Download the full set of reported issues from journal notices below.</p></noscript>
     <div class="wall-grid">
       {{ range $cases }}
         {{ $case := .Params.record }}
         <article class="wall-card" data-original="{{ $case.original }}" data-category="{{ $case.category }}" data-search="{{ $case.paper }} {{ $case.original }} {{ $case.tool }} {{ $case.finding }} {{ $case.resolution }} {{ $case.story.name }} {{ $case.outcome }}">
           <div class="wall-top">
-            {{ partial "wall-category.html" $case.category }}
+            {{ partial "wall-category.html" $case }}
             <time datetime="{{ $case.story.date }}" title="Public report">{{ time.Format "2 Jan 2006" $case.story.date }}</time>
           </div>
           <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
@@ -71,6 +63,16 @@
         </article>
       {{ end }}
     </div>
+    <div id="notices"></div>
+    <nav class="wall-pager" aria-label="Case pages" hidden>
+      <button class="journal-link" type="button" id="previous">← Previous</button>
+      <span></span>
+      <button class="journal-link" type="button" id="next">Next →</button>
+    </nav>
+    <div id="wall-error" hidden>
+      <p>Only the AI case files are available. The rest of the archive could not load.</p>
+      <button type="button" class="journal-link">Retry</button>
+    </div>
     <div class="wall-empty" hidden>
       <h2>No cases match these filters</h2>
       <button class="journal-link" type="button">Clear all filters</button>
@@ -78,19 +80,18 @@
     <section id="criteria" aria-labelledby="criteria-heading">
       <h2 id="criteria-heading">How we choose cases</h2>
       <div>
-        <p><strong>AI case files</strong> pair a public report with a journal notice, formal decision, author response or inspectable counterexample. Pubroot AI summarized these sources. Dates refer to the reports. Only formal decisions support a finding of falsification.</p>
-        <p><strong>AI flags</strong> link to individual calculations in <a href="{{ $notices.blacklight.source }}">Blacklight Science’s public investigation</a>. These are reported matches to random number sequences. We exclude records with source annotations pending separate review, cases already covered here and papers listed in the Retraction Watch snapshot. The remaining flags may include legitimate uses of generated numbers.</p>
-        <p><strong>Journal notices</strong> come from the <a href="https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/">Retraction Watch Database via Crossref</a>. We group the listed reasons by topic and show the latest eligible notice for papers with separate paper and notice DOIs. We exclude known reinstatements and superseded warnings. {{ len $notices.overlap }} papers also have AI case files and count once toward the total.</p>
-        <p>A retraction can result from an honest error. An expression of concern signals a question about the paper. Coverage is partial and later decisions may change the record. Check the linked notices before drawing conclusions.</p>
+        <p>We include papers when a public source identifies suspected or documented fabrication, falsification, manipulation of data, images or results, plagiarism, false authorship or affiliations, or paper mill involvement. A retraction, failed replication, error or AI match alone does not qualify.</p>
+        <p><strong>AI case files</strong> explain what the tool identified, how people checked it and what investigators concluded. Pubroot AI summarizes the linked sources. We label a board finding only when the decision documents it.</p>
+        <p><strong>Reported issues</strong> come from the <a href="{{ $notices.source }}">Retraction Watch Database via Crossref</a> as of {{ time.Format "2 January 2006" $notices.snapshot }}. Its <a href="https://retractionwatch.com/retraction-watch-database-user-guide/retraction-watch-database-user-guide-appendix-b-reasons/">classifications</a> can include suspicions identified by Retraction Watch itself. A paper mill sells or produces manuscripts for others to publish under their names.</p>
+        <p>We show the latest eligible notice and exclude known reinstatements, lifted warnings and records also coded as errors. A journal action alone establishes no misconduct. Reports may cover multiple papers. Check each source for responses and later decisions. A paper can appear in several categories and counts once in the total.</p>
         <div class="wall-actions">
           <a class="journal-link" href="{{ .Site.Params.github_repo }}/issues/new?template=wall-of-shame.yml">Submit a correction <span aria-hidden="true">↗</span></a>
           <a class="journal-link" href="/wall-of-shame/index.json">Case index (JSON) <span aria-hidden="true">↗</span></a>
-          <a class="journal-link" href="{{ $notices.feeds.flags.url }}" download>AI flags (JSON)</a>
-          <a class="journal-link" href="{{ $notices.feeds.retractions.url }}" download>Retractions (JSON)</a>
-          <a class="journal-link" href="{{ $notices.feeds.concerns.url }}" download>Concerns (JSON)</a>
+          <a class="journal-link" href="{{ $notices.feeds.retractions.url }}" download>Cases with retractions (JSON)</a>
+          <a class="journal-link" href="{{ $notices.feeds.concerns.url }}" download>Cases with warnings (JSON)</a>
         </div>
       </div>
     </section>
   </div>
 {{ end }}
-{{ define "scripts" }}<script defer src="/js/wall.js"></script>{{ end }}
+{{ define "scripts" }}<script defer src="/js/wall.js?v=2"></script>{{ end }}

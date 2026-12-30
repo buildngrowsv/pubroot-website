@@ -4,7 +4,7 @@
   <article class="container wall-case">
     <a class="journal-link" href="/wall-of-shame/"><span aria-hidden="true">←</span> Wall of Shame</a>
     <header>
-      {{ partial "wall-category.html" $case.category }}
+      {{ partial "wall-category.html" $case }}
       <h1>{{ .Title }}</h1>
       <p>{{ .Description }}</p>
     </header>
@@ -16,7 +16,7 @@
         <p>{{ $case.resolution }}</p>
         <div class="wall-credit">
           <p>Pubroot AI summary · Sources checked <time datetime="{{ $case.checked }}">{{ time.Format "2 January 2006" $case.checked }}</time></p>
-          {{ if ne $case.category "falsification" }}<p>This entry makes no finding of misconduct.</p>{{ end }}
+          {{ if eq $case.status "Reported" }}<p>This entry makes no finding of misconduct.</p>{{ end }}
           <a class="journal-link" href="{{ .Site.Params.github_repo }}/issues/new?template=wall-of-shame.yml&amp;paper={{ .Permalink | urlquery }}">Suggest a correction <span aria-hidden="true">↗</span></a>
         </div>
       </section>

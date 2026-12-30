@@ -1,11 +1,9 @@
 .wall, .wall-case {
   --mark: #b43527;
-  --purple: #684990;
   padding-bottom: 72px;
 }
 [data-theme="dark"] :is(.wall, .wall-case) {
   --mark: #ffa49b;
-  --purple: #cfb5ff;
 }
 .wall-intro {
   display: grid;
@@ -63,13 +61,13 @@
 }
 .wall-suggest span { font-size: 1.25rem; font-weight: 400; line-height: 1.25; }
 .wall-suggest:hover { background: var(--accent-light); text-decoration: none; }
-.wall-tools, .wall-filters, .wall-search, .wall-top, .wall-card footer {
+.wall-filters, .wall-search, .wall-top, .wall-card footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.wall-tools { border-block: 1px solid var(--border); gap: 14px; scroll-margin-top: 115px; }
-.wall-filters { gap: clamp(12px, 1.7vw, 27px); }
+.wall-tools { border-top: 1px solid var(--border); scroll-margin-top: 115px; }
+.wall-filters { gap: 12px; border-bottom: 1px solid var(--border); }
 .wall-filters button {
   background: none;
   border: none;
@@ -79,12 +77,11 @@
   cursor: pointer;
   padding: 21px 0;
 }
-.wall-filters button b { font-weight: inherit; }
-.wall-filters button b + b { display: none; }
 .wall-filters button span { white-space: nowrap; margin-left: 3px; font-size: .8rem; font-variant-numeric: tabular-nums; }
 .wall-filters button:hover, .wall-filters button[aria-pressed="true"] { color: var(--accent); }
 .wall-filters button[aria-pressed="true"] { box-shadow: 0 2px var(--accent); font-weight: 600; }
-.wall-controls { display: flex; gap: 12px; }
+.wall-controls { display: flex; align-items: center; gap: 12px; padding-top: 18px; }
+.wall-status { margin-right: auto; font-variant-numeric: tabular-nums; }
 .wall-controls select {
   max-width: 180px;
   color: var(--text);
@@ -94,7 +91,7 @@
   border: 1px solid var(--border);
   border-radius: 5px;
 }
-.wall-search { flex: 1; gap: 10px; color: var(--text-secondary); position: relative; min-width: 180px; }
+.wall-search { flex: 0 1 330px; gap: 10px; color: var(--text-secondary); position: relative; min-width: 180px; }
 .wall-search svg { position: absolute; left: 11px; pointer-events: none; }
 .wall-search input {
   font: 400 .91rem/1.5 var(--font-body);
@@ -106,20 +103,12 @@
   border-radius: 5px;
 }
 .wall-search input::placeholder { color: var(--text-secondary); }
-#notice-help[hidden] + .wall-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#notice-help {
-  margin: 22px 0 14px;
-  padding: 14px 18px;
-  background: var(--surface);
-  border-left: 3px solid var(--copper);
-  font-size: .93rem;
-}
-#notice-help p + p, .wall-status, #notices article > div {
+.wall-status, #notices article > div {
   color: var(--text-secondary);
   font-size: .84rem;
 }
-#notice-help p + p { margin-top: 4px; }
-#notice-help a { text-decoration: underline; }
+#wall-error { margin-block: 20px; }
+#notices { overflow-wrap: anywhere; }
 #notices article { padding: 22px 0; border-bottom: 1px solid var(--border); }
 #notices article > div:first-child { color: var(--copper); font-weight: 600; }
 #notices h2 { max-width: 70ch; letter-spacing: -.02em; font-size: 1.5rem; font-weight: 600; margin: 6px 0; }
@@ -149,9 +138,8 @@
   border-color: var(--rule);
   box-shadow: 0 4px 16px rgba(22,45,44,.07);
 }
-.wall-images { color: var(--copper); }
-.wall-data { color: var(--purple); }
-.wall-claims { color: var(--accent); }
+.wall-plagiarism { color: var(--copper); }
+.wall-category svg { flex-shrink: 0; }
 .wall-top time, .wall-card footer { color: var(--text-secondary); font-size: .79rem; line-height: 1.5; }
 .wall-top time { white-space: nowrap; }
 .wall-card h2 {
@@ -202,9 +190,9 @@
 .wall-detail aside .journal-label:not(:first-child) { padding-top: 15px; margin-top: 18px; border-top: 1px solid var(--border); }
 @media (max-width: 1100px) {
   .wall-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .wall-tools { flex-direction: column; gap: 14px; padding-bottom: 15px; align-items: stretch; }
+  .wall-filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
   .wall-search input, .wall-controls select { font-size: 1rem; }
-  .wall-filters button { padding: 16px 0; }
+  .wall-filters button { padding: 12px 0; white-space: normal; }
   .wall-intro img { min-width: 0; }
   .wall-intro { grid-template-columns: 1.4fr 1fr; gap: 2%; }
   .wall-actions { gap: 8px 18px; }
@@ -216,13 +204,16 @@
   .wall-intro img { position: absolute; right: 0; top: 15px; width: 30%; max-height: 98px; object-fit: contain; }
   .wall-intro .journal-link, .wall-suggest { font-size: .825rem; }
   .wall-suggest { padding: 6px 10px; }
-  .wall-filters { gap: 10px; padding-top: 8px; align-items: stretch; }
+  .wall-filters { gap: 4px 10px; padding-block: 8px; align-items: stretch; }
   .wall-filters button { white-space: normal; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
   .wall-filters button span { margin-top: 3px; }
   .wall-filters button span { display: block; font-weight: 600; }
   .wall-controls select { max-width: 40%; }
   .wall-search { min-width: 0; }
-  .wall-controls { gap: 8px; }
+  .wall-controls { flex-wrap: wrap; gap: 8px; padding-top: 12px; }
+  .wall-status { order: 1; flex-basis: 100%; }
+  .wall-search { flex: 1; }
+  .wall-grid { margin-top: 12px; }
   .wall-pager { gap: 10px; font-size: .78rem; }
   .wall-pager button { font-size: .8rem; }
   #notices h2 { font-size: 1.28rem; }
@@ -236,10 +227,8 @@
   .wall-detail aside { margin-top: 22px; padding: 20px; }
 }
 @media (max-width: 520px) {
-  .wall-filters button b:first-child { display: none; }
-  .wall-filters button b + b { display: inline; }
-  .wall-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
-  .wall-filters button { flex-direction: row; gap: 3px; font-size: .79rem; text-align: left; }
+  .wall-filters { display: grid; grid-template-columns: 1fr 1.25fr; gap: 4px 14px; }
+  .wall-filters button { flex-direction: row; align-items: center; gap: 3px; font-size: .79rem; text-align: left; }
   .wall-filters button span { margin-top: 0; font-size: .76rem; }
 }
 @media (max-width: 380px) {

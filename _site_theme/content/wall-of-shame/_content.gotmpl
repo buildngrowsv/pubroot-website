@@ -25,8 +25,8 @@
   {{ if or (eq .story.url .evidence.url) (not .story.date) (gt (time.AsTime .story.date) (time.AsTime .checked)) }}
     {{ errorf "Check sources and dates for wall case %s" .slug }}
   {{ end }}
-  {{ if ne (eq .category "falsification") (eq .outcome "Board finding") }}
-    {{ errorf "Wall case %s requires a formal finding for falsification" .slug }}
+  {{ if or (not (in (slice "Reported" "Board finding") .status)) (ne (eq .status "Board finding") (eq .outcome "Board finding")) }}
+    {{ errorf "Wall case %s needs a reported allegation or a formal finding" .slug }}
   {{ end }}
   {{ $.AddPage (dict "path" .slug "title" .headline "description" .summary "weight" (add $i 1)
     "params" (dict "record" .) "build" (dict "list" "local" "render" "always")) }}

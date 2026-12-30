@@ -1,14 +1,10 @@
-<span class="wall-category wall-{{ . }}">
+<span class="wall-category wall-{{ .category }}">
   <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
-    {{ if eq . "images" }}
-      <rect x="6" y="2" width="12" height="12" rx="1.5"/><path d="M2 6v10q0 2 2 2h10M6 12l4-4 3 3 2-2 3 3"/><circle cx="14" cy="5.5" r=".7"/>
-    {{ else if eq . "data" }}
-      <ellipse cx="10" cy="4" rx="7" ry="2.5"/><path d="M3 4v12c0 3 14 3 14 0V4M3 10c0 3 14 3 14 0"/>
-    {{ else if eq . "claims" }}
-      <path d="M3 7h14M3 13h14M14.5 2l-9 16"/>
-    {{ else }}
+    {{ if eq .status "Board finding" }}
       <path d="M6 2h8l4 4v8l-4 4H6l-4-4V6zM7 7l6 6M7 13l6-6"/>
+    {{ else }}
+      <rect x="6" y="2" width="12" height="12" rx="1.5"/><path d="M2 6v10q0 2 2 2h10M6 12l4-4 3 3 2-2 3 3"/><circle cx="14" cy="5.5" r=".7"/>
     {{ end }}
   </svg>
-  {{ if eq . "claims" }}Disproved claim{{ else }}{{ index hugo.Data.wall.categories . }}{{ end }}
+  {{ if eq .status "Board finding" }}Board finding{{ else }}Alleged {{ index hugo.Data.wall.categories .category }}{{ end }}
 </span>

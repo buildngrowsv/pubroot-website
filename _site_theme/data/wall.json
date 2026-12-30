@@ -1,65 +1,13 @@
 {
-  "scope": "The case files cover AI-assisted investigations. AI flags are unverified observations from Blacklight. Journal feeds separately cover expressions of concern and retractions. Only a formal decision supports a finding of falsification. A retraction, an error or a counterexample alone does not establish misconduct.",
+  "scope": "Research fraud allegations and findings. Retraction Watch classifications describe reported issues, including suspected paper mill involvement. Only a formal decision supports a finding of misconduct. A retraction, error, failed replication or AI match alone does not qualify.",
   "categories": {
-    "images": "Image reuse",
-    "data": "Generated data",
-    "claims": "Disproved claims",
-    "falsification": "Falsification"
+    "falsification": "Fabrication & falsification",
+    "manipulation": "Manipulation",
+    "plagiarism": "Plagiarism",
+    "forgery": "Forgery",
+    "paper-mills": "Paper mills"
   },
   "cases": [
-    {
-      "slug": "shared-blots",
-      "category": "images",
-      "headline": "A rat study shared images with 23 other papers",
-      "summary": "ImageTwin helped a researcher match protein blots from a rat study to images in unrelated research. The journal retracted the paper.",
-      "paper": "MicroRNA-141 binds to the nerve growth factor receptor associated protein 1 gene and restores the erectile function of diabetic rats through down-regulating the nerve growth factor/neurotrophin receptor p75 (NGF/p75NTR) signaling",
-      "venue": "Journal of Cellular Biochemistry",
-      "year": 2019,
-      "original": "https://doi.org/10.1002/jcb.28071",
-      "tool": "ImageTwin",
-      "finding": "René Aquarius used ImageTwin to compare bands in western blot images across publications. In some papers the labels identified the protein as GAPDH. In others, closely matching bands carried the label beta-actin.",
-      "outcome": "Retraction",
-      "resolution": "Wiley found additional duplication and manipulation. The September 2026 retraction notice lists 23 other articles that shared images under different experimental descriptions. The corresponding author disputed the comparison in a response to Retraction Watch. The notice does not establish who created the images.",
-      "story": {"name": "Retraction Watch", "date": "2026-11-30", "url": "https://retractionwatch.com/2026/11/30/electrophoresis-porn-images-from-erectile-dysfunction-study-appear-in-23-unrelated-papers/"},
-      "evidence": {"name": "Wiley retraction notice and list of papers", "url": "https://doi.org/10.1002/jcb.70121"},
-    "additional": {"name": "Full retraction notice on PubMed Central", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13561156/"},
-      "checked": "2026-12-30"
-    },
-    {
-      "slug": "protein-cage-sizes",
-      "category": "data",
-      "headline": "441 of 450 particle sizes matched random numbers",
-      "summary": "Blacklight matched reported protein cage sizes to a random number generator. The lab remeasured the particles from 67 microscope images.",
-      "paper": "De novo design of quasisymmetric two-component protein cages",
-      "venue": "Nature",
-      "year": 2026,
-      "original": "https://doi.org/10.1038/s41586-026-10464-0",
-      "tool": "Blacklight Science",
-      "finding": "Blacklight’s AI-assisted analysis reproduced 441 values in three blocks of 150 underlying Figure 2d. The researchers used a single random seed and rounded the resulting sizes to whole nanometres. Those three blocks are a subset of the dataset.",
-      "outcome": "Author acknowledgment",
-      "resolution": "The lab acknowledged that generated values entered the paper and posted new measurements on December 14. The overall relationship between design and size persisted. The lab was still investigating how the values entered the figure. This finding concerns the original size data and establishes no intent.",
-      "story": {"name": "GeekWire", "date": "2026-12-16", "url": "https://www.geekwire.com/2026/research-from-uw-nobel-laureate-david-baker-among-publications-flagged-by-ai-for-errors/"},
-      "evidence": {"name": "Institute for Protein Design statement and new measurements", "url": "https://www.ipd.uw.edu/2026/12/statement-on-this-weeks-blacklight-findings/"},
-      "additional": {"name": "Blacklight’s calculation for Figure 2d", "url": "https://blacklight.science/posts/papers-report-rng-data/recipes/PMC13412984/"},
-      "checked": "2026-12-30"
-    },
-    {
-      "slug": "traffic-schedules",
-      "category": "claims",
-      "headline": "An eight-second traffic cycle needed nine seconds",
-      "summary": "A preprint promised a workable traffic schedule whenever two conditions held. GPT-6.1 Sol found three crossing routes that met both conditions but could never fit the time limit.",
-      "paper": "Cyclic Modulation Control of Multi-Conflict Connected Automated Traffic",
-      "venue": "arXiv · Optimization and Control",
-      "year": 2026,
-      "original": "https://arxiv.org/abs/2601.07114v1",
-      "tool": "GPT-6.1 Sol",
-      "finding": "Proposition 2 in version 1 gives two conditions for a feasible schedule. In MathArena’s example, three vehicle streams cross in pairs. The routes take 6, 12 and 6 seconds between crossings. Accounting for that travel time, the three streams need separate slots at least three seconds apart around the cycle.",
-      "outcome": "Counterexample",
-      "resolution": "Three gaps of at least three seconds require a cycle of at least nine seconds. The example allows only eight, even though it passes both conditions. This contradicts the general guarantee in Proposition 2. It leaves the paper’s reported simulations untested.",
-      "story": {"name": "ETH Zürich SRI Lab", "date": "2026-10-15", "url": "https://www.sri.inf.ethz.ch/blog/literature-mistakes"},
-      "evidence": {"name": "MathArena counterexample to Proposition 2", "url": "https://matharena.ai/literature/?run=literature-v1&paper=2601.07114v1&theorem=T1&report=verify"},
-      "checked": "2026-12-30"
-    },
     {
       "slug": "wnt5a-blot",
       "category": "falsification",
@@ -73,67 +21,52 @@
       "finding": "A reader raised the initial concern. During the inquiry, the authors used ImageTwin, which flagged a likely duplication. Gemini gave a conflicting assessment. The Swedish board compared the published images with material from four repetitions of the experiment.",
       "outcome": "Board finding",
       "resolution": "In decision 3.2-26/0080, the board found that Figure 2a reused and altered tubulin bands from Figure 1a. It found misconduct by the first author on grounds of gross negligence and cleared the three coauthors. The first author disputed the finding and announced plans to appeal. The ruling concerns the figure and does not establish that the study’s wider conclusion is false.",
-      "story": {"name": "Retraction Watch", "date": "2026-12-21", "url": "https://retractionwatch.com/2026/12/21/npof-sweden-research-misconduct-board-chandra-prakash-prasad/"},
-      "evidence": {"name": "Swedish board decision 3.2-26/0080 (PDF, Swedish)", "url": "https://forbetterscience.com/wp-content/uploads/2026/11/beslut-3.2-26-0080_sign.pdf"},
-      "checked": "2026-12-30"
+      "story": {
+        "name": "Retraction Watch",
+        "date": "2026-12-21",
+        "url": "https://retractionwatch.com/2026/12/21/npof-sweden-research-misconduct-board-chandra-prakash-prasad/"
+      },
+      "evidence": {
+        "name": "Swedish board decision 3.2-26/0080 (PDF, Swedish)",
+        "url": "https://forbetterscience.com/wp-content/uploads/2026/11/beslut-3.2-26-0080_sign.pdf"
+      },
+      "checked": "2026-12-30",
+      "status": "Board finding"
     },
     {
-      "slug": "joint-angle-data",
-      "category": "data",
-      "headline": "Placeholder numbers became published walking data",
-      "summary": "Blacklight reproduced all 108 joint angles behind eight panels in a mouse study. A coauthor said randomly generated placeholders had overwritten the measurements.",
-      "paper": "Locomotor deficits in a mouse model of ALS are paralleled by loss of V1-interneuron connections onto fast motor neurons",
-      "venue": "Nature Communications",
-      "year": 2021,
-      "original": "https://doi.org/10.1038/s41467-021-23224-7",
-      "tool": "Blacklight Science",
-      "finding": "Blacklight’s AI-assisted review matched 16 columns of joint angles to consecutive draws from a single random number generator. Adjusting the scale and offset for each column reproduced every value behind Figure 8 panels j, k, p, q, v, w, ab and ac.",
-      "outcome": "Author acknowledgment",
-      "resolution": "A coauthor told The New York Times that a researcher had used placeholder numbers while preparing the figure and then overwritten the real data. He said the team intended to submit a correction. The report documents the error in these panels and does not establish a journal decision or deliberate falsification.",
-      "story": {"name": "The New York Times via The Philadelphia Inquirer", "date": "2026-12-15", "url": "https://www.inquirer.com/news/nation-world/research-papers-errors-fraud-ai-20261215.html"},
-      "evidence": {"name": "Blacklight’s comparison of all 108 values", "url": "https://blacklight.science/posts/papers-report-rng-data/recipes/PMC8166981/"},
-      "checked": "2026-12-30"
-    },
-    {
-      "slug": "palate-fusion-images",
-      "category": "images",
-      "headline": "One tissue image carried two different labels",
-      "summary": "An ImageTwin search matched a mouse tissue image to an earlier study describing a different sample. Editors found more duplicated blots and retracted the paper.",
-      "paper": "IRF6 and TAK1 coordinately promote the activation of HIPK2 to stimulate apoptosis during palate fusion",
-      "venue": "Science Signaling",
+      "slug": "shared-blots",
+      "category": "plagiarism",
+      "headline": "A rat study shared images with 23 other papers",
+      "summary": "ImageTwin linked protein blots in a rat study to unrelated experiments. The journal reported manipulation. The corresponding author disputed the match.",
+      "paper": "MicroRNA-141 binds to the nerve growth factor receptor associated protein 1 gene and restores the erectile function of diabetic rats through down-regulating the nerve growth factor/neurotrophin receptor p75 (NGF/p75NTR) signaling",
+      "venue": "Journal of Cellular Biochemistry",
       "year": 2019,
-      "original": "https://doi.org/10.1126/scisignal.aav7666",
+      "original": "https://doi.org/10.1002/jcb.28071",
       "tool": "ImageTwin",
-      "finding": "Paul Brookes used ImageTwin to compare figures across papers. An image the palate study described as wild-type mouse tissue also appeared in an earlier paper that described the sample as virus-infected tissue.",
+      "finding": "René Aquarius used ImageTwin to compare bands in western blot images across publications. In some papers the labels identified the protein as GAPDH. In others, closely matching bands carried the label beta-actin.",
       "outcome": "Retraction",
-      "resolution": "Science Signaling confirmed the match, identified further duplicated blots and incorrect labels, and retracted the paper on July 14, 2026. The corresponding authors confirmed the problems and requested retraction. A separate federal investigation concerned other material.",
-      "story": {"name": "Retraction Watch", "date": "2026-07-14", "url": "https://retractionwatch.com/2026/07/14/ori-sanction-science-signaling-chen-yeh-ke-retraction/"},
-      "evidence": {"name": "Science Signaling retraction notice", "url": "https://doi.org/10.1126/scisignal.aej9356"},
-    "additional": {"name": "Retraction record on PubMed", "url": "https://pubmed.ncbi.nlm.nih.gov/42447214/"},
-      "checked": "2026-12-30"
-    },
-    {
-      "slug": "optimization-cuts",
-      "category": "claims",
-      "headline": "An algorithm declared 30 optimal when 26 was possible",
-      "summary": "GPT-6.1 Sol found a case where an optimization method discarded the cheapest solution. A small change to the calculation addresses this example.",
-      "paper": "Integer L-Shaped Method with Non-Supporting No-Good Optimality Cuts",
-      "venue": "arXiv · Optimization and Control",
-      "year": 2025,
-      "original": "https://arxiv.org/abs/2511.06340v1",
-      "tool": "GPT-6.1 Sol",
-      "finding": "MathArena constructed a problem with two feasible choices. One costs 30. The other costs 6 up front and 20 later. In a permitted run of Algorithm 3, the solver stops early and reports a lower bound of 12, even though the method already has a global lower bound of 20.",
-      "outcome": "Counterexample",
-      "resolution": "Putting 12 into equation (10) assigns the second choice a minimum future cost of 28. That excludes its true cost of 20, so the algorithm can incorrectly certify 30 as optimal. Keeping the stronger bound avoids this failure. The example concerns the written algorithm in version 1, with no claim about the authors’ software runs.",
-      "story": {"name": "ETH Zürich SRI Lab", "date": "2026-10-15", "url": "https://www.sri.inf.ethz.ch/blog/literature-mistakes"},
-      "evidence": {"name": "MathArena calculation for Algorithm 3, example A", "url": "https://matharena.ai/literature/?run=literature-v1&paper=2511.06340v1&theorem=T2&report=verify"},
-      "checked": "2026-12-30"
+      "resolution": "Retraction Watch classifies the image reuse as possible plagiarism. Wiley found additional duplication and manipulation. The September 2026 retraction notice lists 23 other articles that shared images under different experimental descriptions. The corresponding author disputed the comparison in a response to Retraction Watch. The notice does not establish who created the images.",
+      "story": {
+        "name": "Retraction Watch",
+        "date": "2026-11-30",
+        "url": "https://retractionwatch.com/2026/11/30/electrophoresis-porn-images-from-erectile-dysfunction-study-appear-in-23-unrelated-papers/"
+      },
+      "evidence": {
+        "name": "Wiley retraction notice and list of papers",
+        "url": "https://doi.org/10.1002/jcb.70121"
+      },
+      "additional": {
+        "name": "Full retraction notice on PubMed Central",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13561156/"
+      },
+      "checked": "2026-12-30",
+      "status": "Reported"
     },
     {
       "slug": "saponin-figures",
-      "category": "images",
+      "category": "plagiarism",
       "headline": "Two figures reused images from earlier studies",
-      "summary": "A reader used ImageTwin to connect a liver cancer study to an earlier paper. The journal found reused images in Figures 4A and 6C and retracted the study.",
+      "summary": "A reader used ImageTwin to trace images in a liver cancer study to an earlier paper by a different group. Editors found reuse in two figures.",
       "paper": "Paris saponin VII enhanced the sensitivity of HepG2/ADR cells to ADR via modulation of PI3K/AKT/MAPK signaling pathway",
       "venue": "The Kaohsiung Journal of Medical Sciences",
       "year": 2020,
@@ -141,29 +74,22 @@
       "tool": "ImageTwin",
       "finding": "A reader reported an ImageTwin match to a 2014 paper by a different group. The comparison added to an earlier, separate concern about the study, which appeared online in 2019 and in the journal’s 2020 volume.",
       "outcome": "Retraction",
-      "resolution": "The journal’s April 2025 notice identified elements in Figures 4A and 6C that had appeared in prior publications, sometimes in different scientific contexts. The editors said this undermined the conclusions. The notice does not assign intent.",
-      "story": {"name": "Retraction Watch", "date": "2025-05-15", "url": "https://retractionwatch.com/2025/05/15/kaohsiung-journal-medical-sciences-wiley-retraction/"},
-      "evidence": {"name": "Wiley retraction notice for Figures 4A and 6C", "url": "https://doi.org/10.1002/kjm2.70030"},
-    "additional": {"name": "Full retraction notice on PubMed Central", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12407258/"},
-      "checked": "2026-12-30"
-    },
-    {
-      "slug": "pair-grpo",
-      "category": "claims",
-      "headline": "A small training step made performance worse",
-      "summary": "Version 1 promised that a limited policy update could never lower expected reward. GPT-6.1 Sol found a three-choice example where reward fell inside that limit.",
-      "paper": "A Unified Pair-GRPO Family: From Implicit to Explicit Preference Constraints for Stable and General RL Alignment",
-      "venue": "arXiv · Machine Learning",
-      "year": 2026,
-      "original": "https://arxiv.org/abs/2605.06375v1",
-      "tool": "GPT-6.1 Sol",
-      "finding": "Theorem 2 in version 1 claims that every Soft-Pair-GRPO step within a specified limit preserves or improves expected return. MathArena’s example uses three possible actions with rewards of 1, one third and 0. Every pairwise preference agrees with the rewards.",
-      "outcome": "Counterexample",
-      "resolution": "Starting with equally likely choices, the update shifts more probability to the worst option than to the best. The divergence stays below the allowed 0.01, yet expected return drops by 0.0001. That single decrease contradicts the guarantee. Version 2, posted November 4, 2026, has a different title and analysis. This entry covers only the May preprint.",
-      "story": {"name": "ETH Zürich SRI Lab", "date": "2026-10-15", "url": "https://www.sri.inf.ethz.ch/blog/literature-mistakes"},
-      "evidence": {"name": "MathArena counterexample to Theorem 2", "url": "https://matharena.ai/literature/?run=literature-v1&paper=2605.06375v1&theorem=T2&report=verify"},
-      "additional": {"name": "Later version on arXiv", "url": "https://arxiv.org/abs/2605.06375v2"},
-      "checked": "2026-12-30"
+      "resolution": "Retraction Watch classifies the image reuse as possible plagiarism. The journal’s April 2025 notice identified elements in Figures 4A and 6C that had appeared in prior publications, sometimes in different scientific contexts. The editors said this undermined the conclusions. The notice does not assign intent.",
+      "story": {
+        "name": "Retraction Watch",
+        "date": "2025-05-15",
+        "url": "https://retractionwatch.com/2025/05/15/kaohsiung-journal-medical-sciences-wiley-retraction/"
+      },
+      "evidence": {
+        "name": "Wiley retraction notice for Figures 4A and 6C",
+        "url": "https://doi.org/10.1002/kjm2.70030"
+      },
+      "additional": {
+        "name": "Full retraction notice on PubMed Central",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12407258/"
+      },
+      "checked": "2026-12-30",
+      "status": "Reported"
     }
   ]
 }

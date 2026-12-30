@@ -1,5 +1,5 @@
 ---
 title: "Wall of Shame"
-description: "Search retractions, expressions of concern and AI-assisted investigations. Read issue summaries, journal notices and the public reporting behind each case."
+description: "Explore research fraud allegations and findings involving fabrication, falsification, manipulation, plagiarism, forged credentials and paper mills."
 outputs: ["HTML", "JSON"]
 ---

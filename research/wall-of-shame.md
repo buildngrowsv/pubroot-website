@@ -1,35 +1,32 @@
 # Maintaining the Wall of Shame
 
-The [wall](https://pubroot.com/wall-of-shame/) lists papers and specific findings. A paper can be retracted for an honest error. A journal concern or an AI match alone establishes no misconduct. Avoid attributing intent or classifying an individual based on these records.
+The [wall](https://pubroot.com/wall-of-shame/) covers specific fraud allegations and findings involving individual papers. The five filters cover fabrication or falsification, manipulation of data, images or results, plagiarism, forged authorship or affiliations, and paper mill involvement. Never infer culpability or intent from a paper’s presence here.
+
+## Eligibility
+
+The importer matches an explicit list of [Retraction Watch reasons](https://retractionwatch.com/retraction-watch-database-user-guide/retraction-watch-database-user-guide-appendix-b-reasons/) in `scripts/wall_notices.py`. Retraction Watch may identify suspected paper mills from its own criteria. Present these classifications as reports. They are not necessarily the publisher’s wording or an official finding.
+
+A retraction, journal warning, generic investigation, poor peer review, unreliable result, duplication, ethics issue, failed replication, counterexample or AI match alone is insufficient. Additional context can only be shown on a paper that already qualifies. Hold records also coded as errors or with limited notices for individual review. Exclude reinstatements, lifted concerns, superseded actions and known clearances. The importer resolves histories by original DOI before filtering. It requires separate paper and notice DOIs, eligible paper types and known dates.
 
 ## Editorial cases
 
-Review [reader suggestions and corrections](https://github.com/buildngrowsv/pubroot-website/issues?q=is%3Aissue+%22Research+integrity%22+in%3Atitle). Run `python3 scripts/wall_candidates.py` for additional leads from Retraction Watch’s recent RSS items and annotated Blacklight records. This command prints unreviewed links. Its keyword matches can be irrelevant and annotations can clear a concern. It makes no edits.
+Review [reader suggestions and corrections](https://github.com/buildngrowsv/pubroot-website/issues?q=is%3Aissue+%22Research+integrity%22+in%3Atitle). Run `python3 scripts/wall_candidates.py` for possible leads from Retraction Watch. Its keyword matches are unreviewed and never appear automatically.
 
-1. Read the public story, original version, source evidence and any response or subsequent action. Verify the article and notice identifiers separately. Record who identified the issue and what role the AI played.
-2. Add a record to `_site_theme/data/wall.json` in display order or update the existing one. Keep the slug stable. Give the claim, result, limitations and current status. Reserve the falsification category for a documented formal finding. For a disputed case include the response. For a preprint identify the exact version and check revisions.
-3. Refresh the feeds after adding a DOI to keep the unique count and flag exclusions current. Hugo builds the case pages, collection and [JSON index](https://pubroot.com/wall-of-shame/index.json) from the same data. Never place leads or private communications in the theme.
+1. Read the public report, original paper, evidence, responses and subsequent actions. Identify the specific allegation or finding and its source. Check the paper and notice identifiers separately. For an AI case, describe the tool’s actual role.
+2. Add or update the case in `_site_theme/data/wall.json`. Keep the slug stable. Set the category and status. Use `Reported` for an allegation. Reserve `Board finding` for a documented decision. Include any dispute, the scope of the finding and cleared parties. Keep private communications and unreviewed leads out of the theme.
+3. Check editorial entries again on each refresh. Remove cases if the evidence is withdrawn or the allegation is cleared. Rebuild the feeds after changing case files so the counts and overlaps stay accurate.
 
-## Refreshing public sources
+## Refreshing the archive
 
-The public data comes from the [Retraction Watch Database via Crossref](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/) and [Blacklight Science’s December 2026 report](https://blacklight.science/posts/papers-report-rng-data/). The initial Crossref revision is `c29e8d8790038536954bad885ab7a6227262c24c`. The metadata in `_site_theme/data/wall_notices.json` records the snapshot date, input hashes, feed links, topic labels and overlaps with the case files.
-
-Use a fresh directory outside the repository. For example, from the repository root run
+The [Retraction Watch Database via Crossref](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/) is imported as a snapshot. The December 29, 2026 revision is `c29e8d8790038536954bad885ab7a6227262c24c`. From the repository root run
 
 ```sh
 work=$(mktemp -d)
 git clone --depth 1 https://gitlab.com/crossref/retraction-watch-data.git "$work/rw"
-report=https://blacklight.science/posts/papers-report-rng-data
-curl -fsSL "$report/" -o "$work/black.html"
-curl -fsSL "$report/data/seeded_in_paper.csv" -o "$work/black.csv"
-python3 scripts/wall_notices.py "$work/rw" "$work"
-python3 scripts/wall_notices.py "$work/rw" "$work" --check
+python3 scripts/wall_notices.py "$work/rw"
+python3 scripts/wall_notices.py "$work/rw" --check
 python3 -m unittest tests.test_wall
-hugo --source _site_theme --destination ../public --minify --ignoreCache
+hugo --source _site_theme --destination "$work/public" --minify --ignoreCache
 ```
 
-Review the diff, including additions, removals, source objections and overlaps. Check the counts and use the browser to exercise each collection, DOI search, topic filtering, pagination and notice links. Commit the feeds and metadata together. This is a snapshot refresh. The live site does not query or republish external sources automatically.
-
-The importer resolves histories by normalized original DOI before filtering, rejects reinstatements, lifted concerns and superseded events, and requires distinct original and notice DOIs. It covers selected paper types and mapped reasons. It omits unknown dates, replacements, temporary removals and cases without enough information. Dates are notice dates. The short issue summaries group the source's reason codes. The reporting link, when present, can cover a set of papers.
-
-The AI flags are a separate index of reported numerical matches, with links to individual analyses. The importer omits papers with annotations, missing calculations, existing case files or records in the Retraction Watch snapshot. Figure and table references identify places discussed in the analysis. They are not independent findings. Check the [public index](https://pubroot.com/wall-of-shame/index.json) for the feed URLs. A subsequent publisher decision takes priority over an older screening result.
+Review additions, removals, objections and overlaps. Check the [index](https://pubroot.com/wall-of-shame/index.json), each offense filter, DOI search, pagination and source links. A case may appear under several offenses, but counts once across the site. Editorial cards appear first. Journal records show notice dates and can link to reporting on a group of papers. Commit both filtered feeds and metadata together. There is no automatic refresh.

@@ -3,80 +3,52 @@
   "snapshot": "2026-12-29",
   "sha256": "ee0e2ede128c088fe07fe89652c5f28c4fd4b0135d2a8c52161e3c304c967916",
   "categories": {
-    "Data": [
-      "possible data fabrication or falsification",
+    "falsification": [
+      "data fabrication or falsification",
+      "image fabrication or falsification",
+      "fabrication or falsification of results"
+    ],
+    "manipulation": [
       "data manipulation",
-      "duplicated data",
-      "unreliable data",
-      "missing source data or images",
-      "data integrity"
-    ],
-    "Images": [
-      "possible image fabrication or falsification",
       "image manipulation",
-      "image duplication",
-      "unreliable images",
-      "image integrity"
+      "manipulation of results"
     ],
-    "Results and methods": [
-      "possible fabrication or falsification of results",
-      "manipulation of results",
-      "results that could not be reproduced",
-      "unreliable findings or conclusions",
-      "research methods",
-      "validity of the findings"
+    "plagiarism": [
+      "data plagiarism",
+      "image plagiarism",
+      "text plagiarism",
+      "plagiarism in the article"
     ],
-    "Peer review": [
-      "compromised peer review",
-      "the review process"
+    "forgery": [
+      "false or forged authorship",
+      "a false or forged affiliation"
     ],
-    "Plagiarism and duplication": [
-      "possible plagiarism of data",
-      "possible image plagiarism",
-      "possible text plagiarism",
-      "possible plagiarism",
-      "repeated text",
-      "duplicate publication or overlapping content",
-      "citations or attribution"
-    ],
-    "Paper mills": [
-      "possible paper mill involvement"
-    ],
-    "Authorship": [
-      "potentially false authorship",
-      "potentially false affiliations",
-      "authorship or affiliations"
-    ],
-    "Research ethics": [
-      "ethics approval or compliance",
-      "missing or withdrawn consent",
-      "participant welfare",
-      "animal welfare",
-      "conflicts of interest"
+    "paper-mills": [
+      "paper mill involvement"
     ]
   },
   "feeds": {
     "retractions": {
-      "count": 42833,
-      "url": "/wall-data/retractions.json"
+      "count": 17590,
+      "url": "/wall-data/retractions.json",
+      "sha256": "9f22f67e8d127d7744126c5ef94cb6c42e85a70ebbebf071e647c458d0745d80"
     },
     "concerns": {
-      "count": 1350,
-      "url": "/wall-data/concerns.json"
-    },
-    "flags": {
-      "count": 483,
-      "url": "/wall-data/flags.json"
+      "count": 88,
+      "url": "/wall-data/concerns.json",
+      "sha256": "ad0a63664dd06532e24778faaa53eb7c85b8eeb8f8b7d1e188bc474bc4d2e80d"
     }
   },
+  "total": 17679,
+  "counts": {
+    "falsification": 1558,
+    "manipulation": 1243,
+    "plagiarism": 3587,
+    "forgery": 641,
+    "paper-mills": 11467
+  },
   "overlap": [
-    "palate-fusion-images",
     "saponin-figures",
     "shared-blots"
-  ],
-  "blacklight": {
-    "source": "https://blacklight.science/posts/papers-report-rng-data/",
-    "published": "2026-12-10",
-    "sha256": "5b4047ad63c903051d7467da4588004873b3ce424a8be634a8fa9a114dc52c7d"
-  }
+  ]
 }
