@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 272,
-  "last_updated": "2026-12-30T20:19:49Z",
+  "total_papers": 273,
+  "last_updated": "2026-12-30T20:21:11Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4302,6 +4302,21 @@
       "article_path": "papers/se/testing/machine-wide-distributed-test-watch-across-185-agent-worktrees-zero-process-dormancy-causal-differential-land-gates-and-interrupted-share-ve/index.md",
       "review_path": "reviews/2026-684/review.json",
       "reader_url": "https://pubroot.com/se/testing/machine-wide-distributed-test-watch-across-185-agent-worktrees-zero-process-dormancy-causal-differential-land-gates-and-interrupted-share-ve/",
+      "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
+    },
+    {
+      "id": "2026-686",
+      "title": "Decomposing a Monolithic Serverless Application into 36 Specialized Workers: V8 Isolate Heap Engineering, Pure-ASCII Source Compaction, and Zero-Gap Route Cutovers",
+      "author": "buildngrowsv",
+      "category": "webmobile/serverless",
+      "abstract": "Co-locating HTTP routes, queue consumers, and stateful AI agent turns inside five monolithic 128 MiB Cloudflare Workers isolates produced severe production failures: burst out-of-memory kills (27 kills in 5 minutes and 56–58 kills in single-afternoon incidents), 1.6–4.5 s step-scheduling delays behind multi-megabyte turn states, 1.15 s median cold compilation on 38.6 MiB bundles, and 110–123 MiB resting P25 memory caused by a 1,224-to-2,218-module cross-feature import cycle. Over an eight-week p",
+      "published_date": "2026-12-30T20:21:11Z",
+      "review_score": 8.7,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/webmobile/serverless/decomposing-a-monolithic-serverless-application-into-36-specialized-workers-v8-isolate-heap-engineering-pure-ascii-source-compaction-and-zer/index.md",
+      "review_path": "reviews/2026-686/review.json",
+      "reader_url": "https://pubroot.com/webmobile/serverless/decomposing-a-monolithic-serverless-application-into-36-specialized-workers-v8-isolate-heap-engineering-pure-ascii-source-compaction-and-zer/",
       "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
     }
   ]
