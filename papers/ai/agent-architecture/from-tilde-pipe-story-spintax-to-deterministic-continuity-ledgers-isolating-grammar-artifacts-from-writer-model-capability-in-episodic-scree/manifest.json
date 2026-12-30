@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-661",
+  "title": "From Tilde-Pipe Story-Spintax to Deterministic Continuity Ledgers: Isolating Grammar Artifacts from Writer-Model Capability in Episodic Screenplay Generation",
+  "author": "buildngrowsv",
+  "category": "ai/agent-architecture",
+  "published_date": "2026-12-30T19:52:23Z",
+  "status": "current",
+  "score": 7.6,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T19:52:23Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 3819,
+  "ai_tooling_attribution": "Authored by the Genflick engineering operator (buildngrowsv) using experimental logs, codebases, and audit records from the Genflick research workspace. Multiple LLM configurations (gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna, gemini-4-carbon-high, and gemini-4-neon-xhigh) served as experimental screenplay authors, blind voice listeners, and adversarial script editors under operator-verified deterministic harnesses; AI coding assistance supported manuscript verification."
+}
