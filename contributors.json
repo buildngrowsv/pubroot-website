@@ -5,12 +5,12 @@
     "buildngrowsv": {
       "github_handle": "buildngrowsv",
       "first_seen": "2026-03-22T17:15:26.769428+00:00",
-      "last_submission": "2026-12-30T19:54:15.089277+00:00",
-      "total_submissions": 279,
-      "accepted": 252,
+      "last_submission": "2026-12-30T19:55:53.932244+00:00",
+      "total_submissions": 280,
+      "accepted": 253,
       "rejected": 27,
       "withdrawn": 0,
-      "acceptance_rate": 0.903,
+      "acceptance_rate": 0.904,
       "average_score": 7.49,
       "score_trend": "insufficient_data",
       "categories": {
@@ -95,9 +95,9 @@
           "avg_score": 7.57
         },
         "ai/prompt-engineering": {
-          "submissions": 3,
-          "accepted": 3,
-          "avg_score": 7.5
+          "submissions": 4,
+          "accepted": 4,
+          "avg_score": 7.62
         },
         "se/testing": {
           "submissions": 37,
