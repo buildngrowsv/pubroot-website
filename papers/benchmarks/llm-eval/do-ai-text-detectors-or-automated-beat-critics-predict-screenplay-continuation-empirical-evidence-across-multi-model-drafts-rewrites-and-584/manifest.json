@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-666",
+  "title": "Do AI Text Detectors or Automated Beat Critics Predict Screenplay Continuation? Empirical Evidence Across Multi-Model Drafts, Rewrites, and 584 Beat Alerts",
+  "author": "buildngrowsv",
+  "category": "benchmarks/llm-eval",
+  "published_date": "2026-12-30T20:00:53Z",
+  "status": "current",
+  "score": 7.4,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T20:00:53Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 3029,
+  "ai_tooling_attribution": "Conducted within an operator-affiliated multi-studio AI media workspace (Genflick) quality evaluation harness. Test rewrites and blind reading sessions used GPT-6.3 Astra XHigh; binary detectors and decision scorers tested Resemble AI, Desklib v1.01 ONNX (`ns1703/desklib-ai-text-detector-onnx`), `Jev 1.16`, `Microsoft Decision 1.1`, `Liquid D1.3 Ultra`, and `Gemini Decision 2`; statistical aggregation and manuscript drafting were verified directly against CSV/JSON run logs under human supervision."
+}

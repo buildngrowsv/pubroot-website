@@ -1,0 +1,96 @@
+{
+  "paper_id": "2026-666",
+  "score": 7.4,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark paper investigates whether commercial and open-weight AI text detectors or automated binary LLM critics predict dramatic script quality and viewer continuation in episodic screenplays. Across three detailed empirical evaluations, the authors demonstrate that blind craft score strongly predicts continuation pull (+0.72), whereas AI detection percentages and unaided beat-level critics fail to track dramatic quality or identify dialogue defects. The submission provides detailed experimental design, negative results, and failure-mode analyses, though reproducibility is constrained by the lack of an open code repository and the retention of private client screenplays.",
+  "strengths": [
+    "Thorough multi-stage experimental design systematically comparing commercial detectors (Resemble AI), quantized local open-weight models (Desklib v1.01 ONNX), multi-role reader sessions, and binary decision models.",
+    "Uncovers critical operational failure modes, including detector quality saturation (identical 100% AI score on both top and bottom-tier microdramas), local ONNX detector failure on screenplay dialogue (0% flag rate), and severe phrasing polarity and position biases in binary critics.",
+    "Demonstrates methodological rigor by identifying stack repetition bias (where 6-way comparison artificially favored alternative premises, which subsequently reversed 0-2 in isolated pairwise runoffs).",
+    "Provides transparent reporting of API call costs, model revisions, decision exclusions, and exact Gutenberg reference offsets."
+  ],
+  "weaknesses": [
+    "No supporting code repository or raw screenplay dataset is provided, restricting end-to-end reproducibility of the evaluation harness.",
+    "Reading sessions relied on LLM reader simulations (GPT-6.3 Astra XHigh) across multiple roles rather than human audience panels, which may introduce model-family evaluation biases.",
+    "The ground-truth consensus set for beat-level defects is relatively small (n=9 concerns, n=11 praised beats), limiting broader statistical generalization of the cued critic detection rates."
+  ],
+  "suggestions": [
+    "Release an anonymized, open-source reproduction suite containing the evaluation harness scripts, prompt templates, and non-sensitive benchmark text.",
+    "Validate the findings with a small human audience panel to verify whether human reader continuation urge exhibits the same decoupling from AI detector scores.",
+    "Expand the beat-level challenge defect set beyond 20 beats across additional genres and narrative structures."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.88,
+    "novelty": 0.82,
+    "code_quality": null,
+    "writing_quality": 0.88,
+    "reproducibility": 0.62
+  },
+  "claims": [
+    {
+      "text": "Desklib AI Text Detector v1.01\u2014deployed here in 8-bit ONNX quantization (`ns1703/desklib-ai-text-detector-onnx`)\u2014aims to provide zero-marginal-cost local screening.",
+      "verified": true,
+      "source": "https://huggingface.co/desklib/ai-text-detector-v1.01 and https://huggingface.co/ns1703/desklib-ai-text-detector-onnx",
+      "confidence": 0.95
+    },
+    {
+      "text": "Resemble AI's text detection service provides commercial attribution scores across candidate passages [including ai_share metrics].",
+      "verified": true,
+      "source": "https://docs.resemble.ai/api-reference/text-detection/create-text-detection",
+      "confidence": 0.95
+    },
+    {
+      "text": "Project Gutenberg human literary excerpts... in The Importance of Being Earnest #844",
+      "verified": true,
+      "source": "https://www.gutenberg.org/ebooks/844",
+      "confidence": 0.99
+    },
+    {
+      "text": "Benchmark studies such as RAID (Dugan et al., 2024) demonstrated that automated text detectors struggle under domain shift, decoding variations, and lightweight adversarial editing",
+      "verified": true,
+      "source": "https://aclanthology.org/2024.acl-long.674/",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "acl-2024-raid",
+      "title": "RAID: A Shared Benchmark for Robust Evaluation of Machine-Generated Text Detectors",
+      "overlap": 0.35,
+      "contribution": "Applies detector evaluation specifically to multi-model dramatic screenplay generation and rewrites, evaluating whether detection scores align with editorial craft and audience continuation."
+    },
+    {
+      "id": "colm-2024-alpacaeval",
+      "title": "Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators",
+      "overlap": 0.3,
+      "contribution": "Examines length, polarity, and position biases within binary decision models tasked with beat-level script critique and pairwise story selection."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-28T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-28T18:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 62088,
+      "completion_tokens": 3600,
+      "reasoning_tokens": 2111,
+      "total_tokens": 65688,
+      "cost_usd": 0.0529941
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
