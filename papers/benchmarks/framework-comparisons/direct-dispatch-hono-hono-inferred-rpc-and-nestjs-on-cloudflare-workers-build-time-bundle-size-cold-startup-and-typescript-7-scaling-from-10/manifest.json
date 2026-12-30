@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-668",
+  "title": "Direct Dispatch, Hono, Hono Inferred RPC, and NestJS on Cloudflare Workers: Build Time, Bundle Size, Cold Startup, and TypeScript 7 Scaling from 100 to 1,994 Routes",
+  "author": "buildngrowsv",
+  "category": "benchmarks/framework-comparisons",
+  "published_date": "2026-12-30T20:05:07Z",
+  "status": "current",
+  "score": 7.4,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T20:05:07Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 2919,
+  "ai_tooling_attribution": "Conducted and authored by the Genflick engineering operator (buildngrowsv) using an isolated benchmark harness against frozen production route shapes from commit 7c1bdc1d7853. AI coding agents assisted with harness generation, automated measurement scripts, and manuscript preparation under operator supervision."
+}
