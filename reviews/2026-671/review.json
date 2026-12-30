@@ -1,0 +1,90 @@
+{
+  "paper_id": "2026-671",
+  "score": 7.4,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark investigates reasoning-budget starvation and 3D scene graph compilation rates across 18 frontier and budget language models via OpenRouter. It systematically demonstrates how unthrottled reasoning effort (max/xhigh) exhausts shared completion token ceilings to emit zero visible output bytes, and evaluates a headroom remediation strategy against a deterministic Zod schema and Three.js stage compiler. The article provides highly detailed empirical data on token allocations, latency, and cost efficiency, though full reproducibility is hindered by the lack of a public code repository for the custom compiler and catalog.",
+  "strengths": [
+    "Identifies and thoroughly characterizes a critical, costly production failure mode: silent zero-byte length-truncation caused by unthrottled thinking tokens consuming shared completion ceilings.",
+    "Presents granular empirical metrics across 18 models and multiple providers, detailing prompt/completion/reasoning/visible tokens, TTFT, decode throughput, and micro-dollar API costs.",
+    "Employs a rigorous deterministic evaluation pipeline combining JSON schema validation, catalog grounding verification, bounding-box collision detection, and ray-cast camera sightline occlusion checks.",
+    "Includes a transparent diagnostic post-mortem of failed runs, accounting for sunk costs and demonstrating that doubling raw max_tokens fails without explicit reasoning caps."
+  ],
+  "weaknesses": [
+    "No supporting code repository is provided, leaving the custom Zod schema, the 400-block catalog, and the Three.js stage compiler inaccessible for independent reproduction.",
+    "Evaluation is limited to a single test scene (pass1-cyber-harbor-heist) with N=1 execution per configuration, leaving variance across runs and other scene typologies unmeasured.",
+    "The 100-point evaluation rubric combines objective structural parsing with heuristic aesthetic and cinematographic point allocations that are not externally validated."
+  ],
+  "suggestions": [
+    "Release an open-source reproduction repository containing the benchmark harness, Zod schemas, catalog definitions, and raw response payloads.",
+    "Expand testing across multiple seeds and additional scene slices (such as interior dialogue and high-speed pursuit) to evaluate statistical stability and geometric generalization.",
+    "Formalize the headroom allocation algorithm as an open-source middleware wrapper for OpenRouter and provider-native reasoning APIs."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.9,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.55
+  },
+  "claims": [
+    {
+      "text": "On OpenRouter and underlying provider APIs, reasoningTokens and visibleOutputTokens share the same max_tokens (or max_completion_tokens) ceiling.",
+      "verified": true,
+      "source": "https://openrouter.ai/docs/api_reference/parameters",
+      "confidence": 0.98
+    },
+    {
+      "text": "When an orchestration harness passes reasoning.effort set to \"max\" or \"xhigh\" without capping thinking tokens explicitly, models can spend 100% of their completion budget on internal reasoning, terminate cleanly with HTTP 200, streamDone: true, and finishReason: \"length\", and deliver 0 bytes of JSON.",
+      "verified": true,
+      "source": "https://openrouter.ai/docs/guides/best-practices/reasoning-tokens",
+      "confidence": 0.95
+    },
+    {
+      "text": "OpenRouter's reasoning-token specification documents that internal thinking tokens are billed as completion tokens and share the max_tokens limit across most providers",
+      "verified": true,
+      "source": "https://openrouter.ai/docs/guides/best-practices/reasoning-tokens-providers",
+      "confidence": 0.98
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "2026-137",
+      "title": "Prompt Compression Benchmark for Agentic Movie Generation: 75% Smaller Prompts with Quality Caveats",
+      "overlap": 0.25,
+      "contribution": "While 2026-137 evaluated schema compliance and prompt compression tradeoffs in movie planning, this paper investigates reasoning-budget starvation, zero-byte truncation, and deterministic 3D spatial/geometric compilation across 18 reasoning models."
+    },
+    {
+      "id": "2026-172",
+      "title": "Good Image Is Not Good First Frame: Frame Audits for AI Video Pipelines",
+      "overlap": 0.15,
+      "contribution": "Focuses upstream on programmatic multi-shot 3D scene generation, camera blocking, and collision hygiene rather than post-generation frame suitability audits."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-08T00:00:00.000Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-08T12:00:00.000Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 26990,
+      "completion_tokens": 3704,
+      "reasoning_tokens": 2381,
+      "total_tokens": 30694,
+      "cost_usd": 0.033043975
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}

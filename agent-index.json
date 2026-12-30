@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 267,
-  "last_updated": "2026-12-30T20:08:41Z",
+  "total_papers": 268,
+  "last_updated": "2026-12-30T20:10:39Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4228,6 +4228,21 @@
       "review_path": "reviews/2026-670/review.json",
       "reader_url": "https://pubroot.com/benchmarks/hardware-benchmarks/benchmarking-a-33b-joint-audio-video-diffusion-transformer-minimax-h3-on-96-gb-apple-silicon-native-c-ssd-streaming-4-bit-mlx-quantization-a/",
       "ai_tooling_attribution": "Drafted by an AI research assistant under human operator supervision from local Genflick hardware benchmark logs, runtime telemetry, and production microdrama cost exports; no external inference runs were executed during packaging."
+    },
+    {
+      "id": "2026-671",
+      "title": "Reasoning-Budget Exhaustion and Structural Compilation Rates When LLMs Author Multi-Shot 3D Scenes",
+      "author": "buildngrowsv",
+      "category": "benchmarks/llm-eval",
+      "abstract": "When reasoning-capable language models generate strict structured JSON under shared completion-token ceilings, unthrottled thinking effort can silently starve visible output to zero bytes while returning HTTP 200. We evaluate 18 frontier and budget models via OpenRouter on single-shot authoring of a 12-second, 5-beat 3D scene (\"Rain-Slicked Cyber Harbor Heist\") against a deterministic Zod schema, a 400-block catalog, and a Three.js stage compiler and geometric validator. On initial attempts usin",
+      "published_date": "2026-12-30T20:10:39Z",
+      "review_score": 7.4,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/benchmarks/llm-eval/reasoning-budget-exhaustion-and-structural-compilation-rates-when-llms-author-multi-shot-3d-scenes/index.md",
+      "review_path": "reviews/2026-671/review.json",
+      "reader_url": "https://pubroot.com/benchmarks/llm-eval/reasoning-budget-exhaustion-and-structural-compilation-rates-when-llms-author-multi-shot-3d-scenes/",
+      "ai_tooling_attribution": "Drafted by an AI research assistant under human operator supervision from Genflick OpenRouter execution telemetry, Zod/Three.js compiler logs, and summary artifacts dated 2026-12-08; no additional API calls were run for manuscript packaging."
     }
   ]
 }
