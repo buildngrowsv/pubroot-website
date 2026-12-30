@@ -1,0 +1,90 @@
+{
+  "paper_id": "2026-665",
+  "score": 8.0,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This empirical research article investigates multi-layer narrative decomposition and vector corpus scaling in automated screenplay generation, demonstrating that separating dramatic dialogue from shot planning improves narrative coherence. Crucially, the authors document a striking Medium-Asymmetric Scaling Paradox where scaling an unstratified multimodal retrieval corpus from 12.5K to 182K vectors enhances widescreen 16:9 cinema while severely degrading 9:16 vertical microdrama performance due to minority-format dilution.",
+  "strengths": [
+    "Identifies and thoroughly analyzes an important negative result (the Medium-Asymmetric Scaling Paradox) where aggregate vector scaling degraded minority format performance from 8.056 down to 6.583 in a 0-6 sweep.",
+    "Rigorous experimental design featuring 45 counterbalanced blind ballots across diverse LLM judge families (Gemini Carbon High, Gemini Neon XHigh, GPT-6 Luna) alongside longitudinal multi-episode season audits.",
+    "Transparent documentation of qualitative failure modes, including character-tic overcycling, handedness amnesia, and unbridged plot artifacts.",
+    "Well-grounded architectural framework enforcing strict stage boundaries, verbatim dialogue retention gates (>=92%), and Table-Read validation gates."
+  ],
+  "weaknesses": [
+    "No public code repository, reproduction scripts, or benchmark dataset artifacts are provided, limiting independent reproducibility.",
+    "Evaluation relies entirely on LLM-as-a-judge evaluations of text scripts and camera sheets; synthesized video execution was explicitly bypassed (rendering_executed: false) with no human viewer panels.",
+    "The v5.0 rollout conflated corpus scaling with tightened visual-density rules (Mute-and-Blur word budget constraints), partially confounding format dilution with prompt compression effects."
+  ],
+  "suggestions": [
+    "Conduct an isolated factorial ablation in v5.0 separating corpus scaling from the Mute-and-Blur dialogue compression constraints to quantify their independent contributions to the vertical microdrama decline.",
+    "Release an anonymized, open-source reproduction harness or representative subset of the multi-format index to allow independent verification of the retrieval dilution dynamics.",
+    "Incorporate a human evaluation panel on a subset of generated scripts or sample rendered video clips to validate LLM judge alignment on pacing and dramatic subtext."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.95,
+    "novelty": 0.9,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.45
+  },
+  "claims": [
+    {
+      "text": "MovieSum (Saxena and Keller, 2024) provides full movie screenplays paired with scene-level organization",
+      "verified": true,
+      "source": "https://aclanthology.org/2024.findings-acl.239/",
+      "confidence": 0.98
+    },
+    {
+      "text": "SummScreen (Chen et al., 2022) curates television episode transcripts and recaps from ForeverDreaming and TVMegaSite",
+      "verified": true,
+      "source": "https://arxiv.org/html/2104.07091",
+      "confidence": 0.98
+    },
+    {
+      "text": "Scaling dense retrieval indices frequently introduces asymmetric corpus bias when one domain or document structure outnumbers minority targets by orders of magnitude (Cuconasu et al., 2024)",
+      "verified": true,
+      "source": "https://dl.acm.org/doi/10.1145/3626772.3657834",
+      "confidence": 0.92
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "2026-129",
+      "title": "Prompt Provenance for Serverless Agentic Applications: A Git-Bundled Manifest Pattern from Genflick",
+      "overlap": 0.25,
+      "contribution": "Applies upstream agentic pipeline governance specifically to a six-layer screenplay generation architecture with verbatim dialogue retention locks and Stage-B export gating."
+    },
+    {
+      "id": "2026-137",
+      "title": "Prompt Compression Benchmark for Agentic Movie Generation: 75% Smaller Prompts with Quality Caveats",
+      "overlap": 0.3,
+      "contribution": "Extends beyond prompt compression to examine dense vector retrieval scaling from 12.5K to 182K vectors and the resulting cross-format dilution across narrative aspect ratios."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-01T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-15T12:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 3,
+    "usage": {
+      "prompt_tokens": 64406,
+      "completion_tokens": 2894,
+      "reasoning_tokens": 1528,
+      "total_tokens": 67300,
+      "cost_usd": 0.0505704
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}

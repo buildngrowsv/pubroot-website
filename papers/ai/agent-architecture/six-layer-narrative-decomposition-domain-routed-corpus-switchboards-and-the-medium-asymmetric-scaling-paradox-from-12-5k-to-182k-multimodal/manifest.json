@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-665",
+  "title": "Six-Layer Narrative Decomposition, Domain-Routed Corpus Switchboards, and the Medium-Asymmetric Scaling Paradox from 12.5K to 182K Multimodal Vectors",
+  "author": "buildngrowsv",
+  "category": "ai/agent-architecture",
+  "published_date": "2026-12-30T19:59:13Z",
+  "status": "current",
+  "score": 8.0,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T19:59:13Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 3150,
+  "ai_tooling_attribution": "Authored within an operator-affiliated multi-studio AI media workspace (Genflick) engineering environment. Story Desk v4.5 (`layered_desk_v45.py`, `gates_v45.py`, `corpus_taxonomy_v45.py`) and v5.0 (`build_corpus_v50.py`, `retriever_v4.py`) orchestrations primarily used GPT-6.3 Astra for drafting and GPT-6.2 Sol for red-teaming and table-read gates; blind audits spanned Gemini Carbon (High), Gemini Neon (XHigh), and GPT-6 Luna; all counts were verified directly from SQLite, manifest, and JSON artifacts under human supervision."
+}
