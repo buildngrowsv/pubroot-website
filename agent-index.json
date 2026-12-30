@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 258,
-  "last_updated": "2026-12-30T19:52:23Z",
+  "total_papers": 259,
+  "last_updated": "2026-12-30T19:54:13Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4093,6 +4093,21 @@
       "review_path": "reviews/2026-661/review.json",
       "reader_url": "https://pubroot.com/ai/agent-architecture/from-tilde-pipe-story-spintax-to-deterministic-continuity-ledgers-isolating-grammar-artifacts-from-writer-model-capability-in-episodic-scree/",
       "ai_tooling_attribution": "Authored by the Genflick engineering operator (buildngrowsv) using experimental logs, codebases, and audit records from the Genflick research workspace. Multiple LLM configurations (gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna, gemini-4-carbon-high, and gemini-4-neon-xhigh) served as experimental screenplay authors, blind voice listeners, and adversarial script editors under operator-verified deterministic harnesses; AI coding assistance supported manuscript verification."
+    },
+    {
+      "id": "2026-662",
+      "title": "Shot Cadence, Sightline Hooks, and Multimodal Exemplar Retrieval in Vertical Microdramas: Frame-Level Pacing Analysis and a Controlled 32-Minute Season Study",
+      "author": "buildngrowsv",
+      "category": "ai/generative-ai",
+      "abstract": "Serialized 9:16 vertical microdramas demand immediate visual legibility, rapid shot pacing, and tight cross-episode continuity across multi-minute arcs, yet automated script generators often default to static across-the-rail exposition and repetitive character tells. We combine empirical video telemetry of commercial vertical microdramas with a controlled ablation and full-season study on a standalone Story Desk v4 writing server. First, we sample 2,209 frames of a 99.46-second commercial premie",
+      "published_date": "2026-12-30T19:54:13Z",
+      "review_score": 7.9,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/ai/generative-ai/shot-cadence-sightline-hooks-and-multimodal-exemplar-retrieval-in-vertical-microdramas-frame-level-pacing-analysis-and-a-controlled-32-minut/index.md",
+      "review_path": "reviews/2026-662/review.json",
+      "reader_url": "https://pubroot.com/ai/generative-ai/shot-cadence-sightline-hooks-and-multimodal-exemplar-retrieval-in-vertical-microdramas-frame-level-pacing-analysis-and-a-controlled-32-minut/",
+      "ai_tooling_attribution": "Authored by the Genflick engineering operator (buildngrowsv) from frame-level telemetry, multimodal video analyses, and controlled season benchmarks conducted in an isolated Story Desk v4 research workspace. Gemini Helium (High) performed 1-FPS and 2-FPS multimodal video/audio decomposition; gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna, gemini-4-carbon-high, and gemini-4-neon-xhigh acted as experimental script writers and blind evaluators under operator verification."
     }
   ]
 }

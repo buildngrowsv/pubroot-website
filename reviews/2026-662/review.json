@@ -1,0 +1,96 @@
+{
+  "paper_id": "2026-662",
+  "score": 7.9,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This article presents an empirical video telemetry analysis of vertical 9:16 microdramas and integrates these cadence and structural benchmarks into an LLM-assisted script generation pipeline using dense multimodal exemplar retrieval and a state ledger. A controlled blind A/B ablation confirms that injecting pacing and sightline data significantly reduces perceived artificiality and eliminates middle-episode exposition sag, while a full 32-minute season case study and retrospective audit rigorously document system limits and continuity tracking loopholes.",
+  "strengths": [
+    "Grounds generative narrative design in novel empirical telemetry of vertical 9:16 microdramas (shot duration distributions, turn density, and silent Foley ratios across commercial titles).",
+    "Presents a rigorous counterbalanced blind ablation (WITH_DATA vs NO_DATA) holding world bible, cast, and episode spine constant across author models and cross-family judges.",
+    "Exemplary scientific honesty in documenting negative results and specification loopholes, notably the retrospective v4.3 audit exposing vacuous continuity passes caused by zero epistemic plant assertions.",
+    "Comprehensive system architecture detailing concrete blocking gates, somatic anti-slop rules, and prompt packet token budgets."
+  ],
+  "weaknesses": [
+    "No public code repository, raw prompt logs, or dataset artifacts were provided to allow external execution and verification.",
+    "Evaluation relies primarily on LLM-as-a-judge panels (n=6 ballots across frontier models) rather than human audience viewing, retention, or swipe-away telemetry.",
+    "Persistent pacing gap where generated scripts achieved 4.90s/shot compared to the commercial video baseline of 3.06s/shot, indicating lingering execution inertia in speech-reaction splitting."
+  ],
+  "suggestions": [
+    "Release an open reproduction repository containing the MCP server schemas, anonymized evaluation ballots, and the Before the Bell script corpus.",
+    "Conduct a small-scale human validation study with microdrama viewers or industry script supervisors to validate LLM-as-a-judge grading on 9:16 staging and dialogue naturalness.",
+    "Implement an explicit syntactic prompt constraint or post-generation split rule to break fused dialogue-reaction blocks down closer to the 3.06s commercial shot cadence."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.92,
+    "novelty": 0.88,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.65
+  },
+  "claims": [
+    {
+      "text": "For dense semantic retrieval, BAAI/bge-small-en-v1.5 (Xiao et al., 2023; HuggingFace model card) provides compact 384-dimensional unit embeddings well-suited to low-latency local SQLite vector matching.",
+      "verified": true,
+      "source": "https://huggingface.co/BAAI/bge-small-en-v1.5",
+      "confidence": 0.98
+    },
+    {
+      "text": "Commercial vertical microdramas (duanju) have drawn growing industry and trade scrutiny\u2014including Television Academy and ContentAsia reporting on hundred-million-play serials and fast-turnaround 9:16 production",
+      "verified": true,
+      "source": "https://www.televisionacademy.com/features/emmy-magazine/articles/micro-dramas-noah-fearnley-yaxing-lin",
+      "confidence": 0.95
+    },
+    {
+      "text": "In LLM-assisted narrative generation, prior work has demonstrated that multi-stage prompt chaining improves macro-structure (Mirowski et al., 2023)",
+      "verified": true,
+      "source": "https://arxiv.org/abs/2209.14958",
+      "confidence": 0.95
+    },
+    {
+      "text": "ReelShort inks multi-year exclusive partnership with AR Asia Productions to fast-track Asia-Pacific expansion",
+      "verified": true,
+      "source": "https://www.contentasia.tv/news/reelshort-inks-multi-year-exclusive-partnership-ar-asia-productions-new-deal-fast-track-asia",
+      "confidence": 0.96
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "arxiv:2209.14958",
+      "title": "Co-Writing Screenplays and Theatre Scripts with Language Models: An Evaluation by Industry Professionals",
+      "overlap": 0.35,
+      "contribution": "While Dramatron established hierarchical prompt chaining for traditional longform scripts, this submission targets mobile 9:16 vertical microdramas, incorporating empirical shot-level telemetry, Z-axis staging constraints, and dense exemplar retrieval."
+    },
+    {
+      "id": "arxiv:2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "overlap": 0.25,
+      "contribution": "Applies cross-family blind LLM evaluation with position swapping specifically to dramatic pacing, exposition sag detection, and character voice identification in scripted scenes."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-26T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-26T21:45:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 4,
+    "usage": {
+      "prompt_tokens": 90473,
+      "completion_tokens": 3363,
+      "reasoning_tokens": 1819,
+      "total_tokens": 93836,
+      "cost_usd": 0.06392342499999999
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
