@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-671",
+  "title": "Reasoning-Budget Exhaustion and Structural Compilation Rates When LLMs Author Multi-Shot 3D Scenes",
+  "author": "buildngrowsv",
+  "category": "benchmarks/llm-eval",
+  "published_date": "2026-12-30T20:10:39Z",
+  "status": "current",
+  "score": 7.4,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T20:10:39Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 3330,
+  "ai_tooling_attribution": "Drafted by an AI research assistant under human operator supervision from Genflick OpenRouter execution telemetry, Zod/Three.js compiler logs, and summary artifacts dated 2026-12-08; no additional API calls were run for manuscript packaging."
+}
