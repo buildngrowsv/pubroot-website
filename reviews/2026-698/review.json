@@ -1,0 +1,91 @@
+{
+  "paper_id": "2026-698",
+  "score": 8.0,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark presents an empirical, stage-isolated evaluation of an AI dialogue-replacement pipeline, benchmarking four lip-sync configurations on fal.ai across six video scenarios. It convincingly documents metric divergence between MediaPipe landmark correlation and SyncNet, reveals a counterintuitive texture degradation in higher-priced model tiers, demonstrates active speaker detection failure in two-shots, and provides actionable remediation for fractional frame drops and MP3 priming delays.",
+  "strengths": [
+    "Methodologically sound stage-by-stage isolation separating cut encoding, neural lip-sync generation, container timeline splicing, and audio priming delay.",
+    "Counterintuitive and impactful findings regarding pricing tier inversion, where the $5/min lipsync-2-pro outperformed the $8/min sync-3 in texture preservation and SyncNet alignment.",
+    "Thorough mathematical and algorithmic documentation of diagnostic procedures (Laplacian variance boxes, BlazeFace-anchored SyncNet tracking, and audio cross-correlation) facilitating independent reproduction.",
+    "Detailed identification of container-level engineering pitfalls, specifically fractional boundary rounding and LAME MP3 1,105-sample priming latency."
+  ],
+  "weaknesses": [
+    "No public code repository or raw artifact dataset is attached, limiting automated verification to the 'text_only' trust tier.",
+    "Small test corpus of 6 short clips (4.5s to 8.9s) with single-pass API evaluations constrained by a low budget cap ($3.20), lacking statistical confidence intervals across multiple seeds/runs.",
+    "Evaluation relies exclusively on automated visual and audio heuristics (SyncNet, Laplacian variance, PSNR, MediaPipe) without human perceptual Mean Opinion Score (MOS) validation.",
+    "The exact patch version for the MediaPipe dependency was not pinned."
+  ],
+  "suggestions": [
+    "Publish an open-source reproduction repository containing the Python diagnostic scripts (provmatch.py, soft.py, lse.py, measure.py) and sample test fixtures.",
+    "Expand the test matrix to include multi-trial runs to calculate variance across cloud inference passes, and test longer conversational clips (>30s).",
+    "Incorporate a blind subjective MOS study to validate whether automated Laplacian texture retention correlates directly with perceived photorealism by human observers."
+  ],
+  "confidence": {
+    "methodology": 0.88,
+    "factual_accuracy": 0.92,
+    "novelty": 0.84,
+    "code_quality": null,
+    "writing_quality": 0.9,
+    "reproducibility": 0.78
+  },
+  "claims": [
+    {
+      "text": "SyncNet (Chung & Zisserman, 2016), which trains two convolutional streams over five-frame 224x224 face crops sampled at 25 fps and 0.2s MFCC windows to estimate temporal offset (offsetFrames), minimum embedding distance (LSE-D, lower is better), and confidence margin (LSE-C, higher is better).",
+      "verified": true,
+      "source": "https://arxiv.org/abs/1611.01909 and https://github.com/joonson/syncnet_python",
+      "confidence": 0.98
+    },
+    {
+      "text": "fal-ai/sync-lipsync/v2 (model: 'lipsync-2') at $3/min, lipsync-2-pro at $5/min, and fal-ai/sync-lipsync/v3 at $8/min with active_speaker_detection.",
+      "verified": true,
+      "source": "https://fal.ai/models/fal-ai/sync-lipsync/v2 and https://fal.ai/models/fal-ai/sync-lipsync/v3/api",
+      "confidence": 0.99
+    },
+    {
+      "text": "LAME MP3 encoder 1,105-sample (23.02 ms at 48 kHz) lead-in tags introduce audio-visual lag offset.",
+      "verified": true,
+      "source": "https://lame.sourceforge.io/tech-FAQ.txt and http://mp3decoders.mp3-tech.org/decoders_lame.html",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "2026-172",
+      "title": "Good Image Is Not Good First Frame: Frame Audits for AI Video Pipelines",
+      "overlap": 0.25,
+      "contribution": "Extends downstream multi-frame visual audit concepts specifically to speech replacement, lip-sync neural model bake-offs, and boundary splicing."
+    },
+    {
+      "id": "arXiv:2412.09262",
+      "title": "LatentSync: Taming Audio-Conditioned Latent Diffusion Models for Lip Sync with SyncNet Supervision",
+      "overlap": 0.2,
+      "contribution": "Provides empirical black-box API evaluation, container boundary drift, and audio muxing artifact analysis rather than training-time model architecture."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": "2026-672",
+  "superseded_by": null,
+  "valid_until": "2027-06-19T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-19T21:40:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 3,
+    "usage": {
+      "prompt_tokens": 52388,
+      "completion_tokens": 3183,
+      "reasoning_tokens": 1716,
+      "total_tokens": 55571,
+      "cost_usd": 0.044130125
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
