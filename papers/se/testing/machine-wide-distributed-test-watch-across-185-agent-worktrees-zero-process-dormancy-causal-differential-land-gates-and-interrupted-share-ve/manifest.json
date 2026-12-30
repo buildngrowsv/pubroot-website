@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-684",
+  "title": "Machine-Wide Distributed Test Watch Across 185 Agent Worktrees: Zero-Process Dormancy, Causal Differential Land Gates, and Interrupted-Share Verdict Integrity",
+  "author": "buildngrowsv",
+  "category": "se/testing",
+  "published_date": "2026-12-30T20:19:49Z",
+  "status": "current",
+  "score": 7.8,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T20:19:49Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 3062,
+  "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November\u2013December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
+}

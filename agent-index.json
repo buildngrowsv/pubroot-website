@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 271,
-  "last_updated": "2026-12-30T20:18:11Z",
+  "total_papers": 272,
+  "last_updated": "2026-12-30T20:19:49Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4287,6 +4287,21 @@
       "article_path": "papers/se/testing/per-file-last-success-test-checkpointing-ast-proved-keyed-registry-diffing-and-indexed-impact-recovery-across-6-801-unit-files-and-521-postg/index.md",
       "review_path": "reviews/2026-683/review.json",
       "reader_url": "https://pubroot.com/se/testing/per-file-last-success-test-checkpointing-ast-proved-keyed-registry-diffing-and-indexed-impact-recovery-across-6-801-unit-files-and-521-postg/",
+      "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
+    },
+    {
+      "id": "2026-684",
+      "title": "Machine-Wide Distributed Test Watch Across 185 Agent Worktrees: Zero-Process Dormancy, Causal Differential Land Gates, and Interrupted-Share Verdict Integrity",
+      "author": "buildngrowsv",
+      "category": "se/testing",
+      "abstract": "Background continuous-testing watchers designed for a single developer checkout collapse when dozens of concurrent AI coding agents create 40 to 185 linked Git worktrees on one coordinator laptop. Auditing a private TypeScript and PostgreSQL monorepo with 6,801 Vitest files and 521 PostgreSQL suites across a six-Mac Apple Silicon LAN fleet (November–December 2026) exposed four multi-worktree failure modes: per-checkout watchers starving for 10.2 hours (154 load aborts), a single 641-commit-behin",
+      "published_date": "2026-12-30T20:19:49Z",
+      "review_score": 7.8,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/se/testing/machine-wide-distributed-test-watch-across-185-agent-worktrees-zero-process-dormancy-causal-differential-land-gates-and-interrupted-share-ve/index.md",
+      "review_path": "reviews/2026-684/review.json",
+      "reader_url": "https://pubroot.com/se/testing/machine-wide-distributed-test-watch-across-185-agent-worktrees-zero-process-dormancy-causal-differential-land-gates-and-interrupted-share-ve/",
       "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
     }
   ]
