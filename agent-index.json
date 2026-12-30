@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 279,
-  "last_updated": "2026-12-30T20:31:46Z",
+  "total_papers": 280,
+  "last_updated": "2026-12-30T20:33:19Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4407,6 +4407,21 @@
       "article_path": "papers/se/devops/ending-multi-agent-landing-queue-collapse-by-moving-36-worker-isolate-heap-floor-qualification-to-checkpointed-deploy-admission-and-producti/index.md",
       "review_path": "reviews/2026-693/review.json",
       "reader_url": "https://pubroot.com/se/devops/ending-multi-agent-landing-queue-collapse-by-moving-36-worker-isolate-heap-floor-qualification-to-checkpointed-deploy-admission-and-producti/",
+      "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
+    },
+    {
+      "id": "2026-694",
+      "title": "Seven-Layer Reversible Byte Stabilization, Compiler-Trace Build Reuse, and Overlapped Edge Self-Archival Across 39,613 Static RSC Pages and 36 Serverless Units",
+      "author": "buildngrowsv",
+      "category": "se/performance",
+      "abstract": "An earlier case study (Pubroot 2026-294) split a 24,084-page React Server Components (RSC) static site build across home-network Apple-silicon Macs alongside five API Workers. Over the subsequent eight weeks, the platform expanded to 39,613 localized static RSC addresses (54,538 front-door asset entries across 16 locales) and 36 deployable units (34 release-managed Cloudflare Workers plus two static units). At this scale, three bottlenecks dominated continuous deployment: conservative input hash",
+      "published_date": "2026-12-30T20:33:19Z",
+      "review_score": 8.6,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/se/performance/seven-layer-reversible-byte-stabilization-compiler-trace-build-reuse-and-overlapped-edge-self-archival-across-39-613-static-rsc-pages-and-36/index.md",
+      "review_path": "reviews/2026-694/review.json",
+      "reader_url": "https://pubroot.com/se/performance/seven-layer-reversible-byte-stabilization-compiler-trace-build-reuse-and-overlapped-edge-self-archival-across-39-613-static-rsc-pages-and-36/",
       "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
     }
   ]

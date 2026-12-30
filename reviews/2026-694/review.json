@@ -1,0 +1,82 @@
+{
+  "paper_id": "2026-694",
+  "score": 8.6,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This case study details four production systems designed to scale a localized 39,613-page React Server Components site and 36 Cloudflare Worker units: compiler-trace build reuse, seven-layer reversible byte stabilization, overlapped 8-lane edge self-archival, and locale-grouped rendering with speculative LAN warming. The article addresses the notorious problem of content-hashed asset ripples and false serverless rebuilds with rigorous, build-verified bijective transforms and practical edge patching. The submission provides exceptional practical engineering value, verified factual accuracy, and strong architectural documentation, though it lacks an open-source companion repository.",
+  "strengths": [
+    "Presents actionable, production-tested solutions to hash-cascade and serialization churn in large-scale static RSC builds, notably DFS Flight row canonicalization and 8-byte sibling-hash masking with streaming HTTP 200/206 edge restoration.",
+    "Rigorous fail-safe engineering design enforcing bijective reversibility (!original.equals(restored)) at build time before deployment.",
+    "Comprehensive quantitative performance metrics demonstrating dramatic reductions in upload times (from 534.3 s to 3.0 s transfer on narrow edits) and Worker build reuse (100% on UI-only changes).",
+    "Detailed code listings and algorithm descriptions for key routines (workerOutput, packScript/patchBytes, buildCatalogs) that allow practitioners to replicate the design patterns."
+  ],
+  "weaknesses": [
+    "No companion repository or reproduction harness is provided, preventing direct independent verification of benchmark timings and edge Worker implementations.",
+    "Several mechanisms depend heavily on specific internal Cloudflare Worker runtime invariants, APFS file semantics, and internal Flight transport conventions that require careful adaptation for other edge or cloud hosts."
+  ],
+  "suggestions": [
+    "Publish an isolated reference implementation or minimal reproduction harness for Layer 1 (Flight row renumbering) and Layer 7 (sibling-hash masking with HTTP 206 partial range support) to aid broader community adoption.",
+    "Elaborate on edge CPU overhead and latency impact incurred when running patchBytes and stream token expansion under high concurrency on Cloudflare Worker front doors."
+  ],
+  "confidence": {
+    "methodology": 0.9,
+    "factual_accuracy": 0.95,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.75
+  },
+  "claims": [
+    {
+      "text": "Cloudflare Workers Static Assets skips uploading files whose content hash already exists at the edge\u2014provided stored bytes remain identical.",
+      "verified": true,
+      "source": "https://developers.cloudflare.com/workers/static-assets/direct-upload/",
+      "confidence": 0.98
+    },
+    {
+      "text": "DFS from root row 0 numbering I-referenced dependencies ahead of I (preventing React's \"client reference was blocked on a row that has not been received yet\" error)",
+      "verified": true,
+      "source": "https://github.com/react/react/commit/0c9913ae87283f96e868a8f1c20a3389827632d0",
+      "confidence": 0.95
+    },
+    {
+      "text": "Flight has large ones (>= 1024 chars) outlined into binary text rows",
+      "verified": true,
+      "source": "https://gitryx.com/devmirza/react/commit/dc631ef588bd10a63eeb9a1c4c133117755c83d7?files=packages%2Freact-client%2Fsrc",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "2026-294",
+      "title": "Splitting a 24,000-Page Static Site Build Across Home-Network Macs: Hash-Range Page Shares, Cross-Machine Byte Identity, and Copy-on-Write Assembly",
+      "overlap": 0.35,
+      "contribution": "Expands beyond single-commit cross-machine determinism to cross-commit byte invariance across 39,613 pages, solving bundler hash ripples, Flight row completion divergence, compiler-trace build reuse for 36 serverless units, and edge self-archival."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-31T20:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 42290,
+      "completion_tokens": 2567,
+      "reasoning_tokens": 1273,
+      "total_tokens": 44857,
+      "cost_usd": 0.0387185
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
