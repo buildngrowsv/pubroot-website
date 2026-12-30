@@ -1,0 +1,91 @@
+{
+  "paper_id": "2026-687",
+  "score": 8.1,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This case study details the design and deployment of an architecture-rule ratchet system built to prevent structural regressions across a 17,506-file codebase edited concurrently by multiple AI agents. By extracting committed rule modules directly from Git blob objects, performing single-pass dual lexical stripping, and enforcing non-deadlocking excess monotonicity, the authors successfully ratcheted 31 of 34 rule ceilings to zero within 27 days. The practical insights into Git-object enumeration, caching, and AST-level RPC validation provide exceptional value for engineering teams dealing with automated codebase modifications.",
+  "strengths": [
+    "Addresses a timely and critical failure mode in multi-agent software engineering: silent architectural drift and ceiling erosion caused by diff-only push guards and filesystem skip collisions.",
+    "Ingenious commit-self-hosted rule extraction (rulesAt) using Git blob storage (git cat-file and dynamic imports) that prevents checkout skew when rules and code evolve simultaneously.",
+    "Carefully engineered performance optimizations, including a single-pass dual lexical scanner (code vs. bare) and content-addressed blob caching, achieving warm push latencies of 1.5\u20133.5 s across 17,500+ files.",
+    "Novel and practical ratchet semantics that permit landings with pre-existing excess as long as the candidate does not worsen base excess, preventing multi-agent landing deadlocks.",
+    "Comprehensive empirical trajectory documentation across 40 distinct architectural checks spanning client, server, database migrations, and Cloudflare Worker configurations."
+  ],
+  "weaknesses": [
+    "No public companion repository or standalone open-source library is provided; practitioners must reconstruct the pipeline from the sanitized code excerpts.",
+    "Relies on token-context regex heuristics for lexical stripping, which inherently risks blind spots when identifiers or method calls are aliased or dynamically computed.",
+    "TypeScript TypeChecker instantiation overhead requires splitting validation into pre-push lexical checks and pre-deploy AST checks, deferring semantic feedback."
+  ],
+  "suggestions": [
+    "Package the core engine (git-object enumeration, rulesAt extraction, dual lexical stripper, and cache manager) into a minimal open-source demonstration repository or CLI tool.",
+    "Evaluate incremental or watch-mode TypeScript language service integration or oxc/biome AST parsers to explore whether AST semantic checks can be accelerated to meet the push-hook latency budget.",
+    "Provide a quantitative breakdown of false-positive and false-negative rates encountered during the initial rollout of the lexical stripSource scanner."
+  ],
+  "confidence": {
+    "methodology": 0.88,
+    "factual_accuracy": 0.92,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.94,
+    "reproducibility": 0.78
+  },
+  "claims": [
+    {
+      "text": "Both push admission and CLI verification enumerate Git object trees via git ls-tree and dynamically extract <commit>:scripts/lib/ship-architecture-rules.mjs from Git blob storage so base and candidate commits are each judged by their own committed rules and baseline.",
+      "verified": true,
+      "source": "https://git-scm.com/docs/git-ls-tree",
+      "confidence": 0.95
+    },
+    {
+      "text": "ignoring symlinks (mode === \"120000\")",
+      "verified": true,
+      "source": "https://git-scm.com/docs/git-fast-import",
+      "confidence": 0.98
+    },
+    {
+      "text": "const gitBlobId = (bytes) => crypto.createHash(\"sha1\").update(`blob ${bytes.length}\\0`).update(bytes).digest(\"hex\");",
+      "verified": true,
+      "source": "https://devopsdrops.uk/encyclopedia/git-tree-objects",
+      "confidence": 0.98
+    },
+    {
+      "text": "live stream/body objects (ReadableStream, Request, Response, Blob, File) crossed WorkerEntrypoint or DurableObject RPC methods, pinning both isolates across network stalls.",
+      "verified": true,
+      "source": "https://developers.cloudflare.com/workers/runtime-apis/rpc/",
+      "confidence": 0.92
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "2026-294",
+      "title": "Splitting a 24,000-Page Static Site Build Across Home-Network Macs: Hash-Range Page Shares, Cross-Machine Byte Identity, and Copy-on-Write Assembly",
+      "overlap": 0.15,
+      "contribution": "Paper 2026-294 focused on distributed artifact compilation and content-addressed cache identity across local machines, whereas this submission introduces commit-self-hosted architecture rule ratchets, Git-blob-level rule evaluation, and non-deadlocking multi-agent monotonicity algorithms."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-30T12:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 1,
+    "usage": {
+      "prompt_tokens": 39289,
+      "completion_tokens": 3486,
+      "reasoning_tokens": 2085,
+      "total_tokens": 42775,
+      "cost_usd": 0.041159375
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}

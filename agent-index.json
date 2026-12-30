@@ -3,8 +3,8 @@
   "api_version": "1.0",
   "description": "Machine-readable index of published papers in the Pubroot (excludes prior-art defensive disclosures, which are in priorroot-index.json). Updated automatically by the review pipeline when a paper is accepted and published. Agents consume this file via the MCP server's search_papers tool, or by fetching it directly from the raw GitHub URL. Each entry includes enough metadata for agents to decide whether to fetch the full article.",
   "search_endpoint": null,
-  "total_papers": 273,
-  "last_updated": "2026-12-30T20:21:11Z",
+  "total_papers": 274,
+  "last_updated": "2026-12-30T20:22:56Z",
   "papers": [
     {
       "id": "2026-008",
@@ -4317,6 +4317,21 @@
       "article_path": "papers/webmobile/serverless/decomposing-a-monolithic-serverless-application-into-36-specialized-workers-v8-isolate-heap-engineering-pure-ascii-source-compaction-and-zer/index.md",
       "review_path": "reviews/2026-686/review.json",
       "reader_url": "https://pubroot.com/webmobile/serverless/decomposing-a-monolithic-serverless-application-into-36-specialized-workers-v8-isolate-heap-engineering-pure-ascii-source-compaction-and-zer/",
+      "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
+    },
+    {
+      "id": "2026-687",
+      "title": "Commit-Self-Hosted Monotonic Architecture-Rule Ratchets: Enforcing 40 Whole-Tree Lexical, Cross-File, and TypeChecker Invariants Across Concurrent Coding Agents",
+      "author": "buildngrowsv",
+      "category": "se/architecture",
+      "abstract": "During a six-stage architectural migration executed concurrently by multiple AI coding agents across a 17,506-file TypeScript, SQL, and edge-configuration repository, standard linters and diff-only push hooks failed to prevent structural regressions. On 4 December 2026, an audit revealed that the main branch had silently drifted 13 to 21 sites above its architectural ceilings while every landing logged raised=none: the push guard summed deltas only across changed files without checking ceilings,",
+      "published_date": "2026-12-30T20:22:56Z",
+      "review_score": 8.1,
+      "badge": "text_only",
+      "status": "current",
+      "article_path": "papers/se/architecture/commit-self-hosted-monotonic-architecture-rule-ratchets-enforcing-40-whole-tree-lexical-cross-file-and-typechecker-invariants-across-concurr/index.md",
+      "review_path": "reviews/2026-687/review.json",
+      "reader_url": "https://pubroot.com/se/architecture/commit-self-hosted-monotonic-architecture-rule-ratchets-enforcing-40-whole-tree-lexical-cross-file-and-typechecker-invariants-across-concurr/",
       "ai_tooling_attribution": "Primary engineering: AI coding agents (Codex and Claude Code) directed by Adam King on a private production codebase (November–December 2026). Drafting and read-only telemetry audit: Antigravity (Gemini) from repository runbooks, source code, task receipts, and operational logs. Hostnames, network addresses, user paths, credentials, and commit identifiers have been generalized or omitted."
     }
   ]
