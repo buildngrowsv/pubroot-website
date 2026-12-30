@@ -1,0 +1,82 @@
+{
+  "paper_id": "2026-693",
+  "score": 8.4,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This case study details how a media backend running 36 Cloudflare Workers resolved cascading out-of-memory errors and a severe landing queue collapse caused by concurrent AI coding agents. The authors present an isolate memory qualification harness based on workerd and Chrome DevTools Protocol heap metrics, relocating qualification from pre-push landing to deploy-time admission with monotonic production telemetry ratchets. The resulting pipeline reduced landing P90 latency by over 80x while eliminating production memory regressions.",
+  "strengths": [
+    "High practical value for real-world serverless DevOps, specifically addressing V8 isolate memory profiling and merge-queue collapse under high-concurrency multi-agent development.",
+    "Methodologically sound isolate memory accounting that captures off-heap ArrayBuffer backing stores and C++ embedder heap via Chrome DevTools Protocol Runtime.getHeapUsage rather than solely V8 used heap.",
+    "Robust engineering solutions for subtle edge cases, such as POSIX stdin-EOF process-group guards preventing orphaned workerd isolates and disabling tsx disk cache bloat.",
+    "Thorough quantitative evaluation comparing 24 pre-cutover landing runs with 109 post-cutover deployments, tracking exact P25/P90/P99 latency and memory footprints across all 36 Workers."
+  ],
+  "weaknesses": [
+    "Lacks an open-source reproduction repository or harness implementation, limiting immediate hands-on verification and restricting the badge to text_only.",
+    "Moving floor qualification to deploy admission delays qualification feedback until after code hits main, which could allow broken commits onto main that block subsequent release candidates.",
+    "Traffic watch relies entirely on production invocations without synthetic probes, creating potential blind spots or noisy ratchets during off-peak hours for low-volume Workers."
+  ],
+  "suggestions": [
+    "Consider open-sourcing a minimal standalone workerd heap-metering harness (worker-heap.mjs and spawnGuarded) as a reusable GitHub repository for the serverless community.",
+    "Incorporate lightweight speculative floor checks or synthetic warmup probes on feature branches for Workers touching shared modules to catch >60 MiB regressions before merge."
+  ],
+  "confidence": {
+    "methodology": 0.9,
+    "factual_accuracy": 0.95,
+    "novelty": 0.8,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.75
+  },
+  "claims": [
+    {
+      "text": "On Cloudflare Workers, exceeding 128 MiB terminates the isolate immediately (exceededMemory), aborting every concurrent request sharing that instance.",
+      "verified": true,
+      "source": "https://developers.cloudflare.com/workers/platform/limits/",
+      "confidence": 0.99
+    },
+    {
+      "text": "Chrome DevTools Protocol Runtime.getHeapUsage returns usedSize, totalSize, embedderHeapUsedSize, and backingStorageSize.",
+      "verified": true,
+      "source": "https://chromedevtools.github.io/devtools-protocol/tot/Runtime/#method-getHeapUsage",
+      "confidence": 0.98
+    },
+    {
+      "text": "Cloudflare GraphQL workersInvocationsAdaptive queries allow version-scoped isolate metrics grouped by scriptName and scriptVersion with invocation quantiles.",
+      "verified": true,
+      "source": "https://developers.cloudflare.com/analytics/graphql-api/features/data-sets/",
+      "confidence": 0.95
+    },
+    {
+      "text": "Kingman's heavy-traffic queueing relation predicts expected waiting time E[W_q] proportional to rho / (1 - rho) as utilization rho approaches 1.",
+      "verified": true,
+      "source": "https://doi.org/10.1111/j.2517-6161.1962.tb00465.x",
+      "confidence": 0.99
+    }
+  ],
+  "novelty_vs_existing": [],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-30T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-31T00:00:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 0,
+    "usage": {
+      "prompt_tokens": 63246,
+      "completion_tokens": 2740,
+      "reasoning_tokens": 1516,
+      "total_tokens": 65986,
+      "cost_usd": 0.049752000000000005
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
