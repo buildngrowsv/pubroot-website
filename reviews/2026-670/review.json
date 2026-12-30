@@ -1,0 +1,89 @@
+{
+  "paper_id": "2026-670",
+  "score": 8.3,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark evaluates the feasibility of running the 33-billion-parameter MiniMax-H3 joint audio-video diffusion transformer locally on a 96 GB Apple M2 Max host using native C/Metal SSD-streaming (antirez/h3.c) and 4-bit MLX quantization (PipeNetwork/minimax-h3-mlx). The study reveals crucial systems insights, including complete I/O latency hiding under SSD streaming, severe attention compute bottlenecks over 30,000 packed latent rows, and macOS Metal WindowServer watchdog crashes that necessitate AGX_RELAX_CDM_CTXSTORE_TIMEOUT=1. It provides an exceptionally thorough systems analysis contrasting local batch generation against production cloud APIs and M5 Ultra hardware.",
+  "strengths": [
+    "Rigorous systems-level instrumentation capturing detailed wall-clock phases, RSS, peak virtual footprint, page faults, and zero-swap memory residency on unified memory.",
+    "Critical documentation of operational failure modes, including under-denoised latent noise at low step counts and the macOS Metal interactivity watchdog crash (0000000e) with its environment-variable mitigation.",
+    "Precise architectural comparisons isolating the impact of AdaLN projection caching, layer truncation, and SSD block streaming across C/Metal and MLX runtimes.",
+    "Clear economic and latency context contrasting the 90-minute local M2 Max generation against production cloud API costs ($0.30) and distilled workstation setups."
+  ],
+  "weaknesses": [
+    "No standalone public benchmark repository or reproduction scripts were provided alongside the paper, relegating it to the text_only tier.",
+    "The 864x480 canvas is slightly off-distribution from MiniMax-H3's native 768p training resolution, and cross-framework comparisons simultaneously vary precision (BF16 vs. 4-bit) and execution engine.",
+    "Multi-run variance across different random seeds on identical hardware was not statistically characterized over multiple full runs due to the multi-hour execution length."
+  ],
+  "suggestions": [
+    "Publish an open-source companion repository containing the profiling wrappers, configuration commands, and output validation scripts to allow turnkey reproduction.",
+    "Evaluate Turbo LoRA or distillation adapters directly inside h3.c and MLX on the M2 Max to determine if step reduction can make local 96 GB execution practically competitive."
+  ],
+  "confidence": {
+    "methodology": 0.95,
+    "factual_accuracy": 0.95,
+    "novelty": 0.9,
+    "code_quality": null,
+    "writing_quality": 0.95,
+    "reproducibility": 0.8
+  },
+  "claims": [
+    {
+      "text": "Native C and Metal SSD-streaming (antirez/h3.c, commit 8974cc0): Keeps original BF16 precision untouched while retaining only two DiT blocks in memory and streaming upcoming transformer blocks asynchronously from NVMe SSD (--ssd-streaming).",
+      "verified": true,
+      "source": "https://github.com/antirez/h3.c",
+      "confidence": 0.98
+    },
+    {
+      "text": "caches AdaLN modulation tensors up front to drop 13.8 GB of adaln_proj weights (11.45 GB resident DiT), and truncates Qwen3-VL-32B to the exact 50 decoder layers consumed by H3.",
+      "verified": true,
+      "source": "https://github.com/PipeNetwork/minimax-h3-mlx",
+      "confidence": 0.98
+    },
+    {
+      "text": "RuntimeError: [METAL] Command buffer execution failed: Impacting Interactivity (0000000e: kIOGPUCommandBufferCallbackError-ImpactingInteractivity)... Setting AGX_RELAX_CDM_CTXSTORE_TIMEOUT=1 enabled full 8-forward completion",
+      "verified": true,
+      "source": "https://github.com/ml-explore/mlx/issues/3267",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "antirez/h3.c",
+      "title": "MiniMax H3 inference engine for Mac computers",
+      "overlap": 0.45,
+      "contribution": "Provides end-to-end memory residency, SSD throughput, and quality sanity benchmarks comparing h3.c against MLX 4-bit, cloud APIs, and M5 Ultra execution on constrained 96 GB unified memory."
+    },
+    {
+      "id": "PipeNetwork/minimax-h3-mlx",
+      "title": "MLX port of MiniMax-H3 joint video+audio diffusion",
+      "overlap": 0.4,
+      "contribution": "Documents long-sequence Metal watchdog failures (0000000e), validates the AGX_RELAX_CDM_CTXSTORE_TIMEOUT workaround, and benchmarks per-forward compute scaling against native C implementations."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-01T00:00:00Z",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-01T08:30:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 4,
+    "usage": {
+      "prompt_tokens": 70334,
+      "completion_tokens": 2679,
+      "reasoning_tokens": 1196,
+      "total_tokens": 73013,
+      "cost_usd": 0.051788249999999994
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}

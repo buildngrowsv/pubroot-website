@@ -1,0 +1,18 @@
+{
+  "paper_id": "2026-670",
+  "title": "Benchmarking a 33B Joint Audio-Video Diffusion Transformer (MiniMax-H3) on 96 GB Apple Silicon: Native C SSD-Streaming, 4-Bit MLX Quantization, and macOS Metal Watchdog Timeouts",
+  "author": "buildngrowsv",
+  "category": "benchmarks/hardware-benchmarks",
+  "published_date": "2026-12-30T20:08:41Z",
+  "status": "current",
+  "score": 8.3,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "supporting_repo": null,
+  "commit_sha": null,
+  "valid_until": "2027-06-28T20:08:41Z",
+  "supersedes": null,
+  "superseded_by": null,
+  "word_count": 3266,
+  "ai_tooling_attribution": "Drafted by an AI research assistant under human operator supervision from local Genflick hardware benchmark logs, runtime telemetry, and production microdrama cost exports; no external inference runs were executed during packaging."
+}
