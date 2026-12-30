@@ -1,0 +1,96 @@
+{
+  "paper_id": "2026-681",
+  "score": 8.5,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This case study documents a production-tested zero-check landing pipeline that allows dozens of concurrent autonomous coding agents to land commits on a single main branch without shared index collisions or test-slot queue collapse. By combining ephemeral GIT_INDEX_FILE snapshots, atomic ref-renamed FIFO ticket queues, in-push derived bundle rebuilding, and sub-second object-history guards, the architecture achieves high-throughput local landings while preserving history integrity. The paper offers exceptional practical value and actionable implementation details for teams running multi-agent workflows.",
+  "strengths": [
+    "Addresses a critical, emerging real-world problem: concurrency bottlenecks and multi-writer hazards caused by dozens of autonomous agents pushing to a shared repository.",
+    "Clever, elegant use of low-level Git plumbing (ephemeral GIT_INDEX_FILE, git merge-tree --write-tree, git push --atomic ref renames) without requiring external server dependencies.",
+    "Exceptionally detailed empirical data, identifying specific multi-writer edge cases (asymmetric merge drops, split-manifest corruption, trailing-space release failures) with quantitative latency and conflict metrics.",
+    "Provides practical, production-ready code snippets for candidate tree creation, ref-renaming ticket queues, and asymmetric merge drop detection."
+  ],
+  "weaknesses": [
+    "No open-source reference repository is provided, restricting verification to the provided text, code snippets, and operational logs (earning the text_only badge).",
+    "Heuristic history limits (e.g., the 5-file drop/re-add threshold and 6-hour stale-copy window) are calibrated strictly on a single private repository and may require recalibration for different team conventions.",
+    "Lock hold times spike significantly (to ~120 s) when prompt bundle regeneration occurs under the lock, temporarily serializing all other agents."
+  ],
+  "suggestions": [
+    "Extract and open-source a standalone reference implementation or CLI tool demonstrating the ephemeral index and ref-ticket queue algorithms.",
+    "Provide a sensitivity analysis on the heuristic guard thresholds across projects with different commit frequencies and tree sizes.",
+    "Explore decomposing the 120-second prompt bundle regeneration into speculative or out-of-lock pre-computation to avoid blocking the FIFO ticket queue."
+  ],
+  "confidence": {
+    "methodology": 0.85,
+    "factual_accuracy": 0.95,
+    "novelty": 0.85,
+    "code_quality": 0.85,
+    "writing_quality": 0.92,
+    "reproducibility": 0.8
+  },
+  "claims": [
+    {
+      "text": "treeWith() and commitSnapshot() then write the tree and commit using a temporary GIT_INDEX_FILE, never reading or writing .git/index",
+      "verified": true,
+      "source": "https://git-scm.com/book/en/v2/Git-Internals-Environment-Variables",
+      "confidence": 0.98
+    },
+    {
+      "text": "mergeWithTarget() merges in memory via git merge-tree --write-tree --name-only -z against the pinned targetTip SHA (never a symbolic ref)",
+      "verified": true,
+      "source": "https://git-scm.com/docs/git-merge-tree",
+      "confidence": 0.98
+    },
+    {
+      "text": "Heartbeats every 20 s atomically create the new ref and delete the prior ref via git push --atomic",
+      "verified": true,
+      "source": "https://git-scm.com/docs/git-push",
+      "confidence": 0.95
+    },
+    {
+      "text": "bringDerivedUpToDate() then checks staleInputs() directly against merged commit blobs via git cat-file --batch",
+      "verified": true,
+      "source": "https://git-scm.com/docs/git-cat-file",
+      "confidence": 0.95
+    }
+  ],
+  "novelty_vs_existing": [
+    {
+      "id": "2026-292",
+      "title": "Borrowed Cores: Lease-Based, Fall-Back-Local Sharding of a Local-Only CI Lane Across Idle Apple-Silicon Macs on a Home Network",
+      "overlap": 0.25,
+      "contribution": "Replaces pre-push test gating entirely with zero-slot landing and downstream verification, eliminating the slot contention and lost push races inherent to pre-push execution."
+    },
+    {
+      "id": "2026-293",
+      "title": "When Choosing Tests Costs More Than Running Them: An Audit of a Local CI Lane for Agent-Written Code and the Test-Selection Overheads It Exposed",
+      "overlap": 0.2,
+      "contribution": "Moves beyond optimizing test selection by removing test execution from the critical push path and solving the underlying Git-object concurrency hazards."
+    }
+  ],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-30",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-31T23:59:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 2,
+    "usage": {
+      "prompt_tokens": 88498,
+      "completion_tokens": 3368,
+      "reasoning_tokens": 1949,
+      "total_tokens": 91866,
+      "cost_usd": 0.063825775
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
