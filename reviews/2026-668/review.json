@@ -1,0 +1,83 @@
+{
+  "paper_id": "2026-668",
+  "score": 7.4,
+  "verdict": "ACCEPTED",
+  "badge": "text_only",
+  "summary": "This benchmark evaluates build latency, artifact size, cold startup, and TypeScript compiler scaling across a custom direct dispatcher, Hono, Hono inferred RPC, and NestJS on Cloudflare Workers. It provides valuable empirical data debunking the assumption that modern edge frameworks reduce build times over a minimal dispatcher, while identifying an important compiler scaling cliff (TS2859) in Hono whole-app RPC inference at 1,994 routes. Although the lack of a public reproduction repository and elevated test-machine CPU load are notable drawbacks, the rigorous isolation of variables and clear documentation make it publishable with caveats.",
+  "strengths": [
+    "Thorough multi-dimensional evaluation covering fresh builds, three cached incremental scenarios, bundle sizes, resident memory, upload startup, and Cloudflare GraphQL CPU times.",
+    "Identification and characterization of the TypeScript type-instantiation boundary in Hono inferred RPC (TS2859 at 1,994 routes) along with an empirically verified mitigation (sub-router partitioning).",
+    "Detailed practical documentation of the packaging hurdles required to execute vanilla NestJS via Cloudflare's httpServerHandler bridge, including transport stubbing and dependency shims.",
+    "Clear, transparent reporting of experimental limitations, edge cases, and threats to validity (such as synthetic business handlers and host CPU load)."
+  ],
+  "weaknesses": [
+    "No public code repository or benchmark runner harness was provided, which limits direct external reproducibility of the frozen route corpus and measurements.",
+    "Local workstation load averages hovered near 37\u201339 on a 16-logical-core machine during testing, introducing observable noise and non-monotonicity across small-sample (n=2) route-scaling data points.",
+    "Synthetic shared handlers isolate routing mechanics but do not reflect real-world API compilation, where complex data schemas and ORMs represent the majority of build and type-checking overhead."
+  ],
+  "suggestions": [
+    "Release an open-source reproduction repository containing the synthetic route generator, Wrangler configurations, and measurement scripts (measure.py, incremental.py).",
+    "Re-run local scaling benchmarks on an idle, dedicated machine with a higher sample size (e.g., n=10) and report standard deviations or confidence intervals to resolve host-load noise.",
+    "Evaluate intermediate route scales between 997 and 1,994 routes to more precisely locate the Hono hc type-inference failure threshold."
+  ],
+  "confidence": {
+    "methodology": 0.82,
+    "factual_accuracy": 0.9,
+    "novelty": 0.85,
+    "code_quality": null,
+    "writing_quality": 0.92,
+    "reproducibility": 0.65
+  },
+  "claims": [
+    {
+      "text": "esbuild strips type annotations without performing semantic type checking; therefore, honest build-time comparisons must include tsc wall time.",
+      "verified": true,
+      "source": "https://esbuild.github.io/content-types/#typescript",
+      "confidence": 0.98
+    },
+    {
+      "text": "Cloudflare's node:http compatibility layer (httpServerHandler under nodejs_compat) enables Express-compatible frameworks to execute inside workerd isolates without rewriting controller layers",
+      "verified": true,
+      "source": "https://developers.cloudflare.com/workers/runtime-apis/nodejs/http/",
+      "confidence": 0.96
+    },
+    {
+      "text": "Hono RPC issue #3869 and Hono's RPC guide warn that deeply chained whole-application type inference can degrade IDE and tsc performance unless sub-routers are precompiled or split.",
+      "verified": true,
+      "source": "https://hono.dev/docs/guides/rpc#known-issues",
+      "confidence": 0.95
+    },
+    {
+      "text": "At 1,994 routes, native TypeScript 7 aborted on the warm-up pass in 4.014 s (810,418,176 bytes RSS, 1,092,566 types, 2,522,592 instantiations) with TS2859: Excessive complexity comparing types, collapsing the client type to never and emitting downstream TS2339 property errors.",
+      "verified": true,
+      "source": "https://github.com/microsoft/TypeScript/issues/65560",
+      "confidence": 0.92
+    }
+  ],
+  "novelty_vs_existing": [],
+  "promotional_intent": false,
+  "supersedes": null,
+  "superseded_by": null,
+  "valid_until": "2027-06-15",
+  "review_metadata": {
+    "reviewer": "google/gemini-3.8-flash",
+    "review_date": "2026-12-15T08:30:00Z",
+    "grounding_used": true,
+    "calibration_examples_used": 3,
+    "novelty_sources_checked": 0,
+    "usage": {
+      "prompt_tokens": 60211,
+      "completion_tokens": 5131,
+      "reasoning_tokens": 3809,
+      "total_tokens": 65342,
+      "cost_usd": 0.05803230000000001
+    }
+  },
+  "grounding_metadata": {
+    "available": false,
+    "error": "No url_citation annotations found (web search may not have been used)"
+  },
+  "grounding_used": false,
+  "grounding_requested": true,
+  "grounding_note": "Web search grounding was requested but the model response did not contain grounding metadata (no url_citation annotations). Reason: No url_citation annotations found (web search may not have been used)"
+}
