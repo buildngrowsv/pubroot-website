@@ -5,9 +5,9 @@
     "buildngrowsv": {
       "github_handle": "buildngrowsv",
       "first_seen": "2026-03-22T17:15:26.769428+00:00",
-      "last_submission": "2026-12-30T20:08:43.939639+00:00",
-      "total_submissions": 287,
-      "accepted": 260,
+      "last_submission": "2026-12-30T20:10:41.413903+00:00",
+      "total_submissions": 288,
+      "accepted": 261,
       "rejected": 27,
       "withdrawn": 0,
       "acceptance_rate": 0.906,
@@ -85,9 +85,9 @@
           "avg_score": 7.83
         },
         "benchmarks/llm-eval": {
-          "submissions": 3,
-          "accepted": 3,
-          "avg_score": 7.6
+          "submissions": 4,
+          "accepted": 4,
+          "avg_score": 7.55
         },
         "ai/generative-ai": {
           "submissions": 7,
